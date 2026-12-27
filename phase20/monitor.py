@@ -7,7 +7,7 @@ import time
 
 os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 import pygame as pg
-from .common import STATUS, O2_STATUS, RUNS, STEPS, read
+from .common import STATUS, O2_STATUS, REWARD_STATUS, RUNS, STEPS, read
 
 JST = timezone(timedelta(hours=9))
 BG = "#0b1422"
@@ -68,20 +68,26 @@ def display(d, surface, fonts):
     step = d.get("step",0)
     completed = list(states.values()).count("完了")
     review = d.get("review",False)
+    analysis = d.get("analysis",False)
     fraction = d.get("unit_done",0)/(d.get("unit_total") or 1)
     if states.get(run)=="完了":
         fraction=1
     overall = min(1,(completed+(fraction if states.get(run)!="完了" else 0))/6) if review else total/(6*STEPS)
     individual = fraction if review else step/STEPS
+    if analysis:
+        individual=fraction
+        overall=(d["index"]+fraction)/d["units"]
     text("SPACE INVADERS   /   AI",25,14,19,TEAL,True)
     obs = "O2 構造化 264" if d.get("observation")=="O2" else "O1 RAM 128"
+    if d.get("phase")=="2.2":
+        obs+="   /   "+d["reward"]
     text(f"学習モニター    Phase {d.get('phase','2.0')}    /    {obs}",279,15,17,MUTED,True)
     text(datetime.now(JST).strftime("%Y/%m/%d   %H:%M:%S   JST"),995,17,14,MUTED,right=True)
     rect(24,53,972,135,PANEL)
     text("全体進捗",44,67,17,TEXT,True)
     text(f"{overall:.2%}",148,62,23,TEAL,True)
-    text(f"{completed} / 6 ラン完了",295,70,14,MUTED)
-    text("再評価　学習済み 6,000,000 手" if review else f"{total:,}  /  6,000,000 手",975,64,20,TEXT,True,True)
+    text("事後分析" if analysis else f"{completed} / 6 ラン完了",295,70,14,MUTED)
+    text("学習済み 6,000,000 手" if review or analysis else f"{total:,}  /  6,000,000 手",975,64,20,TEXT,True,True)
     progress(45,104,930,overall,1,TEAL)
     text("経過  "+duration(d.get("elapsed")),45,124)
     text("残り  "+duration(d.get("eta")),265,124)
@@ -95,7 +101,7 @@ def display(d, surface, fonts):
     method="Double DQN" if run.startswith("D1") else "DQN" if run else ""
     text(f"{run}   {method}",45,211,17,BLUE,True)
     text("シード  "+fmt("seed","d"),320,216,14,MUTED)
-    text(f"{individual:.2%}",550 if review else 605,210,21,BLUE,True)
+    text(f"{individual:.2%}",550 if review or analysis else 605,210,21,BLUE,True)
     text("学習済み 1,000,000 手" if review else f"{step:,}  /  1,000,000 手",975,211,19,TEXT,True,True)
     progress(45,251,930,individual,1,BLUE)
     text("経過  "+duration(d.get("run_elapsed")),45,278)
@@ -109,6 +115,10 @@ def display(d, surface, fonts):
         ("第1面突破率",fmt("clear",".1%")),("最高到達面",fmt("stage",",.0f"," 面")),
         ("探索率  ε",fmt("epsilon",".4f")),("損失  Loss",fmt("loss",".4f")),
         ("平均 Q 値",fmt("q",".3f")),("勾配更新",fmt("updates"))]
+    if d.get("phase")=="2.2":
+        metrics[3]=("平均学習報酬",fmt("mean_reward",".2f"))
+        metrics[5]=("平均 |TD誤差|",fmt("mae",".4f"))
+        metrics[9]=("Huber 線形域",fmt("linear_rate",".2%"))
     for i,(title,value) in enumerate(metrics):
         x,y=24+i%5*196,365+i//5*72
         rect(x,y,188,65,PANEL)
@@ -156,7 +166,7 @@ def main():
             now=time.monotonic()
             if now>=due:
                 try:
-                    path=args.status or max((STATUS,O2_STATUS),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
+                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
                     data=read(path,{})
                 except (OSError,ValueError):
                     pass

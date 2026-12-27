@@ -14,6 +14,15 @@ from .common import ROOT, RESULT, STEPS, MARKS, read, save
 VAL = range(20_000_000,20_000_020)
 
 
+@lru_cache(maxsize=8)
+def reward_of(path):
+    with np.load(path,allow_pickle=False) as f:
+        value=str(f.get("reward","R0"))
+    if value not in ("R0","R1","R3"):
+        raise ValueError("Unknown model reward")
+    return value
+
+
 @lru_cache(maxsize=3)
 def weights(path):
     with np.load(path, allow_pickle=False) as f:
@@ -36,12 +45,16 @@ def qvalues(net, obs):
 
 
 def episode(job):
-    path, step, kind, seed = job
+    path, step, kind, seed, *expected = job
     net = weights(path)
-    env = Invaders(Config(observation=observation_of(net), **PROTOCOLS.get(kind, PROTOCOLS["L"])))
+    scheme=reward_of(path)
+    if expected and expected!=[scheme]:
+        raise ValueError("Wrong reward for evaluation")
+    env = Invaders(Config(observation=observation_of(net),reward=scheme, **PROTOCOLS.get(kind, PROTOCOLS["L"])))
     obs,_ = env.reset(seed=seed)
     actions, rewards = [], []
     value = left = right = 0
+    events=kill_points=other_points=raw_sum=0
     try:
         while not env.done:
             q = qvalues(net, obs)
@@ -50,13 +63,25 @@ def episode(job):
             actions.append(action)
             left += int(env.ram[28] == 35)
             right += int(env.ram[28] == 117)
-            obs, reward, _, _, _ = env.step(action)
+            before=env.kills
+            obs, reward, _, _, info = env.step(action)
+            delta=info["raw_reward"]
+            raw_sum+=delta
+            if delta>0:
+                events+=1
+                if env.kills>before:
+                    kill_points+=delta
+                else:
+                    other_points+=delta
             rewards.append(reward)
         g = total = 0
         for r in reversed(rewards):
             g = r+.99*g
             total += g
-        return dict(step=step, kind=kind, seed=seed, score=env.score, kills=env.kills,
+        assert raw_sum==env.score
+        extra=dict(reward=scheme,reward_sum=sum(rewards),events=events,
+                   kill_points=kill_points,other_points=other_points) if expected or scheme!="R0" else {}
+        return dict(step=step, kind=kind, seed=seed, score=env.score, kills=env.kills,**extra,
                     seconds=env.frames/60, stage=env.stage, clears=env.clears,
                     perfect_first=int(bool(env.clears) and not env.milestones[0]["losses"]),
                     lives=env.lives, reason=env.reason, steps=env.steps, left=left, right=right,
@@ -86,7 +111,10 @@ def summary(rows):
 def save_trace(path, row, name, model=None, observation=None):
     if observation is None:
         observation=observation_of(weights(model)) if model else "O1"
-    env = Invaders(Config(observation=observation, **PROTOCOLS.get(row.get("kind"), PROTOCOLS["L"])))
+    reward=row.get("reward",reward_of(model) if model else "R0")
+    if model and reward_of(model)!=reward:
+        raise ValueError("Wrong reward for replay")
+    env = Invaders(Config(observation=observation,reward=reward, **PROTOCOLS.get(row.get("kind"), PROTOCOLS["L"])))
     try:
         env.reset(seed=row["seed"])
         trace = Trace(env, name, str(model).replace(chr(92),"/") if model else None)
@@ -105,7 +133,8 @@ def save_trace(path, row, name, model=None, observation=None):
         env.close()
 
 
-def evaluate(run, progress, root=RESULT, out=None, workers=6, work=ROOT, observation="O1", review=False):
+def evaluate(run, progress, root=RESULT, out=None, workers=6, work=ROOT, observation="O1", review=False,
+             reward="R0"):
     folder = root/run
     out = out or folder
     history = {r["step"]:r for r in read(folder/"history.json")}
@@ -121,6 +150,8 @@ def evaluate(run, progress, root=RESULT, out=None, workers=6, work=ROOT, observa
     with get_context("spawn").Pool(workers) as pool:
         def play(step,kind,seeds):
             nonlocal done
+            if reward_of(models[step])!=reward:
+                raise ValueError("Model reward mismatch")
             if observation_of(weights(models[step]))!=observation:
                 raise ValueError("Wrong observation space for experiment")
             rows = []

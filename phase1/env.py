@@ -28,6 +28,8 @@ def structured(r, lives, stage):
 
 
 def shape_reward(config, delta, lost):
+    if config.reward == "R3":
+        return delta / 16.0
     if config.reward == "R1":
         return float(np.sign(delta))
     return float(delta - (config.life_penalty * lost if config.reward == "R2" else 0))

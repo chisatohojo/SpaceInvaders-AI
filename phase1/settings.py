@@ -24,7 +24,7 @@ class Config:
     def __post_init__(self):
         if self.observation not in ("O1", "O2", "O3") or self.actions not in ("A1", "A2"):
             raise ValueError("Unknown observation or action space")
-        if self.reward not in ("R0", "R1", "R2") or not 0 <= self.life_penalty < float("inf"):
+        if self.reward not in ("R0", "R1", "R2", "R3") or not 0 <= self.life_penalty < float("inf"):
             raise ValueError("Invalid reward settings")
         if not 0 <= self.sticky <= 1 or self.max_steps < 1 or self.goal < 0:
             raise ValueError("Invalid ALE or episode settings")

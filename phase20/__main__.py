@@ -5,7 +5,7 @@ from statistics import mean
 import os
 from time import perf_counter, time
 
-from .common import ROOT, STATUS, STEPS, Progress, disk_check, read, save, usage, settings_for, locations
+from .common import ROOT, STATUS, STEPS, Progress, disk_check, read, save, usage, settings_for, locations, REWARD_SETTINGS
 
 
 @contextmanager
@@ -23,11 +23,11 @@ def exclusive(root=ROOT):
         yield
 
 
-def run_all(command, n, device, observation="O1"):
+def run_all(command, n, device, observation="O1", phase22=False):
     from .evaluate import evaluate
     review = command=="evaluate"
-    work, result, status_file = locations(observation)
-    config = dict(settings_for(observation), parallel=n, device=device)
+    work, result, status_file = locations(observation,phase22)
+    config = dict(REWARD_SETTINGS if phase22 else settings_for(observation), parallel=n, device=device)
     runs = config["runs"]
     manifest = result/"config.json"
     output = work/datetime.now().strftime("review-%Y%m%d-%H%M%S") if review else result
@@ -53,6 +53,9 @@ def run_all(command, n, device, observation="O1"):
             if states[run]=="完了":
                 continue
             earlier=[read(output/k/"done.json") for k in runs if states[k]=="完了"]
+            reward=config["reward"][run] if phase22 else "R0"
+            if phase22:
+                p.data.update(reward=reward,mae=None,linear_rate=None,mean_reward=None)
             # Until the first evaluation finishes, ETA includes training time only.
             p.eval_seconds=mean(item["eval_s"] for item in earlier) if earlier else 0.
             if review and not earlier:
@@ -72,7 +75,7 @@ def run_all(command, n, device, observation="O1"):
                 from .train import train
                 p.write(force=True,task=f"学習中   {device.upper()}   {n} 並列 ・ 4手ごとに更新")
                 trained=train(run,seed,n,p,i*STEPS,resume=command=="resume",device=device,
-                              root=result,work=work,observation=observation)
+                              root=result,work=work,observation=observation,reward=reward)
             train_wall=perf_counter()-t0
             train_usage=usage(p.samples)
             states[run]="評価中"
@@ -80,7 +83,7 @@ def run_all(command, n, device, observation="O1"):
             p.write(force=True,**dict(last,task="検証の準備中",unit_total=520,unit_done=0,
                     run_elapsed=train_wall,eta=(5-i)*(p.eval_seconds+(0 if review else STEPS/trained["steps_s"])),
                     total=(i+1)*STEPS))
-            report=evaluate(run,p,root=result,out=output/run,work=work,observation=observation,review=review)
+            report=evaluate(run,p,root=result,out=output/run,work=work,observation=observation,review=review,reward=reward)
             elapsed=perf_counter()-t0
             record=dict(**trained,**report,wall_s=elapsed,train_wall_s=train_wall,resources=train_usage,
                         started=time()-elapsed,

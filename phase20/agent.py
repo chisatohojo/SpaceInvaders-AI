@@ -61,12 +61,20 @@ class Buffer:
 
 
 class Agent:
-    def __init__(self, seed, double, device="cpu", observation="O1"):
+    def __init__(self, seed, double, device="cpu", observation="O1", reward="R0"):
         torch.manual_seed(seed)
         self.device = device
         self.rng = np.random.default_rng(seed)
         self.double = double
         self.observation = observation
+        self.reward=reward
+        self.window=None
+        if reward!="R0":
+            settings_for(observation,reward)
+            if device!="cpu" or not double:
+                raise ValueError("Phase 2.2 requires CPU Double DQN")
+            from phase22.td import Window
+            self.window=Window()
         width = settings_for(observation)["layers"][0]
         self.online = nn.Sequential(nn.Linear(width,128), nn.ReLU(), nn.Linear(128,128),
                                     nn.ReLU(), nn.Linear(128,6)).to(device)
@@ -92,10 +100,12 @@ class Agent:
         with torch.no_grad():
             y = targets(r, terminal, self.target(ns), self.online(ns) if self.double else None)
         pred = self.online(s).gather(1, a[:,None]).squeeze(1)
-        loss = nn.functional.smooth_l1_loss(pred, y)
+        loss = nn.functional.smooth_l1_loss(pred, y,beta=1.)
         self.optimizer.zero_grad(set_to_none=True)
         loss.backward()
-        nn.utils.clip_grad_norm_(self.online.parameters(), 10, error_if_nonfinite=True)
+        norm=nn.utils.clip_grad_norm_(self.online.parameters(), 10, error_if_nonfinite=True)
+        if self.window is not None:
+            self.window.add(pred,y,r,norm.item(),loss.item())
         self.optimizer.step()
         self.updates += 1
         return loss.item(), pred.detach().mean().item()
@@ -110,13 +120,17 @@ class Agent:
         return stats
 
     def state(self):
-        return dict(online=self.online.state_dict(), target=self.target.state_dict(),
+        return dict(**({"window":self.window,"reward":self.reward} if self.window is not None else {}),
+                    online=self.online.state_dict(), target=self.target.state_dict(),
                     optimizer=self.optimizer.state_dict(), updates=self.updates, buffer=self.buffer,
                     rng=self.rng.bit_generator.state, torch_rng=torch.get_rng_state(),
                     cuda_rng=torch.cuda.get_rng_state() if self.device=="cuda" else None,
                     epsilon=epsilon(self.buffer.total))
 
     def restore(self, state):
+        if self.reward!=state.get("reward","R0"):
+            raise ValueError("Checkpoint reward mismatch")
+        self.window=state.get("window")
         self.online.load_state_dict(state["online"])
         self.target.load_state_dict(state["target"])
         self.optimizer.load_state_dict(state["optimizer"])

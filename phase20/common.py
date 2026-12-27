@@ -31,13 +31,29 @@ O2_RUNS = {name.replace("-S","-O2-S"): seed for name,seed in RUNS.items()}
 O2_SETTINGS = dict(SETTINGS, runs=O2_RUNS, input="O2", layers=[264,128,128,6],
                    storage="float32", parameters=51206)
 O2_STATUS = Path("outputs/phase21/progress.json")
+REWARD_STATUS = Path("outputs/phase22/progress.json")
+REWARD_RUNS = {f"D1-{r}-S{i}": RUNS[f"D1-S{i}"] for r in ("R1","R3") for i in (1,2,3)}
+INDEPENDENT = {"S": range(42100000,42100100), "L": range(42200000,42200030)}
+REWARD_SETTINGS = dict(SETTINGS,runs=REWARD_RUNS,reward={r:r.split("-")[1] for r in REWARD_RUNS},
+                       independent={k:[v.start,v.stop-1] for k,v in INDEPENDENT.items()},
+                       scale=16,beta=1,parameters=33798)
 
 
-def settings_for(observation):
+def settings_for(observation,reward="R0"):
+    if reward!="R0":
+        if reward not in ("R1","R3") or observation!="O1":
+            raise ValueError("Unexpected experiment")
+        return dict(REWARD_SETTINGS,reward=reward)
     return {"O1":SETTINGS, "O2":O2_SETTINGS}[observation]
 
 
-def locations(observation):
+def locations(observation,phase22=False):
+    if phase22:
+        root=REWARD_STATUS.parent
+        if EXPERIMENT:
+            root=root/"experiments"/EXPERIMENT
+            return root,root/"results",REWARD_STATUS
+        return root,Path("research/phase22"),REWARD_STATUS
     if observation=="O1":
         return ROOT, RESULT, STATUS
     root = O2_STATUS.parent
@@ -99,10 +115,12 @@ class Progress:
         self.last = 0
         self.eval_seconds = 0.
         self.samples = []
-        runs = settings_for(observation)["runs"]
+        runs = REWARD_RUNS if path==REWARD_STATUS else settings_for(observation)["runs"]
         self.data = dict(states={k:"待機中" for k in runs}, total=0, step=0, run="",
                          observation=observation, phase="2.1" if observation=="O2" else "2.0",
                          task="準備中", pid=os.getpid(), state="実行中")
+        if path==REWARD_STATUS:
+            self.data.update(phase="2.2",reward="R1")
         psutil.cpu_percent()
 
     def write(self, force=False, **kw):
