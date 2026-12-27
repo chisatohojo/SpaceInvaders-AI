@@ -15,6 +15,25 @@ from phase20.workers import vector
 
 
 class LearningTests(unittest.TestCase):
+    @unittest.skipUnless(torch.cuda.is_available(),"requires CUDA build and GPU")
+    def test_cuda_update_and_checkpoint(self):
+        with TemporaryDirectory() as tmp:
+            from phase20.train import checkpoint
+            a=Agent(41,True,"cuda")
+            a.buffer.total=10000
+            s=np.ones((16,128),dtype=np.float32)
+            y=np.zeros(16,dtype=int)
+            a.learn(s,y,y,s,y)
+            self.assertTrue(next(a.online.parameters()).is_cuda)
+            self.assertEqual(a.updates,4)
+            file=Path(tmp)/"cuda.pt"
+            checkpoint(a,{},file)
+            b=Agent(41,True,"cuda")
+            load_checkpoint(b,file)
+            self.assertEqual(b.updates,4)
+            self.assertEqual(a.act(s).tolist(),b.act(s).tolist())
+            self.assertEqual(a.update(),b.update())
+
     def test_targets(self):
         r=torch.tensor([1.,2.])
         terminal=torch.tensor([0.,1.])

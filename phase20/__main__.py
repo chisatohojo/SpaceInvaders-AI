@@ -1,6 +1,7 @@
 from argparse import ArgumentParser
 from contextlib import contextmanager
 from datetime import datetime
+from statistics import mean
 import os
 from time import perf_counter, time
 
@@ -21,10 +22,10 @@ def exclusive():
         yield
 
 
-def run_all(command, n):
+def run_all(command, n, device):
     from .evaluate import evaluate
     review = command=="evaluate"
-    config = dict(SETTINGS, parallel=n)
+    config = dict(SETTINGS, parallel=n, device=device)
     manifest = RESULT/"config.json"
     output = ROOT/datetime.now().strftime("review-%Y%m%d-%H%M%S") if review else RESULT
     if not review:
@@ -47,6 +48,9 @@ def run_all(command, n):
         for i,(run,seed) in enumerate(RUNS.items()):
             if states[run]=="完了":
                 continue
+            earlier=[read(output/k/"done.json") for k in RUNS if states[k]=="完了"]
+            # Until the first evaluation finishes, ETA includes training time only.
+            p.eval_seconds=mean(item["eval_s"] for item in earlier) if earlier else 0.
             p.samples.clear()
             states[run]="評価中" if review else "学習中"
             p.write(force=True,run=run,seed=seed,step=0,total=i*STEPS,task="初期化中",
@@ -60,18 +64,19 @@ def run_all(command, n):
                 if review:
                     raise FileNotFoundError(f"Not trained: {run}")
                 from .train import train
-                p.write(force=True,task=f"学習中   {n} 並列 ・ 4手ごとに更新")
-                trained=train(run,seed,n,p,i*STEPS,resume=command=="resume")
+                p.write(force=True,task=f"学習中   {device.upper()}   {n} 並列 ・ 4手ごとに更新")
+                trained=train(run,seed,n,p,i*STEPS,resume=command=="resume",device=device)
             train_wall=perf_counter()-t0
             train_usage=usage(p.samples)
             states[run]="評価中"
             last=read(RESULT/run/"history.json")[-1]
             p.write(force=True,**dict(last,task="検証の準備中",unit_total=520,unit_done=0,
-                    run_elapsed=train_wall,eta=(5-i)*(0 if review else STEPS/trained["steps_s"]),
+                    run_elapsed=train_wall,eta=(5-i)*(p.eval_seconds+(0 if review else STEPS/trained["steps_s"])),
                     total=(i+1)*STEPS))
             report=evaluate(run,p,out=output/run)
             elapsed=perf_counter()-t0
             record=dict(**trained,**report,wall_s=elapsed,train_wall_s=train_wall,resources=train_usage,
+                        started=time()-elapsed,
                         full_resources=usage(p.samples),finished=time())
             save(output/run/"done.json",record)
             print(datetime.now(),record,flush=True)
@@ -90,13 +95,14 @@ def main():
     parser=ArgumentParser()
     parser.add_argument("command",choices=["train","resume","evaluate","bench"])
     parser.add_argument("--envs",type=int,choices=[4,16],default=16)
+    parser.add_argument("--device",choices=["cpu","cuda"],default="cpu")
     args=parser.parse_args()
     with exclusive():
         if args.command=="bench":
             from .bench import main as benchmark
-            benchmark()
+            benchmark(args.device)
         else:
-            run_all(args.command,args.envs)
+            run_all(args.command,args.envs,args.device)
 
 
 if __name__=="__main__":

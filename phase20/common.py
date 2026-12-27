@@ -70,6 +70,7 @@ class Progress:
         self.path = path
         self.started = time.time()-elapsed
         self.last = 0
+        self.eval_seconds = 0.
         self.samples = []
         self.data = dict(states={k:"待機中" for k in RUNS}, total=0, step=0, run="",
                          task="準備中", pid=os.getpid(), state="実行中")

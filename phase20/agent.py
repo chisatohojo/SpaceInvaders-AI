@@ -54,12 +54,13 @@ class Buffer:
 
 
 class Agent:
-    def __init__(self, seed, double):
+    def __init__(self, seed, double, device="cpu"):
         torch.manual_seed(seed)
+        self.device = device
         self.rng = np.random.default_rng(seed)
         self.double = double
         self.online = nn.Sequential(nn.Linear(128,128), nn.ReLU(), nn.Linear(128,128),
-                                    nn.ReLU(), nn.Linear(128,6))
+                                    nn.ReLU(), nn.Linear(128,6)).to(device)
         self.target = deepcopy(self.online).requires_grad_(False)
         self.optimizer = torch.optim.Adam(self.online.parameters(), lr=1e-4, fused=True)
         self.buffer = Buffer()
@@ -68,7 +69,7 @@ class Agent:
     @torch.no_grad()
     def act(self, obs):
         step = self.buffer.total
-        greedy = self.online(torch.from_numpy(obs)).argmax(dim=1).numpy()
+        greedy = self.online(torch.from_numpy(obs).to(self.device)).argmax(dim=1).cpu().numpy()
         threshold = 1 - .95*np.minimum(1, (step+np.arange(len(obs)))/500000)
         return np.where(self.rng.random(len(obs)) < threshold, self.rng.integers(6, size=len(obs)), greedy)
 
@@ -77,6 +78,8 @@ class Agent:
 
     def update(self):
         s, a, r, ns, terminal = self.buffer.batch(self.rng)
+        if self.device=="cuda":
+            s,a,r,ns,terminal = (x.to("cuda", non_blocking=True) for x in (s,a,r,ns,terminal))
         with torch.no_grad():
             y = targets(r, terminal, self.target(ns), self.online(ns) if self.double else None)
         pred = self.online(s).gather(1, a[:,None]).squeeze(1)
@@ -101,6 +104,7 @@ class Agent:
         return dict(online=self.online.state_dict(), target=self.target.state_dict(),
                     optimizer=self.optimizer.state_dict(), updates=self.updates, buffer=self.buffer,
                     rng=self.rng.bit_generator.state, torch_rng=torch.get_rng_state(),
+                    cuda_rng=torch.cuda.get_rng_state() if self.device=="cuda" else None,
                     epsilon=epsilon(self.buffer.total))
 
     def restore(self, state):
@@ -111,3 +115,5 @@ class Agent:
         self.updates = state["updates"]
         self.rng.bit_generator.state = state["rng"]
         torch.set_rng_state(state["torch_rng"])
+        if self.device=="cuda":
+            torch.cuda.set_rng_state(state["cuda_rng"])

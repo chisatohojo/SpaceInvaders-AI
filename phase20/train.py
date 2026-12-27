@@ -14,7 +14,7 @@ def model_path(run, step, root=RESULT):
 
 
 def snapshot(agent, path):
-    weights = {key: v.detach().numpy() for key, v in agent.online.state_dict().items()}
+    weights = {key: v.detach().cpu().numpy() for key, v in agent.online.state_dict().items()}
     atomic(path, lambda f: np.savez(f, **weights))
 
 
@@ -43,14 +43,14 @@ def metrics(meta, stats):
 
 
 def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=STEPS,
-          root=RESULT, work=ROOT):
-    agent = Agent(seed, run.startswith("D1"))
+          root=RESULT, work=ROOT, device="cpu"):
+    agent = Agent(seed, run.startswith("D1"), device)
     path = work / (run+".pt")
-    meta = dict(run=run, seed=seed, n=n, seeds=list(range(seed,seed+n)), prefixes=[[] for _ in range(n)],
+    meta = dict(run=run, seed=seed, n=n, device=device, seeds=list(range(seed,seed+n)), prefixes=[[] for _ in range(n)],
                 games=[], high=0, stage=1, records={}, elapsed=0., history=[], stats=deque(maxlen=500))
     if resume and path.exists():
         meta = load_checkpoint(agent, path)
-        if (meta["run"], meta["seed"], meta["n"]) != (run, seed, n):
+        if (meta["run"], meta["seed"], meta["n"],meta["device"]) != (run, seed, n,device):
             raise ValueError("run mismatch")
     elif not benchmark_s:
         snapshot(agent, model_path(run, 0, root))
@@ -102,8 +102,8 @@ def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=ST
                 fields = dict(step=step, speed=rate, run_elapsed=duration,
                               epsilon=epsilon(step), updates=agent.updates, **metrics(meta,meta["stats"]))
                 if not benchmark_s:
-                    fields.update(total=offset+step, remaining=(STEPS-step)/max(rate,1),
-                                  eta=(6*STEPS-offset-step)/max(rate,1))
+                    fields.update(total=offset+step, remaining=(STEPS-step)/max(rate,1)+progress.eval_seconds,
+                                  eta=(6*STEPS-offset-step)/max(rate,1)+(6-offset//STEPS)*progress.eval_seconds)
                 else:
                     fields.update(remaining=max(0,benchmark_s-measured) if timed_start else benchmark_s,
                                   unit_done=measured if timed_start else 0, unit_total=benchmark_s)
@@ -123,7 +123,7 @@ def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=ST
                     checkpoint(agent, meta, path)
                 save(root/run/"history.json",meta["history"])
         assert agent.updates == max(0,stop-10000)//4
-        result = dict(run=run, seed=seed, n=n, steps=stop, updates=agent.updates,
+        result = dict(run=run, seed=seed, n=n, device=device, steps=stop, updates=agent.updates,
                       train_s=duration, steps_s=stop/duration, episodes=len(meta["games"]),
                       highest=meta["high"], stage=meta["stage"])
         if stop == STEPS:
