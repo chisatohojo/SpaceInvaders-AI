@@ -1,0 +1,169 @@
+"""Read-only Japanese dashboard. No imports from the training entry point."""
+import argparse
+import os
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+import time
+
+os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
+import pygame as pg
+from .common import STATUS, RUNS, STEPS, read
+
+JST = timezone(timedelta(hours=9))
+BG = "#0b1422"
+PANEL = "#142439"
+MUTED = "#adc2da"
+TEXT = "#f4f8fc"
+TEAL = "#50e8c5"
+BLUE = "#78b9ff"
+GOLD = "#ffc76b"
+RED = "#ff8787"
+SIZE = (1020, 720)
+
+
+def duration(seconds):
+    if seconds is None:
+        return "―"
+    h, rem = divmod(int(max(0,seconds)), 3600)
+    return f"{h:02d}:{rem//60:02d}:{rem%60:02d}"
+
+
+def eta(d, key):
+    sec = d.get(key)
+    if sec is None or d.get("state") != "実行中":
+        return "―"
+    return datetime.fromtimestamp(d["updated"]+sec,JST).strftime("%m/%d %H:%M:%S")
+
+
+def display(d, surface, fonts):
+    surface.fill(BG)
+
+    def rect(x,y,w,h,color,radius=8):
+        pg.draw.rect(surface,color,(x,y,w,h),border_radius=radius)
+
+    def text(s,x,y,size=15,color=TEXT,bold=False,right=False):
+        key = (size,bold)
+        if key not in fonts:
+            font = "meiryob.ttc" if bold else "meiryo.ttc"
+            path = Path(os.environ.get("WINDIR","C:/Windows"))/"Fonts"/font
+            fonts[key] = pg.font.Font(str(path) if path.exists() else pg.font.match_font("yugothic"),size)
+        label = fonts[key].render(str(s),True,color)
+        surface.blit(label,(x-label.get_width() if right else x,y))
+
+    def fmt(k, spec=",.0f", unit=""):
+        return format(d[k],spec)+unit if d.get(k) is not None else "―"
+
+    def progress(x,y,w,a,b,color):
+        rect(x,y,w,9,"#283f57",5)
+        if b and a:
+            rect(x,y,max(1, int(w*min(a/b,1))),9,color,5)
+
+    states = d.get("states",dict.fromkeys(RUNS,"待機中"))
+    status = d.get("state","待機中")
+    stale = status=="実行中" and time.time()-d.get("updated",0)>25
+    if stale:
+        status = "更新停止"
+    run = d.get("run","")
+    total = d.get("total",0)
+    step = d.get("step",0)
+    completed = list(states.values()).count("完了")
+    text("SPACE INVADERS   /   AI",25,14,19,TEAL,True)
+    text("学習モニター    2.0",279,15,17,MUTED,True)
+    text(datetime.now(JST).strftime("%Y/%m/%d   %H:%M:%S   JST"),995,17,14,MUTED,right=True)
+    rect(24,53,972,135,PANEL)
+    text("全体進捗",44,67,17,TEXT,True)
+    text(f"{total/(6*STEPS):.2%}",148,62,23,TEAL,True)
+    text(f"{completed} / 6 ラン完了",295,70,14,MUTED)
+    text(f"{total:,}  /  6,000,000 手",975,64,20,TEXT,True,True)
+    progress(45,104,930,total,6*STEPS,TEAL)
+    text("経過  "+duration(d.get("elapsed")),45,124)
+    text("残り  "+duration(d.get("eta")),265,124)
+    text("終了予定  "+eta(d,"eta"),500,124)
+    text(status,975,124,15,RED if stale or status=="異常終了" else TEAL,True,True)
+    text(d.get("task","進捗ファイルを待っています"),45,153,15,GOLD,True)
+    if d.get("unit_total"):
+        text(f'{d.get("unit_done",0):,.0f} / {d["unit_total"]:,}  ({d.get("unit_done",0)/d["unit_total"]:.1%})',
+             975,153,15,GOLD,True,True)
+    rect(24,199,972,126,PANEL)
+    method="Double DQN" if run.startswith("D1") else "DQN" if run else ""
+    text(f"{run}   {method}",45,211,19,BLUE,True)
+    text("シード  "+fmt("seed","d"),320,216,14,MUTED)
+    text(f"{step/STEPS:.2%}",605,210,21,BLUE,True)
+    text(f"{step:,}  /  1,000,000 手",975,211,19,TEXT,True,True)
+    progress(45,251,930,step,STEPS,BLUE)
+    text("経過  "+duration(d.get("run_elapsed")),45,278)
+    text("残り  "+duration(d.get("remaining")),265,278)
+    text("終了予定  "+eta(d,"remaining"),500,278)
+    text(fmt("speed",",.0f"," 手/秒"),975,276,17,BLUE,True,True)
+    text("学習状況    /    平均・突破率は直近100試合",25,337,14,MUTED,True)
+    metrics = [
+        ("平均スコア",fmt("mean_score",",.1f")),("最高スコア",fmt("high")),
+        ("平均撃破数",fmt("kills",".1f"," 体")),("平均生存時間",fmt("survival",".1f"," 秒")),
+        ("第1面突破率",fmt("clear",".1%")),("最高到達面",fmt("stage",",.0f"," 面")),
+        ("探索率  ε",fmt("epsilon",".4f")),("損失  Loss",fmt("loss",".4f")),
+        ("平均 Q 値",fmt("q",".3f")),("勾配更新",fmt("updates"))]
+    for i,(title,value) in enumerate(metrics):
+        x,y=24+i%5*196,365+i//5*72
+        rect(x,y,188,65,PANEL)
+        text(title,x+15,y+6,13,MUTED)
+        text(value,x+15,y+26,20,TEXT,True)
+    text("ラン一覧",25,515,14,MUTED,True)
+    for i,(name,state) in enumerate(states.items()):
+        x=24+i*163
+        rect(x,541,157,68,PANEL)
+        if stale and name==run and state in ("学習中","評価中"):
+            state="中断"
+        color={"完了":TEAL,"学習中":BLUE,"評価中":GOLD,"中断":GOLD,"異常終了":RED}.get(state,MUTED)
+        text(name,x+14,548,15,TEXT,True)
+        text(state,x+14,574,15,color,True)
+    text("PC リソース",25,620,14,MUTED,True)
+    for i,(name,value) in enumerate([
+        ("CPU 使用率",fmt("cpu",".1f"," %")),("実験プロセス",fmt("rss",",.0f"," MiB")),
+        ("空きメモリ",fmt("available",",.0f"," MiB")),("ディスク空き",fmt("disk",".1f"," GiB"))]):
+        x=24+i*245
+        rect(x,645,237,54,PANEL)
+        text(name,x+12,661,13,MUTED)
+        text(value,x+224,659,16,TEXT,True,True)
+
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--shot",type=Path)
+    p.add_argument("--seconds",type=float)
+    p.add_argument("--status",type=Path,default=STATUS)
+    args=p.parse_args()
+    pg.display.init()
+    pg.font.init()
+    screen=pg.display.set_mode(SIZE,pg.SCALED|pg.RESIZABLE)
+    pg.display.set_caption("SpaceInvaders-AI   |   学習モニター")
+    fonts={}
+    start=time.monotonic()
+    due=0
+    clock=pg.time.Clock()
+    data={}
+    try:
+        while True:
+            for event in pg.event.get():
+                if event.type==pg.QUIT or (event.type==pg.KEYDOWN and event.key==pg.K_ESCAPE):
+                    return
+            now=time.monotonic()
+            if now>=due:
+                try:
+                    data=read(args.status,{})
+                except (OSError,ValueError):
+                    pass
+                display(data,screen,fonts)
+                pg.display.flip()
+                if args.shot:
+                    args.shot.parent.mkdir(exist_ok=True,parents=True)
+                    pg.image.save(screen,str(args.shot))
+                due=now+1
+            if args.seconds and now-start>args.seconds:
+                return
+            clock.tick(10)
+    finally:
+        pg.quit()
+
+
+if __name__=="__main__":
+    main()

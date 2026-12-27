@@ -1,0 +1,94 @@
+import json
+import os
+from pathlib import Path
+import shutil
+import time
+from statistics import mean
+
+import psutil
+
+ROOT = Path("outputs/phase20")
+RESULT = Path("research/phase20")
+STATUS = ROOT / "progress.json"
+STEPS = 1_000_000
+MARKS = (0, 10_000, 50_000, *range(100_000, STEPS+1, 100_000))
+RUNS = {f"D{d}-S{i}": 10000000+i*1000000 for d in (0, 1) for i in (1, 2, 3)}
+SETTINGS = dict(steps=STEPS, marks=list(MARKS), runs=RUNS, input="O1", actions="A2", reward="R0",
+                layers=[128,128,128,6], activation="ReLU", optimizer="Adam", lr=0.0001,
+                gamma=0.99, batch=32, buffer=100000, starts=10000, frequency=4, sync=10000,
+                loss="Huber", clip_norm=10, epsilon=[1,0.05,500000], skip=4, sticky=0.25,
+                limit=15000, validation=[20000000,20000019], S=[30000000,30000099],
+                L=[31000000,31000029])
+
+
+def read(path, default=None):
+    if not path.exists():
+        return default
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def atomic(path, writer):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix+".tmp")
+    with tmp.open("wb") as f:
+        writer(f)
+    for attempt in range(10):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if attempt == 9:
+                raise
+            time.sleep(0.02)
+
+
+def save(path, obj):
+    atomic(path, lambda f: f.write(json.dumps(obj, ensure_ascii=False, allow_nan=False,
+                                             separators=(",", ":")).encode("utf8")))
+
+
+def disk_check():
+    if shutil.disk_usage(".").free < 1024**3 or (ROOT/"pause").exists():
+        raise InterruptedError("pause requested or less than 1 GiB free")
+
+
+def resources():
+    root = psutil.Process()
+    rss = 0
+    for p in [root, *root.children(recursive=True)]:
+        try:
+            rss += p.memory_info().rss
+        except psutil.NoSuchProcess:
+            pass
+    return dict(cpu=psutil.cpu_percent(), rss=rss/2**20, available=psutil.virtual_memory().available/2**20,
+                disk=shutil.disk_usage(".").free/2**30)
+
+
+class Progress:
+    """Single writer, independent readers. All ETAs are estimates in seconds."""
+    def __init__(self, path=STATUS, elapsed=0):
+        self.path = path
+        self.started = time.time()-elapsed
+        self.last = 0
+        self.samples = []
+        self.data = dict(states={k:"待機中" for k in RUNS}, total=0, step=0, run="",
+                         task="準備中", pid=os.getpid(), state="実行中")
+        psutil.cpu_percent()
+
+    def write(self, force=False, **kw):
+        now = time.time()
+        self.data.update(kw)
+        if not force and now-self.last < 1:
+            return
+        self.last = now
+        sample = resources()
+        self.samples.append(sample)
+        self.data.update(**sample, updated=now, elapsed=now-self.started)
+        save(self.path, self.data)
+        if self.data["state"] == "実行中":
+            disk_check()
+
+
+def usage(samples):
+    return dict(cpu_mean=mean(s["cpu"] for s in samples), rss_peak=max(s["rss"] for s in samples),
+                free_min=min(s["available"] for s in samples), disk_min=min(s["disk"] for s in samples))

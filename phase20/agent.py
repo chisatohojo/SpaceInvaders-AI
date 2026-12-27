@@ -1,0 +1,113 @@
+from copy import deepcopy
+
+import numpy as np
+import torch
+from torch import nn
+
+torch.set_num_threads(1)
+
+
+def epsilon(step):
+    return 1.0 - 0.95 * min(1.0, step / 500000)
+
+
+@torch.no_grad()
+def targets(rewards, terminal, target_q, online_q=None):
+    if online_q is None:
+        value = target_q.amax(1)
+    else:
+        selected = online_q.argmax(1, keepdim=True)
+        value = target_q.gather(1, selected).squeeze(1)
+    return rewards + 0.99 * (1.0-terminal) * value
+
+
+def successors(new, terminated, truncated, infos):
+    done = terminated | truncated
+    if not done.any():
+        return new
+    result = new.copy()
+    for i in np.flatnonzero(done):
+        if not infos["_final_obs"][i]:
+            raise RuntimeError("SAME_STEP requires final_obs")
+        result[i] = infos["final_obs"][i]
+    return result
+
+
+class Buffer:
+    def __init__(self, capacity=100000):
+        self.capacity = capacity
+        self.total = 0
+        self.data = [np.zeros((capacity, *shape), dtype=dtype) for shape, dtype in
+                     [((128,), np.uint8), ((), np.int64), ((), np.float32),
+                      ((128,), np.uint8), ((), np.float32)]]
+
+    def append(self, obs, a, r, nxt, terminal):
+        idx = (self.total+np.arange(len(a))) % self.capacity
+        for dest, src in zip(self.data, (np.rint(obs*255), a, r, np.rint(nxt*255), terminal)):
+            dest[idx] = src
+        self.total += len(a)
+
+    def batch(self, rng):
+        idx = rng.integers(0, min(self.total, self.capacity), size=32)
+        s, a, r, ns, end = [torch.from_numpy(v[idx]) for v in self.data]
+        return s.float().div_(255), a, r, ns.float().div_(255), end
+
+
+class Agent:
+    def __init__(self, seed, double):
+        torch.manual_seed(seed)
+        self.rng = np.random.default_rng(seed)
+        self.double = double
+        self.online = nn.Sequential(nn.Linear(128,128), nn.ReLU(), nn.Linear(128,128),
+                                    nn.ReLU(), nn.Linear(128,6))
+        self.target = deepcopy(self.online).requires_grad_(False)
+        self.optimizer = torch.optim.Adam(self.online.parameters(), lr=1e-4, fused=True)
+        self.buffer = Buffer()
+        self.updates = 0
+
+    @torch.no_grad()
+    def act(self, obs):
+        step = self.buffer.total
+        greedy = self.online(torch.from_numpy(obs)).argmax(dim=1).numpy()
+        threshold = 1 - .95*np.minimum(1, (step+np.arange(len(obs)))/500000)
+        return np.where(self.rng.random(len(obs)) < threshold, self.rng.integers(6, size=len(obs)), greedy)
+
+    def sync(self):
+        self.target.load_state_dict(self.online.state_dict())
+
+    def update(self):
+        s, a, r, ns, terminal = self.buffer.batch(self.rng)
+        with torch.no_grad():
+            y = targets(r, terminal, self.target(ns), self.online(ns) if self.double else None)
+        pred = self.online(s).gather(1, a[:,None]).squeeze(1)
+        loss = nn.functional.smooth_l1_loss(pred, y)
+        self.optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        nn.utils.clip_grad_norm_(self.online.parameters(), 10, error_if_nonfinite=True)
+        self.optimizer.step()
+        self.updates += 1
+        return loss.item(), pred.detach().mean().item()
+
+    def learn(self, obs, actions, rewards, nxt, terminated):
+        start = self.buffer.total
+        self.buffer.append(obs, actions, rewards, nxt, terminated)
+        end = self.buffer.total
+        stats = [self.update() for _ in range(max(0, start-10000)//4, max(0, end-10000)//4)]
+        if end % 10000 == 0:
+            self.sync()
+        return stats
+
+    def state(self):
+        return dict(online=self.online.state_dict(), target=self.target.state_dict(),
+                    optimizer=self.optimizer.state_dict(), updates=self.updates, buffer=self.buffer,
+                    rng=self.rng.bit_generator.state, torch_rng=torch.get_rng_state(),
+                    epsilon=epsilon(self.buffer.total))
+
+    def restore(self, state):
+        self.online.load_state_dict(state["online"])
+        self.target.load_state_dict(state["target"])
+        self.optimizer.load_state_dict(state["optimizer"])
+        self.buffer = state["buffer"]
+        self.updates = state["updates"]
+        self.rng.bit_generator.state = state["rng"]
+        torch.set_rng_state(state["torch_rng"])

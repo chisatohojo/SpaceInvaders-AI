@@ -1,0 +1,146 @@
+"""Greedy RAM-only inference. Keep ALE instrumentation outside the policy."""
+from functools import lru_cache
+from multiprocessing import get_context
+from statistics import mean, median, pstdev
+from time import perf_counter
+
+import numpy as np
+
+from phase1.env import Invaders
+from phase1.episodes import Trace, replay
+from phase1.settings import SEEDS, Config, PROTOCOLS
+from .common import ROOT, RESULT, STEPS, MARKS, read, save
+
+VAL = range(20_000_000,20_000_020)
+
+
+@lru_cache(maxsize=3)
+def weights(path):
+    with np.load(path, allow_pickle=False) as f:
+        return [(f[f"{i}.weight"], f[f"{i}.bias"]) for i in (0,2,4)]
+
+
+def qvalues(net, obs):
+    for w,b in net[:-1]:
+        obs = np.maximum(w @ obs + b, 0)
+    w,b = net[-1]
+    return w @ obs + b
+
+
+def episode(job):
+    path, step, kind, seed = job
+    net = weights(path)
+    env = Invaders(Config(**PROTOCOLS.get(kind, PROTOCOLS["L"])))
+    obs,_ = env.reset(seed=seed)
+    actions, rewards = [], []
+    value = left = right = 0
+    try:
+        while not env.done:
+            q = qvalues(net, obs)
+            action = int(np.argmax(q))
+            value += float(q[action])
+            actions.append(action)
+            left += int(env.ram[28] == 35)
+            right += int(env.ram[28] == 117)
+            obs, reward, _, _, _ = env.step(action)
+            rewards.append(reward)
+        g = total = 0
+        for r in reversed(rewards):
+            g = r+.99*g
+            total += g
+        return dict(step=step, kind=kind, seed=seed, score=env.score, kills=env.kills,
+                    seconds=env.frames/60, stage=env.stage, clears=env.clears,
+                    perfect_first=int(bool(env.clears) and not env.milestones[0]["losses"]),
+                    lives=env.lives, reason=env.reason, steps=env.steps, left=left, right=right,
+                    counts=np.bincount(actions, minlength=6).tolist(), q=value/env.steps,
+                    mc=total/env.steps, moves="".join(map(str,actions)))
+    finally:
+        env.close()
+
+
+def summary(rows):
+    scores = [x["score"] for x in rows]
+    steps = sum(r["steps"] for r in rows)
+    frac = [int(x)/steps for x in np.sum([r["counts"] for r in rows],axis=0)]
+    return dict(step=rows[0]["step"], kind=rows[0]["kind"], n=len(rows),
+                mean_score=mean(scores), std_game=pstdev(scores), median=median(scores),
+                max_score=max(scores), min_score=min(scores),
+                kills=mean(r["kills"] for r in rows), seconds=mean(r["seconds"] for r in rows),
+                stage=mean(r["stage"] for r in rows),
+                **{f"clear{i}":mean(r["clears"]>=i for r in rows) for i in (1,2,3)},
+                perfect_first=mean(r["perfect_first"] for r in rows),
+                **{f"a{i}":x for i,x in enumerate(frac)}, fire=frac[1]+frac[4]+frac[5],
+                left_move=frac[2]+frac[4],right_move=frac[3]+frac[5],
+                **{k+"_edge":sum(r[k] for r in rows)/steps for k in ("left","right")},
+                **{k:sum(r[k]*r["steps"] for r in rows)/steps for k in ("q","mc")})
+
+
+def save_trace(path, row, name, model=None):
+    env = Invaders(Config(**PROTOCOLS.get(row.get("kind"), PROTOCOLS["L"])))
+    try:
+        env.reset(seed=row["seed"])
+        trace = Trace(env, name, str(model).replace(chr(92),"/") if model else None)
+        for a in row.get("moves",row.get("actions")):
+            env.step(int(a))
+            trace.add(env,int(a))
+        if not env.done or (env.score,env.kills,env.frames/60)!=(row["score"],row["kills"],row["seconds"]):
+            raise ValueError(f"trace mismatch {name}")
+        temp = path.with_suffix(".tmp")
+        if temp.exists():
+            temp = path.with_suffix(f".{perf_counter():.6f}.tmp")
+        trace.save(env,temp)
+        replay(temp)
+        temp.replace(path)
+    finally:
+        env.close()
+
+
+def evaluate(run, progress, root=RESULT, out=None, workers=6):
+    folder = root/run
+    out = out or folder
+    history = {r["step"]:r for r in read(folder/"history.json")}
+    models = {s:folder/f"{s:07d}.npz" for s in MARKS}
+    games, curve, formal = [], [], []
+    started = perf_counter()
+    done = 0
+    expected = len(MARKS)*len(VAL)+260
+    base = progress.data.get("run_elapsed",0)
+    full_left = progress.data.get("eta",0) or 0
+    with get_context("spawn").Pool(workers) as pool:
+        def play(step,kind,seeds):
+            nonlocal done
+            rows = []
+            task = {"V":"検証", "S":"正式評価 S", "L":"正式評価 L"}[kind]
+            jobs = [(models[step],step,kind,seed) for seed in seeds]
+            for row in pool.imap(episode,jobs):
+                rows.append(row)
+                done += 1
+                elapsed = perf_counter()-started
+                remaining = elapsed*(expected-done)/done
+                progress.write(task=f"{task}   {step:,} 手のモデル",unit_done=done,unit_total=expected,
+                               remaining=remaining,eta=full_left+remaining,run_elapsed=base+elapsed)
+            games.extend(rows)
+            return summary(rows)
+
+        for step in MARKS:
+            row = play(step,"V",VAL)
+            h = history.get(step,{})
+            row.update(loss=h.get("loss"), train_q=h.get("q"), train_s=h.get("run_elapsed",0))
+            curve.append(row)
+        # Tie-break by earlier training step. Freeze selection before the first formal game.
+        best = max(curve,key=lambda x:x["mean_score"])["step"]
+        save(out/"curve.json",curve)
+        save(out/"selection.json",dict(best=best, criterion="validation mean, earliest tie"))
+        if best == STEPS:
+            expected -= 130
+        for step in dict.fromkeys([STEPS,best]):
+            for kind in ("S","L"):
+                formal.append(play(step,kind,SEEDS[kind]))
+    for row in games:
+        if row["kind"]=="V" and row["seed"]==VAL.start and row["step"] in (0,10000,100000,500000,STEPS):
+            save_trace(out/"replays"/f'{row["step"]:07d}.json',row,run,models[row["step"]])
+    save(out/"games.json",[{k:v for k,v in g.items() if k!="moves"} for g in games])
+    moves_root = ROOT/run if out == folder else out
+    save(moves_root/"moves.json",[g["moves"] for g in games])
+    save(out/"formal.json",formal)
+    return dict(best=best, evaluated=len(games), eval_s=perf_counter()-started)
