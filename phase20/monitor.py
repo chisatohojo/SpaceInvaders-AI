@@ -67,16 +67,22 @@ def display(d, surface, fonts):
     total = d.get("total",0)
     step = d.get("step",0)
     completed = list(states.values()).count("完了")
+    review = d.get("review",False)
+    fraction = d.get("unit_done",0)/(d.get("unit_total") or 1)
+    if states.get(run)=="完了":
+        fraction=1
+    overall = min(1,(completed+(fraction if states.get(run)!="完了" else 0))/6) if review else total/(6*STEPS)
+    individual = fraction if review else step/STEPS
     text("SPACE INVADERS   /   AI",25,14,19,TEAL,True)
     obs = "O2 構造化 264" if d.get("observation")=="O2" else "O1 RAM 128"
     text(f"学習モニター    Phase {d.get('phase','2.0')}    /    {obs}",279,15,17,MUTED,True)
     text(datetime.now(JST).strftime("%Y/%m/%d   %H:%M:%S   JST"),995,17,14,MUTED,right=True)
     rect(24,53,972,135,PANEL)
     text("全体進捗",44,67,17,TEXT,True)
-    text(f"{total/(6*STEPS):.2%}",148,62,23,TEAL,True)
+    text(f"{overall:.2%}",148,62,23,TEAL,True)
     text(f"{completed} / 6 ラン完了",295,70,14,MUTED)
-    text(f"{total:,}  /  6,000,000 手",975,64,20,TEXT,True,True)
-    progress(45,104,930,total,6*STEPS,TEAL)
+    text("再評価　学習済み 6,000,000 手" if review else f"{total:,}  /  6,000,000 手",975,64,20,TEXT,True,True)
+    progress(45,104,930,overall,1,TEAL)
     text("経過  "+duration(d.get("elapsed")),45,124)
     text("残り  "+duration(d.get("eta")),265,124)
     text("終了予定  "+eta(d,"eta"),500,124)
@@ -89,9 +95,9 @@ def display(d, surface, fonts):
     method="Double DQN" if run.startswith("D1") else "DQN" if run else ""
     text(f"{run}   {method}",45,211,17,BLUE,True)
     text("シード  "+fmt("seed","d"),320,216,14,MUTED)
-    text(f"{step/STEPS:.2%}",605,210,21,BLUE,True)
-    text(f"{step:,}  /  1,000,000 手",975,211,19,TEXT,True,True)
-    progress(45,251,930,step,STEPS,BLUE)
+    text(f"{individual:.2%}",550 if review else 605,210,21,BLUE,True)
+    text("学習済み 1,000,000 手" if review else f"{step:,}  /  1,000,000 手",975,211,19,TEXT,True,True)
+    progress(45,251,930,individual,1,BLUE)
     text("経過  "+duration(d.get("run_elapsed")),45,278)
     text("残り  "+duration(d.get("remaining")),265,278)
     text("終了予定  "+eta(d,"remaining"),500,278)
@@ -119,7 +125,7 @@ def display(d, surface, fonts):
         text(state,x+14,574,15,color,True)
     text("PC リソース",25,620,14,MUTED,True)
     for i,(name,value) in enumerate([
-        ("CPU 使用率",fmt("cpu",".1f"," %")),("実験プロセス",fmt("rss",",.0f"," MiB")),
+        ("CPU 使用率",fmt("cpu",".1f"," %")),("使用RAM",fmt("rss",",.0f"," MiB")),
         ("空きメモリ",fmt("available",",.0f"," MiB")),("ディスク空き",fmt("disk",".1f"," GiB"))]):
         x=24+i*245
         rect(x,645,237,54,PANEL)

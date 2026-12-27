@@ -1,6 +1,14 @@
 # SpaceInvaders-AI
 
-Atari 2600 版 Space Invaders の既存 ALE 環境を使い、ゲームの得点と連続面突破を比較する実験プロジェクトです。Phase 2.0 では RAM 直接入力で DQN と Double DQN を計600万手学習しました。ROM、動画、仮想環境は Git に含めません。
+Atari 2600 版 Space Invaders の既存 ALE 環境を使い、ゲームの得点と連続面突破を比較する実験プロジェクトです。RAM直接入力（O1）と構造化特徴量（O2）でそれぞれ600万手を学習しました。ROM、動画、仮想環境は Git に含めません。
+
+## Phase 2.1 の結果
+
+100万手モデルの耐久平均は、DQNでO1の292.22点からO2の189.56点、Double DQNで313.00点から265.78点に低下しました。O2で唯一の正式1面突破は、検証平均で選んだDQNの50万手モデルでした。
+
+**[Phase 2.1 研究記録・実行手順](research/phase21/README.md)** ｜ [学習曲線](research/phase21/learning.svg) ｜ [撃破数別の到達率](research/phase21/reach.svg) ｜ [敗因の集計](research/phase21/loss_summary.csv) ｜ [学習GUI](research/phase21/monitor.png)
+
+セットアップ後、`replay_phase21.bat` で正式最高点の1,075点を再生します。1面突破は `replay_phase21.bat research\phase21\replays\formal_most_kills.json` で確認できます。`open_monitor.bat` で学習・評価の進捗を表示します。
 
 ## Phase 2.0 の結果
 

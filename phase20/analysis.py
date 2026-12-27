@@ -15,18 +15,18 @@ METRICS = ["mean_score","std_game","kills","seconds","stage","clear1","clear2","
            "left_edge","right_edge","q","mc","gap"]
 
 
-def table(name, data):
-    with (RESULT/f"{name}.csv").open("w",encoding="utf8",newline="") as f:
+def table(name, data, root=RESULT):
+    with (root/f"{name}.csv").open("w",encoding="utf8",newline="") as f:
         writer=csv.DictWriter(f,fieldnames=list(data[0]))
         writer.writeheader()
         writer.writerows(data)
 
 
-def collect(runs):
+def collect(runs, root=RESULT, observation="O1"):
     """Audit inputs before pooling. A training seed, not a game, is the replicate."""
     formal,checkpoints,timing,allgames=[],[],[],[]
     for run in runs:
-        directory=RESULT/run
+        directory=root/run
         done=read(directory/"done.json")
         episodes=read(directory/"episodes.json")
         history=read(directory/"history.json")
@@ -37,10 +37,12 @@ def collect(runs):
         assert len(episodes)==done["episodes"]
         for step in MARKS:
             with np.load(directory/f"{step:07d}.npz",allow_pickle=False) as f:
-                assert sum(w.size for w in f.values())==33798
-                assert all(np.isfinite(v).all() for v in f.values())
+                assert str(f.get("observation","O1"))==observation
+                params=[f[key] for key in f if key!="observation"]
+                assert sum(w.size for w in params)=={"O1":33798,"O2":51206}[observation]
+                assert all(np.isfinite(v).all() for v in params)
         if run.startswith("D1"):
-            other=RESULT/run.replace("D1","D0")
+            other=root/run.replace("D1","D0")
             for step in [0,10000]:
                 assert (directory/f"{step:07d}.npz").read_bytes()==(other/f"{step:07d}.npz").read_bytes()
         assert [x["step"] for x in history]==list(range(10000,STEPS+1,10000))
@@ -110,11 +112,11 @@ def compare(groups):
     return rows
 
 
-def representatives(runs, games):
+def representatives(runs, games, root=RESULT, observation="O1"):
     # Tie order follows the order in which the pipeline executed the games.
     selections={}
     for run in runs:
-        for key,g in read(RESULT/run/"records.json").items():
+        for key,g in read(root/run/"records.json").items():
             label="first"+key[-1] if key.startswith("clear") else "highest" if key=="score" else "longest"
             candidate=dict(g,run=run,kind="train")
             if label not in selections or (label in ("highest","longest") and
@@ -123,6 +125,10 @@ def representatives(runs, games):
         for g in games:
             if g["run"]!=run:
                 continue
+            if observation=="O2" and g["kind"]!="V":
+                for name in ["formal_most_kills"]+(["final_most_kills"] if g["step"]==STEPS else []):
+                    if name not in selections or g["kills"]>selections[name]["kills"]:
+                        selections[name]=g
             for label,key in (("highest","score"),("longest","seconds")):
                 if label not in selections or g[key]>selections[label][key]:
                     selections[label]=g
@@ -145,12 +151,12 @@ def representatives(runs, games):
         model=None
         source=g
         if g["kind"]!="train":
-            model=RESULT/name/f'{g["step"]:07d}.npz'
+            model=root/name/f'{g["step"]:07d}.npz'
             source=episode((model,g["step"],g["kind"],g["seed"]))
             assert (source["score"],source["counts"])==(g["score"],g["counts"])
-        save_trace(RESULT/"replays"/(label+".json"),source,name+" "+g["kind"],model)
+        save_trace(root/"replays"/(label+".json"),source,name+" "+g["kind"],model,observation)
         report[label]={k:g[k] for k in ("run","kind","step","seed","score","kills","seconds","stage","clears")}
-    save(RESULT/"representatives.json",report)
+    save(root/"representatives.json",report)
     return report
 
 

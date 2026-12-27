@@ -18,6 +18,24 @@ from phase20.workers import vector
 
 
 class O2Tests(unittest.TestCase):
+    def test_reach_and_empty_denominators(self):
+        from phase21.analysis import reach
+        games=[dict(kills=k,clears=int(k==36)) for k in (18,30,33,35,36)]
+        rest=[dict(kills=0,clears=0)]*295
+        rows=reach(games+rest,"D0-O2","Final")
+        self.assertEqual(len(rows),17)
+        self.assertEqual([r["rate"] for r in rows[-4:]],[4/5,1/4,1/3,1/2])
+        self.assertIsNone(reach(rest+[rest[0]]*5,"D0-O2","Final")[-1]["rate"])
+
+    def test_posthoc_at_frame_resolution(self):
+        from phase21.diagnostics import jobs, inspect
+        g,losses=inspect(next(jobs()))
+        self.assertLess(g["mc_abs_error"],1e-9)
+        self.assertTrue(g["ground"])
+        self.assertTrue(losses[0]["nearby"])
+        self.assertFalse(losses[-1]["marker"])
+        self.assertEqual(losses[-1]["lost"],2)
+
     def test_precision(self):
         e=Invaders(Config(observation="O2"))
         obs,_=e.reset(seed=19000000)

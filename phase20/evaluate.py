@@ -114,6 +114,8 @@ def evaluate(run, progress, root=RESULT, out=None, workers=6, work=ROOT, observa
     started = perf_counter()
     done = 0
     expected = len(MARKS)*len(VAL)+260
+    if review and (folder/"done.json").exists():
+        expected=read(folder/"done.json")["evaluated"]
     base = progress.data.get("run_elapsed",0)
     full_left = progress.data.get("eta",0) or 0
     with get_context("spawn").Pool(workers) as pool:
@@ -145,8 +147,7 @@ def evaluate(run, progress, root=RESULT, out=None, workers=6, work=ROOT, observa
         best = max(curve,key=lambda x:x["mean_score"])["step"]
         save(out/"curve.json",curve)
         save(out/"selection.json",dict(best=best, criterion="validation mean, earliest tie"))
-        if best == STEPS:
-            expected -= 130
+        expected=len(MARKS)*len(VAL)+(130 if best==STEPS else 260)
         for step in dict.fromkeys([STEPS,best]):
             for kind in ("S","L"):
                 formal.append(play(step,kind,SEEDS[kind]))

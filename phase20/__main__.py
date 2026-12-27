@@ -43,6 +43,7 @@ def run_all(command, n, device, observation="O1"):
         print(output,flush=True)
     previous=read(status_file,{}) if command=="resume" else {}
     p=Progress(status_file,previous.get("elapsed",0),observation,work)
+    p.data["review"]=review
     states=p.data["states"]
     for run in runs:
         if (output/run/"done.json").exists():
@@ -54,6 +55,8 @@ def run_all(command, n, device, observation="O1"):
             earlier=[read(output/k/"done.json") for k in runs if states[k]=="完了"]
             # Until the first evaluation finishes, ETA includes training time only.
             p.eval_seconds=mean(item["eval_s"] for item in earlier) if earlier else 0.
+            if review and not earlier:
+                p.eval_seconds=read(result/run/"done.json",{}).get("eval_s",0.)
             p.samples.clear()
             states[run]="評価中" if review else "学習中"
             p.write(force=True,run=run,seed=seed,step=0,total=i*STEPS,task="初期化中",

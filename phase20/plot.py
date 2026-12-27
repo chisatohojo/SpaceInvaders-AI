@@ -8,7 +8,9 @@ PALETTE=["#117e7b","#bd4a19"]
 STYLE=["","9 4","2 4"]
 
 
-def graph(path, rows, title, panels):
+def graph(path, rows, title, panels, series=None, ticks=None):
+    series=series or {run:(PALETTE[i//3],STYLE[i%3]) for i,run in enumerate(RUNS)}
+    ticks=ticks or {k*100000:str(k*10)+"万" if k else "0" for k in range(11)}
     h=108+len(panels)*294
     parts=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 {h}" width="1080" height="{h}">',
            '<rect width="100%" height="100%" fill="#f5f7f9"/>',
@@ -22,9 +24,9 @@ def graph(path, rows, title, panels):
         parts.append(f'<polyline points="{coords}" fill="none" stroke="{c}" '
                      f'stroke-width="{width}" stroke-linejoin="round"{attr}/>')
     text(36,35,title,22,weight="bold")
-    for i,run in enumerate(RUNS):
-        x=45+166*i
-        line([(x,69),(x+46,69)],PALETTE[i//3],3,STYLE[i%3])
+    for i,(run,(color,style)) in enumerate(series.items()):
+        x=45+996//len(series)*i
+        line([(x,69),(x+46,69)],color,3,style)
         text(x+54,74,run,15)
     for idx,(key,caption,pct) in enumerate(panels):
         y0=107+294*idx
@@ -36,22 +38,21 @@ def graph(path, rows, title, panels):
         def ycoord(v):
             return y0+249-207*(v-low)/(high-low)
         def xcoord(v):
-            return 98+v/1e6*924
+            return 98+(v-min(ticks))/(max(ticks)-min(ticks))*924
         for n in range(5):
             val=low+(high-low)*n/4
             y=ycoord(val)
             line([(98,y),(1022,y)],"#cbd7e1")
             label=f"{val:.0%}" if pct else f"{val:.2f}" if high<10 else f"{val:.1f}"
             text(85,y+5,label,13,"end")
-        for k in range(11):
-            x=xcoord(k*100000)
-            text(x,y0+273,str(k*10)+"万" if k else "0",13,"middle")
-        for i,run in enumerate(RUNS):
+        for k,label in ticks.items():
+            x=xcoord(k)
+            text(x,y0+273,label,13,"middle")
+        for run,(color,style) in series.items():
             pts=[(xcoord(r["step"]),ycoord(r[key])) for r in rows if r["run"]==run and r[key] is not None]
             if not pts:
                 continue
-            color=PALETTE[i//3]
-            line(pts,color,2.4,STYLE[i%3])
+            line(pts,color,2.4,style)
             if len(pts)<20:
                 for x,y in pts:
                     parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="{color}"/>')
