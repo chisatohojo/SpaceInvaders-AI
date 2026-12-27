@@ -1,0 +1,10 @@
+* text=auto
+*.bat text eol=crlf
+*.py text eol=lf
+*.npy binary
+*.npz binary
+*.png binary
+training/** -text
+trial/** -text
+results/** -text
+flight/** -text

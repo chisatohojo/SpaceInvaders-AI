@@ -1,0 +1,10 @@
+{
+  "seed": 42,
+  "population": 32,
+  "generations": 32,
+  "episodes": 1,
+  "limit": 1700,
+  "workers": 8,
+  "out": "../run",
+  "parent": null
+}

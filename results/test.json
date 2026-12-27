@@ -1,0 +1,983 @@
+{
+  "NN": {
+    "clears": 10,
+    "mean_score": 660.3125,
+    "mean_kills": 31.6875,
+    "rows": [
+      {
+        "seed": 2000100,
+        "score": 620,
+        "kills": 26,
+        "lives": 0,
+        "steps": 1099,
+        "frames": 4396,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000101,
+        "score": 805,
+        "kills": 35,
+        "lives": 0,
+        "steps": 1318,
+        "frames": 5271,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000102,
+        "score": 830,
+        "kills": 36,
+        "lives": 2,
+        "steps": 1211,
+        "frames": 4844,
+        "clear": true,
+        "game_over": false
+      },
+      {
+        "seed": 2000103,
+        "score": 600,
+        "kills": 35,
+        "lives": 0,
+        "steps": 1271,
+        "frames": 5083,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000104,
+        "score": 695,
+        "kills": 29,
+        "lives": 0,
+        "steps": 1152,
+        "frames": 4607,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000105,
+        "score": 830,
+        "kills": 36,
+        "lives": 2,
+        "steps": 1237,
+        "frames": 4948,
+        "clear": true,
+        "game_over": false
+      },
+      {
+        "seed": 2000106,
+        "score": 455,
+        "kills": 28,
+        "lives": 0,
+        "steps": 1087,
+        "frames": 4345,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000107,
+        "score": 435,
+        "kills": 26,
+        "lives": 0,
+        "steps": 753,
+        "frames": 3009,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000108,
+        "score": 830,
+        "kills": 36,
+        "lives": 1,
+        "steps": 1578,
+        "frames": 6312,
+        "clear": true,
+        "game_over": false
+      },
+      {
+        "seed": 2000109,
+        "score": 605,
+        "kills": 26,
+        "lives": 0,
+        "steps": 827,
+        "frames": 3308,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000110,
+        "score": 630,
+        "kills": 36,
+        "lives": 3,
+        "steps": 994,
+        "frames": 3976,
+        "clear": true,
+        "game_over": false
+      },
+      {
+        "seed": 2000111,
+        "score": 1210,
+        "kills": 35,
+        "lives": 0,
+        "steps": 1492,
+        "frames": 5967,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000112,
+        "score": 630,
+        "kills": 36,
+        "lives": 1,
+        "steps": 1365,
+        "frames": 5460,
+        "clear": true,
+        "game_over": false
+      },
+      {
+        "seed": 2000113,
+        "score": 630,
+        "kills": 36,
+        "lives": 2,
+        "steps": 1459,
+        "frames": 5836,
+        "clear": true,
+        "game_over": false
+      },
+      {
+        "seed": 2000114,
+        "score": 820,
+        "kills": 27,
+        "lives": 0,
+        "steps": 1243,
+        "frames": 4970,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000115,
+        "score": 480,
+        "kills": 29,
+        "lives": 0,
+        "steps": 1564,
+        "frames": 6253,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000116,
+        "score": 350,
+        "kills": 22,
+        "lives": 0,
+        "steps": 962,
+        "frames": 3847,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000117,
+        "score": 805,
+        "kills": 35,
+        "lives": 0,
+        "steps": 1163,
+        "frames": 4649,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000118,
+        "score": 830,
+        "kills": 36,
+        "lives": 3,
+        "steps": 1077,
+        "frames": 4308,
+        "clear": true,
+        "game_over": false
+      },
+      {
+        "seed": 2000119,
+        "score": 545,
+        "kills": 31,
+        "lives": 0,
+        "steps": 1134,
+        "frames": 4533,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000120,
+        "score": 695,
+        "kills": 29,
+        "lives": 0,
+        "steps": 1190,
+        "frames": 4759,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000121,
+        "score": 370,
+        "kills": 23,
+        "lives": 0,
+        "steps": 886,
+        "frames": 3543,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000122,
+        "score": 610,
+        "kills": 35,
+        "lives": 0,
+        "steps": 1213,
+        "frames": 4849,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000123,
+        "score": 630,
+        "kills": 36,
+        "lives": 2,
+        "steps": 1282,
+        "frames": 5128,
+        "clear": true,
+        "game_over": false
+      },
+      {
+        "seed": 2000124,
+        "score": 800,
+        "kills": 35,
+        "lives": 1,
+        "steps": 1700,
+        "frames": 6800,
+        "clear": false,
+        "game_over": false
+      },
+      {
+        "seed": 2000125,
+        "score": 495,
+        "kills": 29,
+        "lives": 0,
+        "steps": 1044,
+        "frames": 4175,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000126,
+        "score": 630,
+        "kills": 36,
+        "lives": 3,
+        "steps": 950,
+        "frames": 3800,
+        "clear": true,
+        "game_over": false
+      },
+      {
+        "seed": 2000127,
+        "score": 605,
+        "kills": 35,
+        "lives": 0,
+        "steps": 1423,
+        "frames": 5691,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000128,
+        "score": 325,
+        "kills": 20,
+        "lives": 0,
+        "steps": 914,
+        "frames": 3655,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000129,
+        "score": 830,
+        "kills": 36,
+        "lives": 2,
+        "steps": 1213,
+        "frames": 4852,
+        "clear": true,
+        "game_over": false
+      },
+      {
+        "seed": 2000130,
+        "score": 700,
+        "kills": 29,
+        "lives": 0,
+        "steps": 1181,
+        "frames": 4721,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000131,
+        "score": 805,
+        "kills": 35,
+        "lives": 0,
+        "steps": 1397,
+        "frames": 5587,
+        "clear": false,
+        "game_over": true
+      }
+    ]
+  },
+  "random": {
+    "clears": 0,
+    "mean_score": 179.53125,
+    "mean_kills": 10.375,
+    "rows": [
+      {
+        "seed": 2000100,
+        "score": 225,
+        "kills": 14,
+        "lives": 0,
+        "steps": 475,
+        "frames": 1897,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000101,
+        "score": 80,
+        "kills": 7,
+        "lives": 0,
+        "steps": 366,
+        "frames": 1463,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000102,
+        "score": 390,
+        "kills": 23,
+        "lives": 0,
+        "steps": 1006,
+        "frames": 4023,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000103,
+        "score": 135,
+        "kills": 11,
+        "lives": 0,
+        "steps": 409,
+        "frames": 1635,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000104,
+        "score": 105,
+        "kills": 6,
+        "lives": 0,
+        "steps": 403,
+        "frames": 1611,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000105,
+        "score": 170,
+        "kills": 9,
+        "lives": 0,
+        "steps": 415,
+        "frames": 1659,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000106,
+        "score": 105,
+        "kills": 6,
+        "lives": 0,
+        "steps": 296,
+        "frames": 1181,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000107,
+        "score": 75,
+        "kills": 5,
+        "lives": 0,
+        "steps": 435,
+        "frames": 1739,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000108,
+        "score": 155,
+        "kills": 10,
+        "lives": 0,
+        "steps": 490,
+        "frames": 1959,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000109,
+        "score": 440,
+        "kills": 15,
+        "lives": 0,
+        "steps": 752,
+        "frames": 3005,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000110,
+        "score": 485,
+        "kills": 17,
+        "lives": 0,
+        "steps": 743,
+        "frames": 2971,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000111,
+        "score": 430,
+        "kills": 13,
+        "lives": 0,
+        "steps": 911,
+        "frames": 3643,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000112,
+        "score": 125,
+        "kills": 9,
+        "lives": 0,
+        "steps": 481,
+        "frames": 1921,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000113,
+        "score": 80,
+        "kills": 6,
+        "lives": 0,
+        "steps": 477,
+        "frames": 1907,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000114,
+        "score": 155,
+        "kills": 10,
+        "lives": 0,
+        "steps": 552,
+        "frames": 2205,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000115,
+        "score": 180,
+        "kills": 11,
+        "lives": 0,
+        "steps": 523,
+        "frames": 2089,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000116,
+        "score": 55,
+        "kills": 5,
+        "lives": 0,
+        "steps": 292,
+        "frames": 1167,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000117,
+        "score": 150,
+        "kills": 10,
+        "lives": 0,
+        "steps": 357,
+        "frames": 1427,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000118,
+        "score": 135,
+        "kills": 9,
+        "lives": 0,
+        "steps": 495,
+        "frames": 1977,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000119,
+        "score": 185,
+        "kills": 11,
+        "lives": 0,
+        "steps": 527,
+        "frames": 2107,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000120,
+        "score": 230,
+        "kills": 15,
+        "lives": 0,
+        "steps": 637,
+        "frames": 2545,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000121,
+        "score": 80,
+        "kills": 6,
+        "lives": 0,
+        "steps": 444,
+        "frames": 1775,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000122,
+        "score": 140,
+        "kills": 8,
+        "lives": 0,
+        "steps": 491,
+        "frames": 1963,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000123,
+        "score": 105,
+        "kills": 6,
+        "lives": 0,
+        "steps": 456,
+        "frames": 1821,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000124,
+        "score": 200,
+        "kills": 15,
+        "lives": 0,
+        "steps": 731,
+        "frames": 2921,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000125,
+        "score": 125,
+        "kills": 9,
+        "lives": 0,
+        "steps": 530,
+        "frames": 2119,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000126,
+        "score": 165,
+        "kills": 13,
+        "lives": 0,
+        "steps": 595,
+        "frames": 2379,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000127,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 850,
+        "frames": 3397,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000128,
+        "score": 110,
+        "kills": 7,
+        "lives": 0,
+        "steps": 381,
+        "frames": 1521,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000129,
+        "score": 50,
+        "kills": 4,
+        "lives": 0,
+        "steps": 403,
+        "frames": 1609,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000130,
+        "score": 230,
+        "kills": 15,
+        "lives": 0,
+        "steps": 540,
+        "frames": 2157,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000131,
+        "score": 165,
+        "kills": 10,
+        "lives": 0,
+        "steps": 488,
+        "frames": 1949,
+        "clear": false,
+        "game_over": true
+      }
+    ]
+  },
+  "stationary": {
+    "clears": 0,
+    "mean_score": 285.0,
+    "mean_kills": 17.0,
+    "rows": [
+      {
+        "seed": 2000100,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000101,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000102,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000103,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000104,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000105,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000106,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000107,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000108,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000109,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000110,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000111,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000112,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000113,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000114,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000115,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000116,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000117,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000118,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000119,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000120,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000121,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000122,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000123,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000124,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000125,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000126,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000127,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000128,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000129,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000130,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      },
+      {
+        "seed": 2000131,
+        "score": 285,
+        "kills": 17,
+        "lives": 0,
+        "steps": 726,
+        "frames": 2903,
+        "clear": false,
+        "game_over": true
+      }
+    ]
+  }
+}
