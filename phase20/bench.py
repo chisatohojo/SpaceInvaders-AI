@@ -1,4 +1,4 @@
-from .common import RESULT, Progress, usage, save
+from .common import ROOT, Progress, usage, save
 
 
 def main(device="cpu"):
@@ -21,7 +21,7 @@ def main(device="cpu"):
         result.update(usage(p.samples))
         rows.append(result)
         print(result, flush=True)
-        save(RESULT/f"benchmark-{device}.json",rows)
+        save(ROOT/f"benchmark-{device}.json",rows)
     p.write(force=True,state="完了",task="事前測定完了",unit_done=60)
 
 

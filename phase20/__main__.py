@@ -5,13 +5,13 @@ from statistics import mean
 import os
 from time import perf_counter, time
 
-from .common import ROOT, RESULT, RUNS, SETTINGS, STEPS, Progress, disk_check, read, save, usage
+from .common import ROOT, RESULT, STATUS, RUNS, SETTINGS, STEPS, Progress, disk_check, read, save, usage
 
 
 @contextmanager
 def exclusive():
     ROOT.mkdir(exist_ok=True, parents=True)
-    with (ROOT/"job.lock").open("a+b") as f:
+    with (STATUS.parent/"job.lock").open("a+b") as f:
         f.seek(0)
         if os.name=="nt":
             import msvcrt
@@ -38,7 +38,7 @@ def run_all(command, n, device):
     else:
         output.mkdir(parents=True)
         print(output,flush=True)
-    previous=read(ROOT/"progress.json",{}) if command=="resume" else {}
+    previous=read(STATUS,{}) if command=="resume" else {}
     p=Progress(elapsed=previous.get("elapsed",0))
     states=p.data["states"]
     for run in RUNS:

@@ -1,6 +1,16 @@
 # SpaceInvaders-AI
 
-Atari 2600 版 Space Invaders の既存 ALE 環境を使い、ゲームの得点と連続面突破を比較する実験プロジェクトです。Phase 0〜1 では既存モデルを保全し、Gymnasium 環境と評価・再生・速度測定を整備しました。本格的な強化学習はまだ実施していません。ROM、動画、仮想環境は Git に含めません。
+Atari 2600 版 Space Invaders の既存 ALE 環境を使い、ゲームの得点と連続面突破を比較する実験プロジェクトです。Phase 2.0 では RAM 直接入力で DQN と Double DQN を計600万手学習しました。ROM、動画、仮想環境は Git に含めません。
+
+## Phase 2.0 の結果
+
+100万手モデルの耐久平均は DQN 292.22点、Double DQN 313.00点です。3学習seedで各30試合を評価し、第1面突破は両方式とも90試合中1試合でした。
+
+**[Phase 2.0 研究記録・起動方法](research/phase20/README.md)** ｜ [学習曲線](research/phase20/learning.svg) ｜ [行動の変化](research/phase20/actions.svg) ｜ [全モデル比較](research/phase20/models.csv) ｜ [進捗画面](research/phase20/monitor.png)
+
+セットアップ後に `replay_phase20.bat` で探索ありの学習中の最高点（1,095点）を再生します。`open_monitor.bat` は学習を開始せず進捗だけを表示します。新しい実験には保存済みデータと別の出力先を指定します。
+
+## Phase 0〜1 の記録
 
 **[研究記録と実測表](research/README.md)** ｜ [650試合の明細](research/evaluation/games.csv) ｜ [性能測定](research/performance/performance.csv) ｜ [模倣学習の旧記録](PROTOTYPE.md) ｜ [GAの旧記録](LEGACY.md)
 

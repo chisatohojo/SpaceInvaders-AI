@@ -1,9 +1,11 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-if "%~1"=="" (
-  call replay.bat research\phase20\replays\highest.json
+set "arg=%~1"
+if not defined arg set "arg=--"
+if "%arg:~0,2%"=="--" (
+  call "%~dp0replay.bat" research\phase20\replays\highest.json %*
 ) else (
-  call replay.bat %*
+  call "%~dp0replay.bat" %*
 )
 exit /b %errorlevel%

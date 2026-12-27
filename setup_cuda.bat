@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-if not exist ".venv\ready-phase1" call setup.bat
+if not exist ".venv\ready-phase1" call "%~dp0setup.bat"
 if not exist ".venv\ready-phase1" exit /b 1
 set "PY=.venv-cuda\Scripts\python.exe"
 if not exist "%PY%" (

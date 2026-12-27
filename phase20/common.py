@@ -1,5 +1,6 @@
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import time
@@ -10,6 +11,12 @@ import psutil
 ROOT = Path("outputs/phase20")
 RESULT = Path("research/phase20")
 STATUS = ROOT / "progress.json"
+EXPERIMENT = os.environ.get("SI_EXPERIMENT","")
+if EXPERIMENT:
+    if not re.fullmatch(r"[a-zA-Z0-9_-]{1,48}",EXPERIMENT):
+        raise ValueError("Use 1-48 letters, digits, underscores or hyphens for SI_EXPERIMENT")
+    ROOT = ROOT / "experiments" / EXPERIMENT
+    RESULT = ROOT / "results"
 STEPS = 1_000_000
 MARKS = (0, 10_000, 50_000, *range(100_000, STEPS+1, 100_000))
 RUNS = {f"D{d}-S{i}": 10000000+i*1000000 for d in (0, 1) for i in (1, 2, 3)}

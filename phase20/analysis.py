@@ -1,0 +1,179 @@
+"""Rebuild comparative tables and representative traces without additional training."""
+import csv
+from collections import Counter
+from pathlib import Path
+from statistics import mean, pstdev
+import numpy as np
+
+from .common import RESULT, RUNS, STEPS, MARKS, read, save
+from .evaluate import VAL, episode, save_trace, summary
+from phase1.settings import SEEDS
+from phase1.episodes import replay
+
+METRICS = ["mean_score","std_game","kills","seconds","stage","clear1","clear2","clear3",
+           "perfect_first","a0","a1","a2","a3","a4","a5","fire","left_move","right_move",
+           "left_edge","right_edge","q","mc","gap"]
+
+
+def table(name, data):
+    with (RESULT/f"{name}.csv").open("w",encoding="utf8",newline="") as f:
+        writer=csv.DictWriter(f,fieldnames=list(data[0]))
+        writer.writeheader()
+        writer.writerows(data)
+
+
+def collect(runs):
+    """Audit inputs before pooling. A training seed, not a game, is the replicate."""
+    formal,checkpoints,timing,allgames=[],[],[],[]
+    for run in runs:
+        directory=RESULT/run
+        done=read(directory/"done.json")
+        episodes=read(directory/"episodes.json")
+        history=read(directory/"history.json")
+        assert done["steps"]==STEPS and done["updates"]==247500
+        assert len(history)==100 and history[-1]["updates"]==247500
+        assert all(g["seed"] in SEEDS["train"] for g in episodes)
+        assert len({g["seed"] for g in episodes})==len(episodes)
+        assert len(episodes)==done["episodes"]
+        for step in MARKS:
+            with np.load(directory/f"{step:07d}.npz",allow_pickle=False) as f:
+                assert sum(w.size for w in f.values())==33798
+                assert all(np.isfinite(v).all() for v in f.values())
+        if run.startswith("D1"):
+            other=RESULT/run.replace("D1","D0")
+            for step in [0,10000]:
+                assert (directory/f"{step:07d}.npz").read_bytes()==(other/f"{step:07d}.npz").read_bytes()
+        assert [x["step"] for x in history]==list(range(10000,STEPS+1,10000))
+        timing.append(dict(run=run,seed=done["seed"],steps=done["steps"],updates=done["updates"],
+                           train_s=done["train_s"],train_wall_s=done["train_wall_s"],
+                           eval_s=done["eval_s"],wall_s=done["wall_s"],speed=done["steps_s"],
+                           episodes=len(episodes),games=done["evaluated"],**done["resources"]))
+        val=read(directory/"curve.json")
+        best=max(val,key=lambda r:r["mean_score"])["step"]
+        assert [x["step"] for x in val]==list(MARKS)
+        assert best==done["best"]==read(directory/"selection.json")["best"]
+        games=read(directory/"games.json")
+        assert len(games)==done["evaluated"]==(390 if best==STEPS else 520)
+        assert len({(g["step"],g["kind"],g["seed"]) for g in games})==len(games)
+        for g in games:
+            assert sum(g["counts"])==g["steps"]
+            allgames.append(dict(run=run,**g))
+        results=read(directory/"formal.json")
+        for row in val+results:
+            step,kind=row["step"],row["kind"]
+            assert (directory/f"{step:07d}.npz").is_file()
+            subset=[g for g in games if g["kind"]==kind and g["step"]==step]
+            expected=VAL if kind=="V" else SEEDS[kind]
+            assert [g["seed"] for g in subset]==list(expected)
+            assert all(row[k]==v for k,v in summary(subset).items())
+            if kind=="V":
+                checkpoints.append(dict(run=run,**row,gap=row["q"]-row["mc"]))
+        for role,step in [("Final",STEPS),("Best",best)]:
+            for kind in "SL":
+                row=next(r for r in results if r["kind"]==kind and r["step"]==step)
+                formal.append(dict(run=run,role=role,**row,gap=row["q"]-row["mc"]))
+    return formal,checkpoints,timing,allgames
+
+
+def pool(rows):
+    results=[]
+    for role in ("Final","Best"):
+        for kind in "SL":
+            for algorithm in ("D0","D1"):
+                part=[r for r in rows if r["run"].startswith(algorithm)
+                      and r["role"]==role and r["kind"]==kind]
+                if not part:
+                    continue
+                out=dict(algorithm=algorithm,role=role,kind=kind,training_seeds=len(part))
+                for k in METRICS:
+                    values=[r[k] for r in part]
+                    out[k]=mean(values)
+                    out[k+"_seed_sd"]=pstdev(values)
+                out["max_score"]=max(x["max_score"] for x in part)
+                out["within_game_sd_rms"]=mean(x["std_game"]**2 for x in part)**.5
+                results.append(out)
+    return results
+
+
+def compare(groups):
+    rows=[]
+    for r in read(Path("research/evaluation/summary.json")):
+        rows.append(dict(algorithm=r["model"],role="Baseline",kind=r["protocol"],
+                         mean_score=r["mean_score"],seed_sd=None,game_sd=r["std"],best=r["best"],
+                         kills=r["mean_kills"],seconds=r["mean_seconds"],stage=r["mean_stage"],
+                         **{f"clear{i}":r[f"clear{i}_pct"]/100 for i in [1,2,3]}))
+    for r in groups:
+        rows.append(dict(algorithm=r["algorithm"],role=r["role"],kind=r["kind"],
+                         mean_score=r["mean_score"],seed_sd=r["mean_score_seed_sd"],
+                         game_sd=r["within_game_sd_rms"],best=r["max_score"],
+                         **{k:r[k] for k in ["kills","seconds","stage","clear1","clear2","clear3"]}))
+    return rows
+
+
+def representatives(runs, games):
+    # Tie order follows the order in which the pipeline executed the games.
+    selections={}
+    for run in runs:
+        for key,g in read(RESULT/run/"records.json").items():
+            label="first"+key[-1] if key.startswith("clear") else "highest" if key=="score" else "longest"
+            candidate=dict(g,run=run,kind="train")
+            if label not in selections or (label in ("highest","longest") and
+                                            g[key]>selections[label][key]):
+                selections[label]=candidate
+        for g in games:
+            if g["run"]!=run:
+                continue
+            for label,key in (("highest","score"),("longest","seconds")):
+                if label not in selections or g[key]>selections[label][key]:
+                    selections[label]=g
+                if g["kind"]!="V":
+                    name="formal_"+label
+                    if name not in selections or g[key]>selections[name][key]:
+                        selections[name]=g
+                    if g["step"]==STEPS:
+                        name="final_"+label
+                        if name not in selections or g[key]>selections[name][key]:
+                            selections[name]=g
+                        if g["clears"]:
+                            selections.setdefault("final_first1",g)
+            for i in (1,2,3):
+                if g["clears"]>=i:
+                    selections.setdefault("first"+str(i),g)
+    report={}
+    for label,g in selections.items():
+        name=g["run"]
+        model=None
+        source=g
+        if g["kind"]!="train":
+            model=RESULT/name/f'{g["step"]:07d}.npz'
+            source=episode((model,g["step"],g["kind"],g["seed"]))
+            assert (source["score"],source["counts"])==(g["score"],g["counts"])
+        save_trace(RESULT/"replays"/(label+".json"),source,name+" "+g["kind"],model)
+        report[label]={k:g[k] for k in ("run","kind","step","seed","score","kills","seconds","stage","clears")}
+    save(RESULT/"representatives.json",report)
+    return report
+
+
+def report():
+    runs=[run for run in RUNS if (RESULT/run/"done.json").exists()]
+    formal,checkpoints,timing,games=collect(runs)
+    groups=pool(formal)
+    table("models",formal)
+    table("curves",checkpoints)
+    table("timing",timing)
+    table("groups",groups)
+    table("comparison",compare(groups))
+    save(RESULT/"summary.json",dict(groups=groups,models=formal,timing=timing,
+                                   endings=Counter(x["reason"] for x in games)))
+    if len(runs)==6:
+        print(representatives(runs,games))
+        for run in runs:
+            for p in (RESULT/run/"replays").glob("*.json"):
+                replay(p)
+    from .plot import plots
+    plots(checkpoints,runs)
+    print(f"Validated {len(runs)} runs and {len(games)} evaluation episodes.")
+
+
+if __name__=="__main__":
+    report()
