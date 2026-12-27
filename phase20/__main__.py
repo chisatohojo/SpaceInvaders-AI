@@ -5,12 +5,13 @@ from statistics import mean
 import os
 from time import perf_counter, time
 
-from .common import ROOT, RESULT, STATUS, RUNS, SETTINGS, STEPS, Progress, disk_check, read, save, usage
+from .common import ROOT, STATUS, STEPS, Progress, disk_check, read, save, usage, settings_for, locations
 
 
 @contextmanager
-def exclusive():
-    ROOT.mkdir(exist_ok=True, parents=True)
+def exclusive(root=ROOT):
+    root.mkdir(exist_ok=True, parents=True)
+    STATUS.parent.mkdir(exist_ok=True, parents=True)
     with (STATUS.parent/"job.lock").open("a+b") as f:
         f.seek(0)
         if os.name=="nt":
@@ -22,33 +23,35 @@ def exclusive():
         yield
 
 
-def run_all(command, n, device):
+def run_all(command, n, device, observation="O1"):
     from .evaluate import evaluate
     review = command=="evaluate"
-    config = dict(SETTINGS, parallel=n, device=device)
-    manifest = RESULT/"config.json"
-    output = ROOT/datetime.now().strftime("review-%Y%m%d-%H%M%S") if review else RESULT
+    work, result, status_file = locations(observation)
+    config = dict(settings_for(observation), parallel=n, device=device)
+    runs = config["runs"]
+    manifest = result/"config.json"
+    output = work/datetime.now().strftime("review-%Y%m%d-%H%M%S") if review else result
     if not review:
         if command=="train" and manifest.exists():
-            raise FileExistsError("Experiment exists. Use resume_phase20.bat.")
+            raise FileExistsError("Experiment exists. Use the matching resume command.")
         if command=="resume" and read(manifest)!=config:
             raise ValueError("Missing or mismatched experiment configuration")
-        disk_check()
+        disk_check(work)
         save(manifest,config)
     else:
         output.mkdir(parents=True)
         print(output,flush=True)
-    previous=read(STATUS,{}) if command=="resume" else {}
-    p=Progress(elapsed=previous.get("elapsed",0))
+    previous=read(status_file,{}) if command=="resume" else {}
+    p=Progress(status_file,previous.get("elapsed",0),observation,work)
     states=p.data["states"]
-    for run in RUNS:
+    for run in runs:
         if (output/run/"done.json").exists():
             states[run]="完了"
     try:
-        for i,(run,seed) in enumerate(RUNS.items()):
+        for i,(run,seed) in enumerate(runs.items()):
             if states[run]=="完了":
                 continue
-            earlier=[read(output/k/"done.json") for k in RUNS if states[k]=="完了"]
+            earlier=[read(output/k/"done.json") for k in runs if states[k]=="完了"]
             # Until the first evaluation finishes, ETA includes training time only.
             p.eval_seconds=mean(item["eval_s"] for item in earlier) if earlier else 0.
             p.samples.clear()
@@ -59,21 +62,22 @@ def run_all(command, n, device):
                                      "loss","q","kills","clear","speed")))
             print(datetime.now(),run,"start",flush=True)
             t0=perf_counter()
-            trained=read(RESULT/run/"trained.json")
+            trained=read(result/run/"trained.json")
             if not trained:
                 if review:
                     raise FileNotFoundError(f"Not trained: {run}")
                 from .train import train
                 p.write(force=True,task=f"学習中   {device.upper()}   {n} 並列 ・ 4手ごとに更新")
-                trained=train(run,seed,n,p,i*STEPS,resume=command=="resume",device=device)
+                trained=train(run,seed,n,p,i*STEPS,resume=command=="resume",device=device,
+                              root=result,work=work,observation=observation)
             train_wall=perf_counter()-t0
             train_usage=usage(p.samples)
             states[run]="評価中"
-            last=read(RESULT/run/"history.json")[-1]
+            last=read(result/run/"history.json")[-1]
             p.write(force=True,**dict(last,task="検証の準備中",unit_total=520,unit_done=0,
                     run_elapsed=train_wall,eta=(5-i)*(p.eval_seconds+(0 if review else STEPS/trained["steps_s"])),
                     total=(i+1)*STEPS))
-            report=evaluate(run,p,out=output/run)
+            report=evaluate(run,p,root=result,out=output/run,work=work,observation=observation,review=review)
             elapsed=perf_counter()-t0
             record=dict(**trained,**report,wall_s=elapsed,train_wall_s=train_wall,resources=train_usage,
                         started=time()-elapsed,

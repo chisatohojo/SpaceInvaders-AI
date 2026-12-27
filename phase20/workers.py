@@ -1,12 +1,13 @@
 from functools import partial
 import gymnasium as gym
 from phase1.env import Invaders
+from phase1.settings import Config
 
 
 class Lane(Invaders):
     """Disjoint, deterministic episode seeds per worker. Reconstruct a partial episode on resume."""
-    def __init__(self, seed, stride, prefix):
-        super().__init__()
+    def __init__(self, seed, stride, prefix, observation="O1"):
+        super().__init__(Config(observation=observation))
         self.next_seed = seed
         self.stride = stride
         self.prefix = prefix
@@ -26,7 +27,7 @@ class Lane(Invaders):
                     clears=self.clears, seed=self.episode_seed)
 
 
-def vector(seeds, prefixes):
+def vector(seeds, prefixes, observation="O1"):
     return gym.vector.AsyncVectorEnv(
-        [partial(Lane, seed, len(seeds), prefix) for seed, prefix in zip(seeds, prefixes)],
+        [partial(Lane, seed, len(seeds), prefix, observation) for seed, prefix in zip(seeds, prefixes)],
         context="spawn", autoreset_mode=gym.vector.AutoresetMode.SAME_STEP)

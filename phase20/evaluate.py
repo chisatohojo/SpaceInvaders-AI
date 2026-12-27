@@ -17,7 +17,15 @@ VAL = range(20_000_000,20_000_020)
 @lru_cache(maxsize=3)
 def weights(path):
     with np.load(path, allow_pickle=False) as f:
-        return [(f[f"{i}.weight"], f[f"{i}.bias"]) for i in (0,2,4)]
+        net = [(f[f"{i}.weight"], f[f"{i}.bias"]) for i in (0,2,4)]
+        observation = observation_of(net)
+        if str(f.get("observation","O1")) != observation:
+            raise ValueError("Input width disagrees with observation metadata")
+        return net
+
+
+def observation_of(net):
+    return {128:"O1",264:"O2"}[net[0][0].shape[1]]
 
 
 def qvalues(net, obs):
@@ -30,7 +38,7 @@ def qvalues(net, obs):
 def episode(job):
     path, step, kind, seed = job
     net = weights(path)
-    env = Invaders(Config(**PROTOCOLS.get(kind, PROTOCOLS["L"])))
+    env = Invaders(Config(observation=observation_of(net), **PROTOCOLS.get(kind, PROTOCOLS["L"])))
     obs,_ = env.reset(seed=seed)
     actions, rewards = [], []
     value = left = right = 0
@@ -75,8 +83,10 @@ def summary(rows):
                 **{k:sum(r[k]*r["steps"] for r in rows)/steps for k in ("q","mc")})
 
 
-def save_trace(path, row, name, model=None):
-    env = Invaders(Config(**PROTOCOLS.get(row.get("kind"), PROTOCOLS["L"])))
+def save_trace(path, row, name, model=None, observation=None):
+    if observation is None:
+        observation=observation_of(weights(model)) if model else "O1"
+    env = Invaders(Config(observation=observation, **PROTOCOLS.get(row.get("kind"), PROTOCOLS["L"])))
     try:
         env.reset(seed=row["seed"])
         trace = Trace(env, name, str(model).replace(chr(92),"/") if model else None)
@@ -95,7 +105,7 @@ def save_trace(path, row, name, model=None):
         env.close()
 
 
-def evaluate(run, progress, root=RESULT, out=None, workers=6):
+def evaluate(run, progress, root=RESULT, out=None, workers=6, work=ROOT, observation="O1", review=False):
     folder = root/run
     out = out or folder
     history = {r["step"]:r for r in read(folder/"history.json")}
@@ -109,8 +119,12 @@ def evaluate(run, progress, root=RESULT, out=None, workers=6):
     with get_context("spawn").Pool(workers) as pool:
         def play(step,kind,seeds):
             nonlocal done
+            if observation_of(weights(models[step]))!=observation:
+                raise ValueError("Wrong observation space for experiment")
             rows = []
             task = {"V":"検証", "S":"正式評価 S", "L":"正式評価 L"}[kind]
+            if review:
+                task="再評価 / "+task
             jobs = [(models[step],step,kind,seed) for seed in seeds]
             for row in pool.imap(episode,jobs):
                 rows.append(row)
@@ -140,7 +154,7 @@ def evaluate(run, progress, root=RESULT, out=None, workers=6):
         if row["kind"]=="V" and row["seed"]==VAL.start and row["step"] in (0,10000,100000,500000,STEPS):
             save_trace(out/"replays"/f'{row["step"]:07d}.json',row,run,models[row["step"]])
     save(out/"games.json",[{k:v for k,v in g.items() if k!="moves"} for g in games])
-    moves_root = ROOT/run if out == folder else out
+    moves_root = work/run if out == folder else out
     save(moves_root/"moves.json",[g["moves"] for g in games])
     save(out/"formal.json",formal)
     return dict(best=best, evaluated=len(games), eval_s=perf_counter()-started)

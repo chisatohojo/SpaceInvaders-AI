@@ -27,6 +27,25 @@ SETTINGS = dict(steps=STEPS, marks=list(MARKS), runs=RUNS, input="O1", actions="
                 limit=15000, validation=[20000000,20000019], S=[30000000,30000099],
                 L=[31000000,31000029])
 
+O2_RUNS = {name.replace("-S","-O2-S"): seed for name,seed in RUNS.items()}
+O2_SETTINGS = dict(SETTINGS, runs=O2_RUNS, input="O2", layers=[264,128,128,6],
+                   storage="float32", parameters=51206)
+O2_STATUS = Path("outputs/phase21/progress.json")
+
+
+def settings_for(observation):
+    return {"O1":SETTINGS, "O2":O2_SETTINGS}[observation]
+
+
+def locations(observation):
+    if observation=="O1":
+        return ROOT, RESULT, STATUS
+    root = O2_STATUS.parent
+    if EXPERIMENT:
+        root = root / "experiments" / EXPERIMENT
+        return root, root/"results", O2_STATUS
+    return root, Path("research/phase21"), O2_STATUS
+
 
 def read(path, default=None):
     if not path.exists():
@@ -54,8 +73,8 @@ def save(path, obj):
                                              separators=(",", ":")).encode("utf8")))
 
 
-def disk_check():
-    if shutil.disk_usage(".").free < 1024**3 or (ROOT/"pause").exists():
+def disk_check(root=ROOT):
+    if shutil.disk_usage(".").free < 1024**3 or (root/"pause").exists():
         raise InterruptedError("pause requested or less than 1 GiB free")
 
 
@@ -73,13 +92,16 @@ def resources():
 
 class Progress:
     """Single writer, independent readers. All ETAs are estimates in seconds."""
-    def __init__(self, path=STATUS, elapsed=0):
+    def __init__(self, path=STATUS, elapsed=0, observation="O1", work=ROOT):
         self.path = path
+        self.work = work
         self.started = time.time()-elapsed
         self.last = 0
         self.eval_seconds = 0.
         self.samples = []
-        self.data = dict(states={k:"待機中" for k in RUNS}, total=0, step=0, run="",
+        runs = settings_for(observation)["runs"]
+        self.data = dict(states={k:"待機中" for k in runs}, total=0, step=0, run="",
+                         observation=observation, phase="2.1" if observation=="O2" else "2.0",
                          task="準備中", pid=os.getpid(), state="実行中")
         psutil.cpu_percent()
 
@@ -94,7 +116,7 @@ class Progress:
         self.data.update(**sample, updated=now, elapsed=now-self.started)
         save(self.path, self.data)
         if self.data["state"] == "実行中":
-            disk_check()
+            disk_check(self.work)
 
 
 def usage(samples):

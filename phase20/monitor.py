@@ -7,7 +7,7 @@ import time
 
 os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 import pygame as pg
-from .common import STATUS, RUNS, STEPS, read
+from .common import STATUS, O2_STATUS, RUNS, STEPS, read
 
 JST = timezone(timedelta(hours=9))
 BG = "#0b1422"
@@ -68,7 +68,8 @@ def display(d, surface, fonts):
     step = d.get("step",0)
     completed = list(states.values()).count("完了")
     text("SPACE INVADERS   /   AI",25,14,19,TEAL,True)
-    text("学習モニター    2.0",279,15,17,MUTED,True)
+    obs = "O2 構造化 264" if d.get("observation")=="O2" else "O1 RAM 128"
+    text(f"学習モニター    Phase {d.get('phase','2.0')}    /    {obs}",279,15,17,MUTED,True)
     text(datetime.now(JST).strftime("%Y/%m/%d   %H:%M:%S   JST"),995,17,14,MUTED,right=True)
     rect(24,53,972,135,PANEL)
     text("全体進捗",44,67,17,TEXT,True)
@@ -86,7 +87,7 @@ def display(d, surface, fonts):
              975,153,15,GOLD,True,True)
     rect(24,199,972,126,PANEL)
     method="Double DQN" if run.startswith("D1") else "DQN" if run else ""
-    text(f"{run}   {method}",45,211,19,BLUE,True)
+    text(f"{run}   {method}",45,211,17,BLUE,True)
     text("シード  "+fmt("seed","d"),320,216,14,MUTED)
     text(f"{step/STEPS:.2%}",605,210,21,BLUE,True)
     text(f"{step:,}  /  1,000,000 手",975,211,19,TEXT,True,True)
@@ -130,7 +131,7 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--shot",type=Path)
     p.add_argument("--seconds",type=float)
-    p.add_argument("--status",type=Path,default=STATUS)
+    p.add_argument("--status",type=Path)
     args=p.parse_args()
     pg.display.init()
     pg.font.init()
@@ -149,7 +150,8 @@ def main():
             now=time.monotonic()
             if now>=due:
                 try:
-                    data=read(args.status,{})
+                    path=args.status or max((STATUS,O2_STATUS),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
+                    data=read(path,{})
                 except (OSError,ValueError):
                     pass
                 display(data,screen,fonts)

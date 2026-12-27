@@ -3,6 +3,7 @@ from copy import deepcopy
 import numpy as np
 import torch
 from torch import nn
+from .common import settings_for
 
 torch.set_num_threads(1)
 
@@ -34,36 +35,44 @@ def successors(new, terminated, truncated, infos):
 
 
 class Buffer:
-    def __init__(self, capacity=100000):
+    def __init__(self, capacity=100000, observation="O1"):
         self.capacity = capacity
         self.total = 0
+        width = settings_for(observation)["layers"][0]
+        state = ((width,), np.uint8 if observation=="O1" else np.float32)
         self.data = [np.zeros((capacity, *shape), dtype=dtype) for shape, dtype in
-                     [((128,), np.uint8), ((), np.int64), ((), np.float32),
-                      ((128,), np.uint8), ((), np.float32)]]
+                     [state, ((), np.int64), ((), np.float32), state, ((), np.float32)]]
 
     def append(self, obs, a, r, nxt, terminal):
         idx = (self.total+np.arange(len(a))) % self.capacity
-        for dest, src in zip(self.data, (np.rint(obs*255), a, r, np.rint(nxt*255), terminal)):
+        # Derive storage type from the array so original Phase 2.0 checkpoints still work.
+        if self.data[0].dtype == np.uint8:
+            obs, nxt = np.rint(obs*255), np.rint(nxt*255)
+        for dest, src in zip(self.data, (obs, a, r, nxt, terminal)):
             dest[idx] = src
         self.total += len(a)
 
     def batch(self, rng):
         idx = rng.integers(0, min(self.total, self.capacity), size=32)
         s, a, r, ns, end = [torch.from_numpy(v[idx]) for v in self.data]
-        return s.float().div_(255), a, r, ns.float().div_(255), end
+        if s.dtype==torch.uint8:
+            s,ns = s.float().div_(255),ns.float().div_(255)
+        return s, a, r, ns, end
 
 
 class Agent:
-    def __init__(self, seed, double, device="cpu"):
+    def __init__(self, seed, double, device="cpu", observation="O1"):
         torch.manual_seed(seed)
         self.device = device
         self.rng = np.random.default_rng(seed)
         self.double = double
-        self.online = nn.Sequential(nn.Linear(128,128), nn.ReLU(), nn.Linear(128,128),
+        self.observation = observation
+        width = settings_for(observation)["layers"][0]
+        self.online = nn.Sequential(nn.Linear(width,128), nn.ReLU(), nn.Linear(128,128),
                                     nn.ReLU(), nn.Linear(128,6)).to(device)
         self.target = deepcopy(self.online).requires_grad_(False)
         self.optimizer = torch.optim.Adam(self.online.parameters(), lr=1e-4, fused=True)
-        self.buffer = Buffer()
+        self.buffer = Buffer(observation=observation)
         self.updates = 0
 
     @torch.no_grad()
