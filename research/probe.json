@@ -1,0 +1,58 @@
+{
+  "seed": 5100021,
+  "sticky": 0,
+  "frames": 1800,
+  "minimal": {
+    "NOOP": 0,
+    "FIRE": 1,
+    "RIGHT": 3,
+    "LEFT": 4,
+    "RIGHTFIRE": 11,
+    "LEFTFIRE": 12
+  },
+  "actions": {
+    "A1": [
+      1,
+      12,
+      11
+    ],
+    "A2": [
+      0,
+      1,
+      4,
+      3,
+      12,
+      11
+    ]
+  },
+  "counts": {
+    "mask_matches": 1800,
+    "wall0_matches": 1792,
+    "wall0_previous_matches": 1800,
+    "wall1_matches": 1797,
+    "wall1_previous_matches": 1800,
+    "wall2_matches": 1798,
+    "wall2_previous_matches": 1800,
+    "formation_visible": 1799,
+    "formation_matches": 1799,
+    "player_visible": 1704,
+    "player_matches": 1704,
+    "player_shot_active": 1314,
+    "player_shot_matches": 673,
+    "player_shot_two_frames": 1314,
+    "enemy1_active": 1519,
+    "enemy1_matches": 766,
+    "enemy1_two_frames": 1519,
+    "enemy2_active": 771,
+    "enemy2_matches": 394,
+    "enemy2_two_frames": 771
+  },
+  "distinct": {
+    "wall0_areas": 9,
+    "wall1_areas": 4,
+    "wall2_areas": 3,
+    "player_shot_x": 5,
+    "enemy1_x": 24,
+    "enemy2_x": 21
+  }
+}

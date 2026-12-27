@@ -1,65 +1,83 @@
-# Space Invaders AI  |  3面連続チャレンジ
+# SpaceInvaders-AI
 
-Atari 2600版『Space Invaders』を、学習済みのニューラルネットワーク（NN）が操作します。初回起動後はすぐ観戦できます。追加学習やGPUは不要です。ゲームは既存のArcade Learning Environment（ALE）で実行します。ゲーム本体、ROM、エミュレーターはZIPに含みません。
+Atari 2600 版 Space Invaders の既存 ALE 環境を使い、ゲームの得点と連続面突破を比較する実験プロジェクトです。Phase 0〜1 では既存モデルを保全し、Gymnasium 環境と評価・再生・速度測定を整備しました。本格的な強化学習はまだ実施していません。ROM、動画、仮想環境は Git に含めません。
 
-## Windowsで観戦する
+**[研究記録と実測表](research/README.md)** ｜ [650試合の明細](research/evaluation/games.csv) ｜ [性能測定](research/performance/performance.csv) ｜ [模倣学習の旧記録](PROTOTYPE.md) ｜ [GAの旧記録](LEGACY.md)
 
-1. 64ビット版Python 3.12を用意し、ZIPをフォルダーごと展開します。
-2. **start.bat** をダブルクリックします。初回はインターネットに接続して、展開先の .venv に依存パッケージをインストールします。
-3. 左側にゲーム、右側にスコア・残機・経過時間・面ごとの撃破数・累計撃破数・隠れ層の出力と移動指示を表示します。Spaceで一時停止と再開、Escで終了します。終了画面では任意のキーで閉じます。
+## まず再生する
 
-| ファイル | 動作 |
-|---|---|
-| start.bat | 3面連続クリアした回を、同じシードで再実行します。 |
-| random.bat | 毎回新しいシードで3面に挑戦します。移動は同じ学習済みNNが判断します。 |
-| endurance.bat | 新しいシードで面数と各面の時間制限を外し、ゲームが終了するまで続けます。 |
-| record.bat | 成功例を展開先に session-数字-数字.mp4 として保存します。無音の720p60です。 |
-
-デモはシード5100021で、残機3を維持して108体を倒し、1,890点を獲得しました。ゲーム開始から約39秒、80秒、126秒で各面を突破します。動画は最後に2秒静止します。評価した中で突破面数、撃破数、残機の順に優先し、同じなら最も短い回を選びました。操作は毎回NNが計算し、保存した操作列は終了後の照合に使います。
-
-同じシードで耐久モードも試し、第4面でゲームオーバーになるまでに2,430点を獲得しました。下記の評価と動画はいずれも第3面までです。
-
-## 64回の評価結果
-
-同じ64シード（5100000〜5100063）で両モデルを評価しました。最初の面の敵配置は共通です。ALEが直前の入力を繰り返す確率は0.25で、シードにより入力の反映が変わります。各面の制限は1,700判断（約113秒）で、次の面に移る待ち時間も次の面に含めます。敵36体の全滅を1面突破と数え、ゲームオーバーまたは時間切れで終了します。
-
-| 到達条件 | 旧版のNN | 今回のNN |
-|---|---:|---:|
-| 第1面突破 | 28/64（43.75%） | 48/64（75.00%） |
-| 2面連続突破 | 評価対象外 | 33/64（51.56%） |
-| 3面連続突破 | 評価対象外 | 20/64（31.25%） |
-| 残機3で3面突破 | 評価対象外 | 19/64（29.69%） |
-
-旧版は第1面までで終了します。新版の全64回の平均は1,442.27点、80.69体です。敵が地上まで降りてくると、被弾を避け続けても敗退します。特に最後の数体で照準が外れ続ける場面が残っています。
-
-## AIの仕組み
-
-- 4フレームごとにRAMを読み、敵の残数、位置、移動方向、弾の状態などを使います。映像入力は使いません。
-- 下の段の敵を優先し、射撃が届く頃の横位置を推定します。自機からの横ずれ1個と、左移動・停止・右移動のそれぞれで敵弾を避けにくくなる度合い3個がNNへの入力です。狙いと危険度の計算には手作りのルールを使います。
-- NNは4入力、隠れ層16ユニット（tanh）、3出力です。1秒に約15回、出力が最大の移動指示を採用します。射撃ボタンは常に押し続けます。
-- ルールで動く教師から32ゲーム分、計49,603判断の学習データを集めました。データ収集中は4%の確率でランダムな操作を混ぜ、操作ミスの後の状況も集めました。教師の正解ラベルは維持し、NumPyで交差エントロピーをAdamで60エポック最適化しました。試合中に教師の指示や先読み用のエミュレーターは使いません。
-- 旧版の学習結果とコードは比較用に残しました。今回は別のNNを模倣学習で新規に訓練しました。
-
-## 再現方法
-
-初回セットアップ後、展開先でPowerShellを開きます。出力先には未使用のフォルダー名を指定します。
+Windows 11 x64 の PowerShell でプロジェクト直下から実行します。
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest -v
-.\.venv\Scripts\python.exe watch.py --headless
-.\.venv\Scripts\python.exe watch.py --seed 5100021 --waves 0
-.\.venv\Scripts\python.exe imitate.py --out run2
-.\.venv\Scripts\python.exe benchmark.py --model run2/epoch60.npz --out eval2
-.\.venv\Scripts\python.exe watch.py --model run2/epoch60.npz --demo eval2/showcase.json
+.\setup.bat
+.\replay.bat
+.\replay.bat research\best.json
 ```
 
-LinuxではPython 3.12の仮想環境で `python -m pip install -r requirements.txt` を実行し、上のPythonパスを `python` に置き換えます。Linuxで学習・評価・動画書き出しとテストを実施しました。Windows実機での起動は未確認です。実行環境によって結果が一致しない場合、デモ終了時に照合エラーを表示します。
+1本目は3面突破・1,890点の代表試合、2本目は今回の最高点5,810点・8面突破の試合です。Esc で閉じます。画面なしで照合するには末尾に `--headless` を付けます。
 
-| 場所 | 内容 |
+`setup.bat` は `py -3.12` があれば利用し、なければ NuGet の Python 3.12.10 x64 を SHA-256 照合後に `.tools/bootstrap` に展開します。依存は `.venv` のみに導入します。初回はネット接続が必要です。ローカル版 Python を使う場合は `.tools/bootstrap/tools` を残してください。GPU は観戦・評価には不要です。
+
+| コマンド | 動作 |
 |---|---|
-| pilot.py / imitate.py | 観測とNN推論、教師と学習処理 |
-| benchmark.py / watch.py | 旧版との評価、観戦と録画 |
-| flight/ | 重みと学習記録。採用モデルは epoch60.npz |
-| trial/ | 評価の全試行とデモの照合データ |
-| LEGACY.md / legacy_watch.py | 旧版の実験記録と観戦用コード |
-| agent.py / train.py / evaluate.py / training/ / results/ | ALEの初期化、旧版の学習コードと結果 |
+| `.\play.bat` | B4、seed 5100021 で新たに推論。既定は最大15,000手の耐久 |
+| `.\play.bat --model B3 --seed 2000126 --goal 1 --headless` | GA で1面クリアまで推論し、新しいリプレイを保存 |
+| `.\evaluate.bat --workers 6` | B0〜B4 の S・L、計650試合と全リプレイ、集計 CSV / JSON / SVG を作成 |
+| `.\benchmark.bat` | O1、A2、R0 の環境単体を1・2・4・8・16並列で測定 |
+| `.\setup.bat torch` | 任意の CPU 版 PyTorch 2.8.0 を追加。展開に数GB必要 |
+| `.\benchmark.bat --train --seconds 6` | 環境単体と小規模 NN の更新込みを各条件6秒ずつ測定。重みは保存しない |
+| `.\replay.bat research\best.json --record outputs\best.mp4 --height 1080 --seconds 10` | 冒頭10秒を無音の60fpsで出力。720、1080、2160に対応。秒数省略で全編 |
+| `.\.venv\Scripts\python.exe -m unittest -v` | 既存・追加テストを実行 |
+
+既存の `start.bat`（3面デモ）、`random.bat`（ランダムseed）、`endurance.bat`（無制限）、`record.bat`（ダッシュボード付き720p60）も使えます。旧画面では Space で一時停止、Esc で終了します。`benchmark.py` は旧64seed比較で、`benchmark.bat` は新しい速度測定です。
+
+新規の試行は `outputs/` 配下に日時別で保存します。`--out` は play では新しい JSON ファイル名、evaluate と benchmark では未使用のディレクトリ名を指定します。動画は新規パスを指定してください。`research/` は今回の固定記録です。
+
+## Gymnasium の利用例
+
+```python
+from phase1.env import Invaders
+from phase1.settings import Config
+from phase1.episodes import Trace
+
+env = Invaders(Config.load())  # GUI は render_mode="human"
+try:
+    obs, info = env.reset(seed=10_000_000)
+    env.action_space.seed(42)
+    trace = Trace(env, "random-example")
+    while True:
+        action = env.action_space.sample()
+        obs, reward, terminated, truncated, info = env.step(action)
+        trace.add(env, action)
+        if terminated or truncated:
+            break
+    trace.save(env, "outputs/example.json")
+finally:
+    env.close()
+```
+
+並列実行は `from phase1.env import vector` と `env = vector(4, Config.load())` を使い、Windows では `if __name__ == "__main__":` 内で起動します。`env.reset(seed=[10000000,10000001,10000002,10000003])` のように個別指定できます。終了した環境は同じ step 内で自動リセットされ、直前の情報は `final_info` と `final_obs` に入ります。学習時は時間切れのブートストラップにリセット後の観測を混ぜないでください。
+
+### 入出力と終了条件
+
+`config/default.json` を複製し `play.bat --config ファイル名` または `Config.load(パス)` で読み込みます。公式比較と性能測定は条件を固定しています。
+
+- O1 は RAM 128バイトを255で割った float32。照準・回避補助はありません。
+- O2 は自機・敵集団・弾・防御壁・残機・面の264要素。[フィールド順と実測根拠](research/README.md#ramの測定) を参照してください。
+- O3 は連続2フレームの画素別最大値をグレースケール化し、84×84 に縮小した直近4判断分の uint8。初期は同じ画像を4枚使います。観測と info に RAM 値を渡さず、終了時だけ reason を返します。B3・B4 は RAM 専用なので O3 と併用できません。
+- A1 の順序は停止射撃・左射撃・右射撃、ALE コードは `[1,12,11]`。A2 は停止・射撃・左・右・左射撃・右射撃、`[0,1,4,3,12,11]`。環境に渡すのは0始まりの添字です。
+- R0 は素点差分、R1 は符号へのクリップ、R2 は素点差分から1機失うごとに `life_penalty`（初期値50）を減算。ゲーム得点は常に加工前です。
+- 60fps、4フレームごとに1判断、sticky 0.25。`goal=0` は面数制限なし。`game_over` と `stage_goal` は terminated、`time_limit` は truncated。残機減少と面突破は通常続行し、`life_lost`、`stage_clear`、次面の敵が現れた `stage_entered` を区別します。
+- 通常の RAM 実行は ALE の skip=4、画像・表示・録画は skip=1 を4回実行。リプレイはモデルなしでも保存済みの指示列を再生でき、全手の得点・残機・撃破数・到達面と終端を検査します。
+
+## 固定記録を検証する
+
+```powershell
+Expand-Archive research\evaluation\replays.zip -DestinationPath outputs\audit
+Copy-Item research\evaluation\games.json,research\evaluation\summary.json outputs\audit
+.\.venv\Scripts\python.exe -m phase1.verify outputs\audit
+.\replay.bat outputs\audit\replays\L-B4-31000011.json --headless
+.\.venv\Scripts\python.exe -m phase1.probe
+```
+
+新規の評価結果は `python -m phase1.verify outputs\評価フォルダー名` で直接確認できます。上記の展開先は未使用の場所にしてください。旧モデルと試行記録は `flight/`、`trial/`、`results/`、`training/` に保存しています。旧説明書の Windows 未検証という記載は移行前のものです。

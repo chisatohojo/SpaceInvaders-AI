@@ -1,0 +1,27 @@
+{
+  "config": {
+    "S": {
+      "observation": "O1",
+      "actions": "A2",
+      "reward": "R0",
+      "life_penalty": 50,
+      "sticky": 0.25,
+      "max_steps": 1700,
+      "goal": 1
+    },
+    "L": {
+      "observation": "O1",
+      "actions": "A2",
+      "reward": "R0",
+      "life_penalty": 50,
+      "sticky": 0.25,
+      "max_steps": 15000,
+      "goal": 0
+    }
+  },
+  "workers": 6,
+  "weights": {
+    "results/policy.npy": "3df387993bab004cf4094fb94700088090544c855f75a18d624594f5a1563e97",
+    "flight/epoch60.npz": "c5e84734f78f58e43f51734311541b497923afc6c22f7ee2d5db46dbeb2b6022"
+  }
+}
