@@ -4,6 +4,9 @@
 *.npy binary
 *.npz binary
 *.png binary
+*.zip binary
+research/** text=auto eol=lf
+research/evaluation/replays.zip binary
 training/** -text
 trial/** -text
 results/** -text

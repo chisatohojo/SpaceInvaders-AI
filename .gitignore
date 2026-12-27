@@ -20,6 +20,7 @@ dist/
 *.a26
 roms/
 *.zip
+!research/evaluation/replays.zip
 *.mp4
 *.mkv
 *.avi

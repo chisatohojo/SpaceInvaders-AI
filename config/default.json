@@ -1,0 +1,9 @@
+{
+  "observation": "O1",
+  "actions": "A2",
+  "reward": "R0",
+  "life_penalty": 50,
+  "sticky": 0.25,
+  "max_steps": 15000,
+  "goal": 0
+}
