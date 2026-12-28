@@ -7,7 +7,7 @@ import time
 
 os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 import pygame as pg
-from .common import STATUS, O2_STATUS, REWARD_STATUS, RUNS, STEPS, read
+from .common import STATUS, O2_STATUS, REWARD_STATUS, LOSS_STATUS, RUNS, STEPS, read
 
 JST = timezone(timedelta(hours=9))
 BG = "#0b1422"
@@ -72,7 +72,8 @@ def display(d, surface, fonts):
     fraction = d.get("unit_done",0)/(d.get("unit_total") or 1)
     if not analysis and states.get(run)=="完了":
         fraction=1
-    overall = min(1,(completed+(fraction if states.get(run)!="完了" else 0))/6) if review else total/(6*STEPS)
+    count=len(states)
+    overall = min(1,(completed+(fraction if states.get(run)!="完了" else 0))/count) if review else total/(count*STEPS)
     individual = fraction if review else step/STEPS
     if analysis:
         individual=fraction
@@ -81,13 +82,15 @@ def display(d, surface, fonts):
     obs = "O2 構造化 264" if d.get("observation")=="O2" else "O1 RAM 128"
     if d.get("phase")=="2.2":
         obs+="   /   "+d["reward"]
+    if d.get("phase")=="2.3":
+        obs=d.get("loss_id","")+"  "+("MSE   βなし" if d.get("beta") is None else f'Smooth L1   β={d["beta"]:g}')
     text(f"学習モニター    Phase {d.get('phase','2.0')}    /    {obs}",279,15,17,MUTED,True)
     text(datetime.now(JST).strftime("%Y/%m/%d   %H:%M:%S   JST"),995,17,14,MUTED,right=True)
     rect(24,53,972,135,PANEL)
     text("全体進捗",44,67,17,TEXT,True)
     text(f"{overall:.2%}",148,62,23,TEAL,True)
-    text("事後分析" if analysis else f"{completed} / 6 ラン完了",295,70,14,MUTED)
-    text("学習済み 6,000,000 手" if review or analysis else f"{total:,}  /  6,000,000 手",975,64,20,TEXT,True,True)
+    text(f"{completed} / {count} ラン完了",295,70,14,MUTED)
+    text(f"学習済み {count*STEPS:,} 手" if review or analysis else f"{total:,}  /  {count*STEPS:,} 手",975,64,20,TEXT,True,True)
     progress(45,104,930,overall,1,TEAL)
     text("経過  "+duration(d.get("elapsed")),45,124)
     text("残り  "+duration(d.get("eta")),265,124)
@@ -115,10 +118,13 @@ def display(d, surface, fonts):
         ("第1面突破率",fmt("clear",".1%")),("最高到達面",fmt("stage",",.0f"," 面")),
         ("探索率  ε",fmt("epsilon",".4f")),("損失  Loss",fmt("loss",".4f")),
         ("平均 Q 値",fmt("q",".3f")),("勾配更新",fmt("updates"))]
-    if d.get("phase")=="2.2":
+    if d.get("phase") in ("2.2","2.3"):
         metrics[3]=("平均学習報酬",fmt("mean_reward",".2f"))
         metrics[5]=("平均 |TD誤差|",fmt("mae",".4f"))
         metrics[9]=("Huber 線形域",fmt("linear_rate",".2%"))
+    if d.get("phase")=="2.3":
+        metrics[3]=("平均勾配ノルム",fmt("grad_norm",".3f"))
+        metrics[9]=("勾配クリップ率",fmt("clip_rate",".2%"))
     for i,(title,value) in enumerate(metrics):
         x,y=24+i%5*196,365+i//5*72
         rect(x,y,188,65,PANEL)
@@ -126,12 +132,13 @@ def display(d, surface, fonts):
         text(value,x+15,y+26,20,TEXT,True)
     text("ラン一覧",25,515,14,MUTED,True)
     for i,(name,state) in enumerate(states.items()):
-        x=24+i*163
-        rect(x,541,157,68,PANEL)
+        width=978//count
+        x=24+i*width
+        rect(x,541,width-6,68,PANEL)
         if stale and name==run and state in ("学習中","評価中"):
             state="中断"
         color={"完了":TEAL,"学習中":BLUE,"評価中":GOLD,"中断":GOLD,"異常終了":RED}.get(state,MUTED)
-        text(name,x+14,548,15,TEXT,True)
+        text(name,x+9,548,13 if count>6 else 15,TEXT,True)
         text(state,x+14,574,15,color,True)
     text("PC リソース",25,620,14,MUTED,True)
     for i,(name,value) in enumerate([
@@ -166,7 +173,7 @@ def main():
             now=time.monotonic()
             if now>=due:
                 try:
-                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
+                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
                     data=read(path,{})
                 except (OSError,ValueError):
                     pass

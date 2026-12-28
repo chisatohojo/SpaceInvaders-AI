@@ -23,11 +23,12 @@ def exclusive(root=ROOT):
         yield
 
 
-def run_all(command, n, device, observation="O1", phase22=False):
+def run_all(command, n, device, observation="O1", phase22=False,phase23=False):
+    from .common import LOSS_SETTINGS,LOSSES
     from .evaluate import evaluate
     review = command=="evaluate"
-    work, result, status_file = locations(observation,phase22)
-    config = dict(REWARD_SETTINGS if phase22 else settings_for(observation), parallel=n, device=device)
+    work, result, status_file = locations(observation,phase22,phase23)
+    config = dict(LOSS_SETTINGS if phase23 else REWARD_SETTINGS if phase22 else settings_for(observation), parallel=n, device=device)
     runs = config["runs"]
     manifest = result/"config.json"
     output = work/datetime.now().strftime("review-%Y%m%d-%H%M%S") if review else result
@@ -46,14 +47,20 @@ def run_all(command, n, device, observation="O1", phase22=False):
     p.data["review"]=review
     states=p.data["states"]
     for run in runs:
+        if (result/run/"nonfinite.json").exists():
+            states[run]="非有限値"
         if (output/run/"done.json").exists():
             states[run]="完了"
     try:
         for i,(run,seed) in enumerate(runs.items()):
-            if states[run]=="完了":
+            if states[run] in ("完了","非有限値"):
                 continue
             earlier=[read(output/k/"done.json") for k in runs if states[k]=="完了"]
             reward=config["reward"][run] if phase22 else "R0"
+            lid=run.split("-")[1] if phase23 else None
+            if lid:
+                p.data.update(loss_id=lid,loss_name=LOSSES[lid]["loss"],beta=LOSSES[lid]["beta"],
+                              mae=None,grad_norm=None,clip_rate=None)
             if phase22:
                 p.data.update(reward=reward,mae=None,linear_rate=None,mean_reward=None)
             # Until the first evaluation finishes, ETA includes training time only.
@@ -74,16 +81,23 @@ def run_all(command, n, device, observation="O1", phase22=False):
                     raise FileNotFoundError(f"Not trained: {run}")
                 from .train import train
                 p.write(force=True,task=f"学習中   {device.upper()}   {n} 並列 ・ 4手ごとに更新")
-                trained=train(run,seed,n,p,i*STEPS,resume=command=="resume",device=device,
-                              root=result,work=work,observation=observation,reward=reward)
+                try:
+                    trained=train(run,seed,n,p,i*STEPS,resume=command=="resume",device=device,
+                                  root=result,work=work,observation=observation,reward=reward,loss_id=lid)
+                except FloatingPointError:
+                    if not phase23 or not (result/run/"nonfinite.json").exists():
+                        raise
+                    states[run]="非有限値"
+                    p.write(force=True,task="非有限値を記録、次のランへ")
+                    continue
             train_wall=perf_counter()-t0
             train_usage=usage(p.samples)
             states[run]="評価中"
             last=read(result/run/"history.json")[-1]
             p.write(force=True,**dict(last,task="検証の準備中",unit_total=520,unit_done=0,
-                    run_elapsed=train_wall,eta=(5-i)*(p.eval_seconds+(0 if review else STEPS/trained["steps_s"])),
+                    run_elapsed=train_wall,eta=(len(runs)-1-i)*(p.eval_seconds+(0 if review else STEPS/trained["steps_s"])),
                     total=(i+1)*STEPS))
-            report=evaluate(run,p,root=result,out=output/run,work=work,observation=observation,review=review,reward=reward)
+            report=evaluate(run,p,root=result,out=output/run,work=work,observation=observation,review=review,reward=reward,loss_id=lid)
             elapsed=perf_counter()-t0
             record=dict(**trained,**report,wall_s=elapsed,train_wall_s=train_wall,resources=train_usage,
                         started=time()-elapsed,
@@ -92,7 +106,9 @@ def run_all(command, n, device, observation="O1", phase22=False):
             print(datetime.now(),record,flush=True)
             states[run]="完了"
             p.write(force=True,task=f"{run} 完了",remaining=0,run_elapsed=elapsed)
-        p.write(force=True,state="完了",task="全6ランの評価完了",total=6*STEPS,step=STEPS,eta=0,remaining=0)
+        failed=[read(result/k/"nonfinite.json") for k in runs if states[k]=="非有限値"]
+        p.write(force=True,state="完了",task=f"全{len(runs)}ラン終了　非有限値 {len(failed)}件",
+                total=len(runs)*STEPS-sum(STEPS-r["step"] for r in failed),eta=0,remaining=0)
     except BaseException as error:
         status="中断" if isinstance(error,(KeyboardInterrupt,InterruptedError)) else "異常終了"
         if p.data["run"] in states:

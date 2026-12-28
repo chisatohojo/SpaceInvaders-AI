@@ -39,7 +39,22 @@ REWARD_SETTINGS = dict(SETTINGS,runs=REWARD_RUNS,reward={r:r.split("-")[1] for r
                        scale=16,beta=1,parameters=33798)
 
 
-def settings_for(observation,reward="R0"):
+LOSS_STATUS = Path("outputs/phase23/progress.json")
+LOSSES = {"L0":dict(loss="smooth_l1_loss",beta=1.0),
+          "L1":dict(loss="smooth_l1_loss",beta=16.0),
+          "L2":dict(loss="mse_loss",beta=None)}
+LOSS_RUNS = {f"D1-{k}-S{i}":RUNS[f"D1-S{i}"] for k in LOSSES for i in (1,2,3)}
+LOSS_SEEDS = {"S":range(43100000,43100100),"L":range(43200000,43200100)}
+LOSS_SETTINGS = dict(SETTINGS,runs=LOSS_RUNS,loss=LOSSES,reduction="mean",telemetry=True,
+                     independent={k:[r.start,r.stop-1] for k,r in LOSS_SEEDS.items()},
+                     common_states=[43300000,43300099],parameters=33798)
+
+
+def settings_for(observation,reward="R0",loss_id=None):
+    if loss_id is not None:
+        if observation!="O1" or reward!="R0":
+            raise ValueError("Loss experiment requires O1 R0")
+        return dict(LOSS_SETTINGS,loss_id=loss_id,**LOSSES[loss_id])
     if reward!="R0":
         if reward not in ("R1","R3") or observation!="O1":
             raise ValueError("Unexpected experiment")
@@ -47,7 +62,13 @@ def settings_for(observation,reward="R0"):
     return {"O1":SETTINGS, "O2":O2_SETTINGS}[observation]
 
 
-def locations(observation,phase22=False):
+def locations(observation,phase22=False,phase23=False):
+    if phase23:
+        root=LOSS_STATUS.parent
+        if EXPERIMENT:
+            root=root/"experiments"/EXPERIMENT
+            return root,root/"results",LOSS_STATUS
+        return root,Path("research/phase23"),LOSS_STATUS
     if phase22:
         root=REWARD_STATUS.parent
         if EXPERIMENT:
@@ -116,11 +137,15 @@ class Progress:
         self.eval_seconds = 0.
         self.samples = []
         runs = REWARD_RUNS if path==REWARD_STATUS else settings_for(observation)["runs"]
+        if path==LOSS_STATUS:
+            runs=LOSS_RUNS
         self.data = dict(states={k:"待機中" for k in runs}, total=0, step=0, run="",
                          observation=observation, phase="2.1" if observation=="O2" else "2.0",
                          task="準備中", pid=os.getpid(), state="実行中")
         if path==REWARD_STATUS:
             self.data.update(phase="2.2",reward="R1")
+        if path==LOSS_STATUS:
+            self.data.update(phase="2.3",reward="R0",loss_id="L0",**{"loss_name":"smooth_l1_loss","beta":1.})
         psutil.cpu_percent()
 
     def write(self, force=False, **kw):

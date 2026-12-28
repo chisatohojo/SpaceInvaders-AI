@@ -15,6 +15,26 @@ VAL = range(20_000_000,20_000_020)
 
 
 @lru_cache(maxsize=8)
+def loss_of(path):
+    from .common import LOSSES
+    with np.load(path,allow_pickle=False) as f:
+        if "loss_id" not in f:
+            return None
+        lid=str(f["loss_id"])
+        if str(f["loss_name"])!=LOSSES[lid]["loss"] or str(f["beta"])!=str(LOSSES[lid]["beta"]):
+            raise ValueError("Loss metadata mismatch")
+        return lid
+
+
+def moments(q,mc):
+    q,mc=np.asarray(q,dtype=float),np.asarray(mc,dtype=float)
+    diff=q-mc
+    return dict(n=len(q),q=float(q.sum()),mc=float(mc.sum()),qq=float(q@q),
+                mm=float(mc@mc),qm=float(q@mc),abs_error=float(abs(diff).sum()),
+                squared_error=float(diff@diff))
+
+
+@lru_cache(maxsize=8)
 def reward_of(path):
     with np.load(path,allow_pickle=False) as f:
         value=str(f.get("reward","R0"))
@@ -48,6 +68,8 @@ def episode(job):
     path, step, kind, seed, *expected = job
     net = weights(path)
     scheme=reward_of(path)
+    lid=loss_of(path)
+    qs,returns=[],[]
     if expected and expected!=[scheme]:
         raise ValueError("Wrong reward for evaluation")
     env = Invaders(Config(observation=observation_of(net),reward=scheme, **PROTOCOLS.get(kind, PROTOCOLS["L"])))
@@ -60,6 +82,8 @@ def episode(job):
             q = qvalues(net, obs)
             action = int(np.argmax(q))
             value += float(q[action])
+            if lid:
+                qs.append(float(q[action]))
             actions.append(action)
             left += int(env.ram[28] == 35)
             right += int(env.ram[28] == 117)
@@ -78,9 +102,13 @@ def episode(job):
         for r in reversed(rewards):
             g = r+.99*g
             total += g
+            if lid:
+                returns.append(g)
         assert raw_sum==env.score
         extra=dict(reward=scheme,reward_sum=sum(rewards),events=events,
-                   kill_points=kill_points,other_points=other_points) if expected or scheme!="R0" else {}
+                   kill_points=kill_points,other_points=other_points) if lid or expected or scheme!="R0" else {}
+        if lid:
+            extra.update(loss_id=lid,values=moments(qs,returns[::-1]))
         return dict(step=step, kind=kind, seed=seed, score=env.score, kills=env.kills,**extra,
                     seconds=env.frames/60, stage=env.stage, clears=env.clears,
                     perfect_first=int(bool(env.clears) and not env.milestones[0]["losses"]),
@@ -134,7 +162,7 @@ def save_trace(path, row, name, model=None, observation=None):
 
 
 def evaluate(run, progress, root=RESULT, out=None, workers=6, work=ROOT, observation="O1", review=False,
-             reward="R0"):
+             reward="R0",loss_id=None):
     folder = root/run
     out = out or folder
     history = {r["step"]:r for r in read(folder/"history.json")}
@@ -150,6 +178,8 @@ def evaluate(run, progress, root=RESULT, out=None, workers=6, work=ROOT, observa
     with get_context("spawn").Pool(workers) as pool:
         def play(step,kind,seeds):
             nonlocal done
+            if loss_of(models[step])!=loss_id:
+                raise ValueError("Model loss mismatch")
             if reward_of(models[step])!=reward:
                 raise ValueError("Model reward mismatch")
             if observation_of(weights(models[step]))!=observation:
