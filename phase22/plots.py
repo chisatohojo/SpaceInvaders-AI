@@ -19,15 +19,15 @@ def bars(groups,root=RESULT,series=SERIES,caption_text="各条件 3学習seed　
         text(x,119,caption,20,700)
         scale=330/max(r[key] for r in rows)
         for j,(ds,kind) in enumerate([("formal","S"),("formal","L"),("independent","S"),("independent","L")]):
-            y=159+j*162
+            y=149+j*164 if len(series)==4 else 159+j*162
             text(x,y,("正式" if ds=="formal" else "独立")+f"評価 {kind}",16,600)
             for i,(cond,(color,_)) in enumerate(series.items()):
                 row=next(r for r in rows if (r["condition"],r["dataset"],r["kind"])==(cond,ds,kind))
-                y0=y+17+36*i
+                y0=y+16+(31 if len(series)==4 else 36)*i
                 w=scale*row[key]
                 text(x,y0+17,cond)
-                parts.append(f'<rect x="{x+48}" y="{y0}" width="{w:.2f}" height="21" rx="3" fill="{color}"/>')
-                text(x+58+w,y0+17,f'{row[key]:.2f}',16,600)
+                parts.append(f'<rect x="{x+66}" y="{y0}" width="{w:.2f}" height="21" rx="3" fill="{color}"/>')
+                text(x+72+w,y0+17,f'{row[key]:.2f}',16,600)
     parts.append('</g></svg>')
     (root/"scores.svg").write_text("\n".join(parts)+"\n",encoding="utf8")
 

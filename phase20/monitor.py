@@ -7,6 +7,7 @@ import time
 
 os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 import pygame as pg
+from phase25 import STATUS as TEMPORAL_STATUS
 from .common import STATUS, O2_STATUS, REWARD_STATUS, LOSS_STATUS, GAMMA_STATUS, RUNS, STEPS, read
 
 JST = timezone(timedelta(hours=9))
@@ -88,6 +89,8 @@ def display(d, surface, fonts):
             obs="事後分析"
     if d.get("phase")=="2.4":
         obs="O1 A2 R0 L0  γ="+fmt("gamma",".3f")
+    if d.get("phase")=="2.5":
+        obs="RAM履歴 "+fmt("history_length")+"   /   "+fmt("n_step")+"-step"
     text(f"学習モニター    Phase {d.get('phase','2.0')}    /    {obs}",279,15,17,MUTED,True)
     text(datetime.now(JST).strftime("%Y/%m/%d   %H:%M:%S   JST"),995,17,14,MUTED,right=True)
     rect(24,53,972,135,PANEL)
@@ -105,7 +108,7 @@ def display(d, surface, fonts):
         text(f'{d.get("unit_done",0):,.0f} / {d["unit_total"]:,}  ({d.get("unit_done",0)/d["unit_total"]:.1%})',
              975,153,15,GOLD,True,True)
     rect(24,199,972,126,PANEL)
-    method="Double DQN" if run.startswith("D1") else "DQN" if run.startswith("D0") else ""
+    method="Double DQN" if run.startswith(("D1","T")) else "DQN" if run.startswith("D0") else ""
     text(f"{run}   {method}",45,211,17,BLUE,True)
     text("シード  "+fmt("seed","d"),320,216,14,MUTED)
     text(f"{individual:.2%}",550 if review or analysis else 605,210,21,BLUE,True)
@@ -129,7 +132,7 @@ def display(d, surface, fonts):
     if d.get("phase")=="2.3":
         metrics[3]=("平均勾配ノルム",fmt("grad_norm",".3f"))
         metrics[9]=("勾配クリップ率",fmt("clip_rate",".2%"))
-    if d.get("phase")=="2.4":
+    if d.get("phase") in ("2.4","2.5"):
         metrics[3]=("平均 |TD誤差|",fmt("mae",".4f"))
         metrics[9]=("勾配クリップ率",fmt("clip_rate",".2%"))
     for i,(title,value) in enumerate(metrics):
@@ -163,6 +166,10 @@ def main():
     p.add_argument("--seconds",type=float)
     p.add_argument("--status",type=Path)
     args=p.parse_args()
+    from phase25.gui import viewer_lock
+    lock=viewer_lock(args.status.with_suffix(".lock") if args.status else Path("outputs/monitor.lock"))
+    if lock is None:
+        return
     pg.display.init()
     pg.font.init()
     screen=pg.display.set_mode(SIZE,pg.SCALED|pg.RESIZABLE)
@@ -180,7 +187,7 @@ def main():
             now=time.monotonic()
             if now>=due:
                 try:
-                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
+                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS,TEMPORAL_STATUS),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
                     data=read(path,{})
                 except (OSError,ValueError):
                     pass
@@ -195,6 +202,7 @@ def main():
             clock.tick(10)
     finally:
         pg.quit()
+        lock.close()
 
 
 if __name__=="__main__":

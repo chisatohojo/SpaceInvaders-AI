@@ -66,11 +66,19 @@ def weights(path):
         observation = observation_of(net)
         if str(f.get("observation","O1")) != observation:
             raise ValueError("Input width disagrees with observation metadata")
+        if int(f.get("history_length",1))!=(4 if net[0][0].shape[1]==512 else 1):
+            raise ValueError("Stack width mismatch")
         return net
 
 
 def observation_of(net):
-    return {128:"O1",264:"O2"}[net[0][0].shape[1]]
+    return {128:"O1",264:"O2",512:"O1"}[net[0][0].shape[1]]
+
+
+@lru_cache(maxsize=16)
+def temporal_of(path):
+    with np.load(path,allow_pickle=False) as f:
+        return int(f.get("history_length",1)),int(f.get("n_step",1))
 
 
 def qvalues(net, obs):
@@ -91,6 +99,10 @@ def episode(job):
         raise ValueError("Wrong reward for evaluation")
     env = Invaders(Config(observation=observation_of(net),reward=scheme, **PROTOCOLS.get(kind, PROTOCOLS["L"])))
     obs,_ = env.reset(seed=seed)
+    length,horizon=temporal_of(path)
+    if length>1:
+        from phase25.history import initial,advance
+        obs=initial(obs,length)
     actions, rewards = [], []
     value = left = right = 0
     events=kill_points=other_points=raw_sum=0
@@ -105,7 +117,8 @@ def episode(job):
             left += int(env.ram[28] == 35)
             right += int(env.ram[28] == 117)
             before=env.kills
-            obs, reward, _, _, info = env.step(action)
+            current, reward, _, _, info = env.step(action)
+            obs=advance(obs,current) if length>1 else current
             delta=info["raw_reward"]
             raw_sum+=delta
             if delta>0:
@@ -178,7 +191,7 @@ def save_trace(path, row, name, model=None, observation=None):
 
 
 def evaluate(run, progress, root=RESULT, out=None, workers=6, work=ROOT, observation="O1", review=False,
-             reward="R0",loss_id=None,gamma=None):
+             reward="R0",loss_id=None,gamma=None,temporal=None):
     folder = root/run
     out = out or folder
     history = {r["step"]:r for r in read(folder/"history.json")}
@@ -194,6 +207,8 @@ def evaluate(run, progress, root=RESULT, out=None, workers=6, work=ROOT, observa
     with get_context("spawn").Pool(workers) as pool:
         def play(step,kind,seeds):
             nonlocal done
+            if temporal_of(models[step])!=(temporal or (1,1)):
+                raise ValueError("Temporal settings mismatch")
             if gamma_of(models[step])!=(DEFAULT_GAMMA if gamma is None else gamma):
                 raise ValueError("Model gamma mismatch")
             if loss_of(models[step])!=loss_id:
@@ -210,6 +225,8 @@ def evaluate(run, progress, root=RESULT, out=None, workers=6, work=ROOT, observa
             for row in pool.imap(episode,jobs):
                 if gamma is not None:
                     row.update(gamma=gamma)
+                if temporal:
+                    row.update(history_length=temporal[0],n_step=temporal[1])
                 rows.append(row)
                 done += 1
                 elapsed = perf_counter()-started

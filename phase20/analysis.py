@@ -22,7 +22,7 @@ def table(name, data, root=RESULT):
         writer.writerows(data)
 
 
-def collect(runs, root=RESULT, observation="O1", rewards=None):
+def collect(runs, root=RESULT, observation="O1", rewards=None, history_length=1):
     """Audit inputs before pooling. A training seed, not a game, is the replicate."""
     formal,checkpoints,timing,allgames=[],[],[],[]
     for run in runs:
@@ -40,9 +40,9 @@ def collect(runs, root=RESULT, observation="O1", rewards=None):
                 assert str(f.get("observation","O1"))==observation
                 assert str(f.get("reward","R0"))==(rewards[run] if rewards else "R0")
                 params=[f[key] for key in f if key.endswith((".weight",".bias"))]
-                assert sum(w.size for w in params)=={"O1":33798,"O2":51206}[observation]
+                assert sum(w.size for w in params)=={"O1":33798+16384*(history_length-1),"O2":51206}[observation]
                 assert all(np.isfinite(v).all() for v in params)
-        if rewards:
+        if rewards and history_length==1:
             baseline=RESULT/("D1-"+run.split("-")[-1])
             for step in [0,10000]:
                 with np.load(directory/f"{step:07d}.npz") as a,np.load(baseline/f"{step:07d}.npz") as b:

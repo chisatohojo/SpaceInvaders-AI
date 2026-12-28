@@ -54,12 +54,16 @@ def snapshot(e,seed,prefix):
     return d
 
 
-def reconstruct(d):
+def reconstruct(d,history=None):
     # A bare restoreSystemState can change the next sticky action. Replay
     # the complete prefix on a fresh ALE, then check the saved state bytes.
     e=game(d["seed"])
+    if history is not None:
+        history.append(e.getRAM().copy())
     for a in d["prefix"]:
         e.act(ACTIONS[a])
+        if history is not None:
+            history.append(e.getRAM().copy())
     assert np.array_equal(e.getRAM(),d["ram"])
     assert pickle.dumps(e.cloneSystemState())==d["state"]
     return e
@@ -72,8 +76,14 @@ def rollout(job):
     net=weights(path)
     gamma=gamma_of(path)
     rewards=[]
-    e=reconstruct(d)
-    obs=np.asarray(d["ram"],dtype=np.float32)/255
+    from collections import deque
+    from phase20.evaluate import temporal_of
+    from phase25.history import advance
+    length,_=temporal_of(path)
+    history=deque(maxlen=length)
+    e=reconstruct(d,history)
+    assert len(history)==length
+    obs=np.concatenate(history).astype(np.float32)/255
     assert e.getEpisodeFrameNumber()==len(d["prefix"])*4
     value=score=0
     moves=[]
@@ -89,7 +99,7 @@ def rollout(job):
         value+=gamma**i*delta
         if e.game_over():
             break
-        obs=e.getRAM().astype(np.float32)/255
+        obs=advance(obs,e.getRAM().astype(np.float32)/255)
     assert np.isclose(value,list(discounted(rewards,gamma))[-1],rtol=1e-12,atol=1e-12)
     return dict(run=run,seed=d["seed"],prefix=len(d["prefix"]),steps=len(moves),q=initial,
                 mc=value,score=score,truncated=not e.game_over(),actions_sha256=sha256(bytes(moves)).hexdigest())

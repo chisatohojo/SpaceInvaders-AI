@@ -8,8 +8,8 @@ from . import ALL,WORK,RESULT,folder,GAMMAS
 
 
 def diagnose(job):
-    run,source,g,moves=job
-    path=folder(run)
+    run,source,g,moves,*paths=job
+    path=paths[0] if paths else folder(run)
     if moves is None:
         moves=episode((path/"1000000.npz",STEPS,g["kind"],g["seed"]))["moves"]
     if "actions_sha256" in g:
@@ -58,7 +58,8 @@ def diagnose(job):
     return row,shots
 
 
-def analyze(progress,pool):
+def analyze(progress,pool,study):
+    WORK,RESULT,ALL,folder=study.WORK,study.RESULT,study.ALL,study.folder
     independent=read(RESULT/"independent.json")
     actions=read(WORK/"independent_moves.json")
     games=[]
@@ -70,7 +71,7 @@ def analyze(progress,pool):
         jobs.extend((run,"independent",g,m) for g,m in zip(independent,actions,strict=True) if g["run"]==run)
         assert len(jobs)==330
         progress.stage(run,"事後分析　フレーム別発射・被弾候補・収益検算",len(jobs))
-        games.extend(progress.batch(pool,diagnose,jobs))
+        games.extend(progress.batch(pool,diagnose,[(*j,folder(run)) for j in jobs]))
     save(WORK/"shots.json",games)
 
 

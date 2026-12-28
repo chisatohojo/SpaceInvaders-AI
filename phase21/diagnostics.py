@@ -42,6 +42,8 @@ def inspect(job, observer=None):
     from phase20.evaluate import gamma_of
     gamma=gamma_of(root/run/f"{STEPS:07d}.npz")
     net=weights(root/run/f"{STEPS:07d}.npz")
+    from phase25.history import initial,advance
+    stack=None
     values,rewards=[],[]
     frame=score=streak=longest=clears=left=right=0
     returns=0.
@@ -52,6 +54,9 @@ def inspect(job, observer=None):
         ram=np.asarray(r,dtype=np.uint8)
         obs=(structured(ram,lives,1+clears-int(not r[17])) if "-O2-" in run
              else ram.astype(np.float32)/255.)
+        if net[0][0].shape[1]==512:
+            stack=initial(obs,4) if stack is None else advance(stack,obs)
+            obs=stack
         q=qvalues(net,obs)
         assert int(q.argmax())==int(action)
         values.append(float(q[int(action)]))
@@ -97,6 +102,7 @@ def inspect(job, observer=None):
         returns+=delta*(1-gamma**step)/(1-gamma)
     assert e.getEpisodeFrameNumber()-start==frame==round(g["seconds"]*60)
     assert (left,right,clears,lives,score)==tuple(g[k] for k in ("left","right","clears","lives","score"))
+    assert g["kills"]==36*clears+(36-r[17] if r[17] else 0)
     assert e.game_over()==(g["reason"]=="game_over")
     assert math.isclose(returns/g["steps"],g["mc"],abs_tol=1e-9)
     assert math.isclose(sum(values)/len(values),g["q"],abs_tol=1e-9)

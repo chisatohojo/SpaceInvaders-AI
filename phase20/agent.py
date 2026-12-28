@@ -35,10 +35,10 @@ def successors(new, terminated, truncated, infos):
 
 
 class Buffer:
-    def __init__(self, capacity=100000, observation="O1"):
+    def __init__(self, capacity=100000, observation="O1",width=None):
         self.capacity = capacity
         self.total = 0
-        width = settings_for(observation)["layers"][0]
+        width = width or settings_for(observation)["layers"][0]
         state = ((width,), np.uint8 if observation=="O1" else np.float32)
         self.data = [np.zeros((capacity, *shape), dtype=dtype) for shape, dtype in
                      [state, ((), np.int64), ((), np.float32), state, ((), np.float32)]]
@@ -69,7 +69,7 @@ def objective(pred,y,loss_id):
 
 
 class Agent:
-    def __init__(self, seed, double, device="cpu", observation="O1", reward="R0",loss_id=None,gamma=None):
+    def __init__(self, seed, double, device="cpu", observation="O1", reward="R0",loss_id=None,gamma=None,width=None,replay=None):
         torch.manual_seed(seed)
         self.device = device
         self.rng = np.random.default_rng(seed)
@@ -85,17 +85,21 @@ class Agent:
                 raise ValueError("Instrumented experiments require CPU Double DQN")
             from phase22.td import Window
             self.window=Window(loss_id)
-        width = settings_for(observation)["layers"][0]
+        width = width or settings_for(observation)["layers"][0]
         self.online = nn.Sequential(nn.Linear(width,128), nn.ReLU(), nn.Linear(128,128),
                                     nn.ReLU(), nn.Linear(128,6)).to(device)
         self.target = deepcopy(self.online).requires_grad_(False)
         self.optimizer = torch.optim.Adam(self.online.parameters(), lr=1e-4, fused=True)
-        self.buffer = Buffer(observation=observation)
+        self.buffer = replay if replay is not None else Buffer(observation=observation)
         self.updates = 0
+
+    @property
+    def steps(self):
+        return self.buffer.total
 
     @torch.no_grad()
     def act(self, obs):
-        step = self.buffer.total
+        step = self.steps
         values=self.online(torch.from_numpy(obs).to(self.device))
         if self.loss_id and not np.isfinite(values.numpy()).all():
             raise FloatingPointError("Non-finite policy output")
@@ -107,11 +111,12 @@ class Agent:
         self.target.load_state_dict(self.online.state_dict())
 
     def update(self):
-        s, a, r, ns, terminal = self.buffer.batch(self.rng)
+        s, a, r, ns, terminal, *length = self.buffer.batch(self.rng)
+        discount=self.factors[length[0]] if length else self.discount
         if self.device=="cuda":
             s,a,r,ns,terminal = (x.to("cuda", non_blocking=True) for x in (s,a,r,ns,terminal))
         with torch.no_grad():
-            y = targets(r, terminal, self.target(ns), self.online(ns) if self.double else None, self.discount)
+            y = targets(r, terminal, self.target(ns), self.online(ns) if self.double else None, discount)
         pred = self.online(s).gather(1, a[:,None]).squeeze(1)
         loss = objective(pred,y,self.loss_id)
         if self.loss_id and not np.isfinite(loss.item()):
@@ -134,6 +139,9 @@ class Agent:
         start = self.buffer.total
         self.buffer.append(obs, actions, rewards, nxt, terminated)
         end = self.buffer.total
+        return self.optimize(start,end)
+
+    def optimize(self,start,end):
         stats = [self.update() for _ in range(max(0, start-10000)//4, max(0, end-10000)//4)]
         if end % 10000 == 0:
             self.sync()
@@ -145,7 +153,7 @@ class Agent:
                     optimizer=self.optimizer.state_dict(), updates=self.updates, buffer=self.buffer,
                     rng=self.rng.bit_generator.state, torch_rng=torch.get_rng_state(),
                     cuda_rng=torch.cuda.get_rng_state() if self.device=="cuda" else None,
-                    epsilon=epsilon(self.buffer.total))
+                    epsilon=epsilon(self.steps))
 
     def restore(self, state):
         if self.discount!=state.get("gamma",DEFAULT_GAMMA):

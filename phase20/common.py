@@ -161,6 +161,9 @@ class Progress:
             runs=LOSS_RUNS
         if path==GAMMA_STATUS:
             runs=GAMMA_RUNS
+        if path==Path("outputs/phase25/progress.json"):
+            from phase25 import RUNS as temporal_runs
+            runs=temporal_runs
         self.data = dict(states={k:"待機中" for k in runs}, total=0, step=0, run="",
                          observation=observation, phase="2.1" if observation=="O2" else "2.0",
                          task="準備中", pid=os.getpid(), state="実行中")
@@ -170,6 +173,8 @@ class Progress:
             self.data.update(phase="2.3",reward="R0",loss_id="L0",**{"loss_name":"smooth_l1_loss","beta":1.})
         if path==GAMMA_STATUS:
             self.data.update(phase="2.4",reward="R0",loss_id="L0",gamma=None)
+        if path==Path("outputs/phase25/progress.json"):
+            self.data.update(phase="2.5",reward="R0",loss_id="L0",gamma=DEFAULT_GAMMA)
         psutil.cpu_percent()
 
     def write(self, force=False, **kw):
