@@ -20,8 +20,8 @@ def play(job):
     return dict(result,dataset=dataset,run=run,actions_sha256=sha256(result["moves"].encode()).hexdigest())
 
 
-def frame(g):
-    d,shots=diagnose((g["run"],g["dataset"],g,g["moves"],RESULT/g["run"]),lambda q:None)
+def frame(g,path=None,observer=None):
+    d,shots=diagnose((g["run"],g["dataset"],g,g["moves"],path or RESULT/g["run"]),observer or (lambda q:None))
     d["bins"]=[]
     for lo,hi in ((0,36),(19,36),(7,18),(1,6)):
         sub=[s for s in shots if lo<=s["remaining"]<=hi]

@@ -69,6 +69,11 @@ def objective(pred,y,loss_id):
 
 
 class Agent:
+    @staticmethod
+    def network(width):
+        return nn.Sequential(nn.Linear(width,128), nn.ReLU(), nn.Linear(128,128),
+                             nn.ReLU(), nn.Linear(128,6))
+
     def __init__(self, seed, double, device="cpu", observation="O1", reward="R0",loss_id=None,gamma=None,width=None,replay=None,lr=None):
         torch.manual_seed(seed)
         self.device = device
@@ -86,8 +91,7 @@ class Agent:
             from phase22.td import Window
             self.window=Window(loss_id)
         width = width or settings_for(observation)["layers"][0]
-        self.online = nn.Sequential(nn.Linear(width,128), nn.ReLU(), nn.Linear(128,128),
-                                    nn.ReLU(), nn.Linear(128,6)).to(device)
+        self.online = self.network(width).to(device)
         self.target = deepcopy(self.online).requires_grad_(False)
         self.optimizer = torch.optim.Adam(self.online.parameters(), lr=settings_for(observation)["lr"] if lr is None else lr, fused=True)
         self.buffer = replay if replay is not None else Buffer(observation=observation)
@@ -117,18 +121,24 @@ class Agent:
             s,a,r,ns,terminal = (x.to("cuda", non_blocking=True) for x in (s,a,r,ns,terminal))
         with torch.no_grad():
             y = targets(r, terminal, self.target(ns), self.online(ns) if self.double else None, discount)
-        pred = self.online(s).gather(1, a[:,None]).squeeze(1)
+        q = self.online(s)
+        pred = q.gather(1, a[:,None]).squeeze(1)
         loss = objective(pred,y,self.loss_id)
         if self.loss_id and not np.isfinite(loss.item()):
             raise FloatingPointError(f"Non-finite objective: {loss.item()}")
         self.optimizer.zero_grad(set_to_none=True)
         loss.backward()
+        probe=getattr(self,"probe",None)
+        if probe:
+            probe(q.detach(),False)
         try:
             norm=nn.utils.clip_grad_norm_(self.online.parameters(), 10, error_if_nonfinite=True)
         except RuntimeError as exc:
             if self.loss_id and "non-finite" in str(exc):
                 raise FloatingPointError(str(exc)) from exc
             raise
+        if probe:
+            probe(q.detach(),True)
         if self.window is not None:
             self.window.add(pred,y,r,norm.item(),loss.item())
         self.optimizer.step()

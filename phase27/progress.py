@@ -32,8 +32,10 @@ def stats(samples):
 
 class Progress:
     eval_seconds=0
+    status=STATUS
+    work=WORK
     def __init__(self,resume=False):
-        prev=read(STATUS,{}) if resume else {}
+        prev=read(self.status,{}) if resume else {}
         self.start=time.time()-prev.get("elapsed",0)
         self.data=dict(phase="2.7",states=dict.fromkeys(RUNS,"待機中"),state="実行中",
                        task="再開データの照合",run="",step=0,total=0,lr=.00005,pid=os.getpid())
@@ -50,14 +52,14 @@ class Progress:
         sample=dict(resources(),commit=commit_free())
         self.samples.append(sample)
         d=self.data
-        if not d.get("analysis") and d["state"]=="実行中" and "step" in fields:
+        if d["phase"]=="2.7" and not d.get("analysis") and d["state"]=="実行中" and "step" in fields:
             d["task"]="再現性検証　98万 → 100万手" if d["step"]<=BASE else "追加学習　100万 → 500万手"
             if d["step"]<=BASE:
                 d["run_elapsed"]=now-getattr(self,"run_start",now)
         d.update(sample,updated=now,elapsed=now-self.start)
-        save(STATUS,d)
+        save(self.status,d)
         if d["state"]=="実行中":
-            self.pause=low(sample) or (WORK/"pause").exists()
+            self.pause=low(sample) or (self.work/"pause").exists()
             if self.pause and d.get("analysis"):
                 raise InterruptedError("Low resources or manual pause")
 

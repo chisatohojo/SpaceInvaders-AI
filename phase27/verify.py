@@ -5,9 +5,9 @@ from . import BASE,LIMIT,RUNS,CONFIG,RESULT,WORK,OLD_WORK,MARKS,digest,model
 from phase20.common import read,save
 
 
-def prior():
+def prior(work=WORK):
     from pathlib import Path
-    before=read(WORK/"prior.json")
+    before=read(work/"prior.json")
     if before is None:
         return None
     changed=[name for name,sha in before.items() if not Path(name).is_file() or digest(Path(name))!=sha]
@@ -16,7 +16,7 @@ def prior():
     return len(before)
 
 
-def audit(run,seed):
+def audit(run,seed,*,work=WORK,result=RESULT,learner=None):
     import numpy as np
     import torch
     from phase1.env import Invaders
@@ -24,16 +24,18 @@ def audit(run,seed):
     from phase20.train import load_checkpoint
     from phase25.history import initial,advance
     from phase26.learner import ScheduledAgent
-    path=WORK/(run+".pt")
-    a=ScheduledAgent(seed,16,"LR1")
-    a.config=CONFIG
+    path=work/(run+".pt")
+    a=(learner or ScheduledAgent)(seed,16,"LR1")
+    if learner is None:
+        a.config=CONFIG
     meta=load_checkpoint(a,path)
     assert a.steps==LIMIT and a.updates==(LIMIT-10000)//4 and a.lr==.00005
-    assert a.actions==(WORK/run/"train.actions").read_bytes()
-    assert a.actions[:BASE]==(OLD_WORK/run/"train.actions").read_bytes()
+    assert a.actions==(work/run/"train.actions").read_bytes()
+    if learner is None:
+        assert a.actions[:BASE]==(OLD_WORK/run/"train.actions").read_bytes()
     assert a.buffer.total+len(a.pending)==LIMIT and a.buffer.capacity==100000
-    assert meta["games"]==read(RESULT/run/"episodes.json")
-    with np.load(model(run,LIMIT)) as last:
+    assert meta["games"]==read(result/run/"episodes.json")
+    with np.load(result/run/f"{LIMIT:07d}.npz") as last:
         for name,t in a.online.state_dict().items():
             assert np.array_equal(last[name],t.numpy())
             assert torch.equal(t,a.target.state_dict()[name])
@@ -60,7 +62,7 @@ def audit(run,seed):
         finally:
             env.close()
     return dict(run=run,steps=a.steps,updates=a.updates,checkpoint_sha256=digest(path),
-                actions_sha256=digest(WORK/run/"train.actions"),reconstructed_lanes=len(meta["seeds"]),
+                actions_sha256=digest(work/run/"train.actions"),reconstructed_lanes=len(meta["seeds"]),
                 pending=len(a.pending),confirmed=a.buffer.total,models=len(MARKS),
                 online_target_snapshot_equal=True,adam_verified=True)
 

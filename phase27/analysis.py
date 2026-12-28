@@ -29,14 +29,14 @@ def collect():
     return groups,best
 
 
-def compare(groups,best):
+def compare(groups,best,runs=RUNS):
     scores,shots,thresholds,values=[],[],[],[]
     for ds in ("validation","formal","independent"):
         for k in ("V" if ds=="validation" else "SL"):
             for role in (MARKS if k=="V" else (*MILLIONS,"Best")):
                 parts=[]
                 combined=[]
-                for run in (*RUNS,"all"):
+                for run in (*runs,"all"):
                     s=best.get(run) if role=="Best" else role
                     rows=combined if run=="all" else groups[ds,k,s,run]
                     key=dict(dataset=ds,kind=k,role=role,step=s,run=run)
@@ -61,9 +61,9 @@ def compare(groups,best):
     return dict(scores=scores,accuracy=shots,reach=thresholds,values=values)
 
 
-def stability(rows):
+def stability(rows,runs=RUNS):
     out=[]
-    for run in (*RUNS,"all"):
+    for run in (*runs,"all"):
         curve=[r for r in rows if r["kind"]=="V" and r["run"]==run]
         steps=[r["step"] for r in curve]
         scores=[r["mean_score"] for r in curve]

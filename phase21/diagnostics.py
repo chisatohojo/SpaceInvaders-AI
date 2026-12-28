@@ -61,6 +61,8 @@ def inspect(job, observer=None, q_observer=None):
         q=qvalues(net,obs)
         if q_observer is not None:
             q_observer(q)
+            if hasattr(q_observer,"observe"):
+                q_observer.observe(r,clears,lives)
         assert int(q.argmax())==int(action)
         values.append(float(q[int(action)]))
         left+=r[28]==35
@@ -103,6 +105,8 @@ def inspect(job, observer=None, q_observer=None):
         score+=delta
         rewards.append(delta)
         returns+=delta*(1-gamma**step)/(1-gamma)
+    if hasattr(q_observer,"events"):
+        q_observer.events(losses)
     assert e.getEpisodeFrameNumber()-start==frame==round(g["seconds"]*60)
     assert (left,right,clears,lives,score)==tuple(g[k] for k in ("left","right","clears","lives","score"))
     assert g["kills"]==36*clears+(36-r[17] if r[17] else 0)

@@ -6,13 +6,13 @@ from phase20.evaluate import save_trace
 from . import RUNS,LIMIT,BASE,MILLIONS,WORK,RESULT,model
 
 
-def training():
-    for run,seed in RUNS.items():
-        data=(WORK/run/"train.actions").read_bytes()
+def training(runs=RUNS,work=WORK,result=RESULT):
+    for run,seed in runs.items():
+        data=(work/run/"train.actions").read_bytes()
         if len(data)!=LIMIT:
             raise ValueError("Action log length")
         start=[0]*16
-        for g in read(RESULT/run/"episodes.json"):
+        for g in read(result/run/"episodes.json"):
             lane=(g["seed"]-seed)%16
             end=g["step"]
             yield dict(g,run=run,dataset="train",kind="train",actions=data[start[lane]+lane:end:16])

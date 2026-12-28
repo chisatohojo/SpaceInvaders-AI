@@ -15,6 +15,8 @@ def model_path(run, step, root=RESULT):
 
 def snapshot(agent, path):
     weights = {key: v.detach().cpu().numpy() for key, v in agent.online.state_dict().items()}
+    if hasattr(agent,"architecture"):
+        weights["architecture"]=np.array(agent.architecture)
     if hasattr(agent,"code"):
         import json
         weights.update(lr=np.array(agent.lr),lr_id=np.array(agent.code),step=np.array(agent.steps),
@@ -76,7 +78,8 @@ def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=ST
             from phase26.learner import ScheduledAgent
             if temporal!=(4,3):
                 raise ValueError("Schedule study requires T1-N1")
-            agent=ScheduledAgent(seed,n,lr_id)
+            factory=getattr(extension,"factory",ScheduledAgent)
+            agent=factory(seed,n,lr_id)
         else:
             agent=TemporalAgent(seed,n,*temporal)
         if (device,observation,reward,loss_id,gamma)!=("cpu","O1","R0","L0",agent.discount):
@@ -187,9 +190,11 @@ def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=ST
                 continue
             if step in marks:
                 snapshot(agent, model_path(run,step,root))
-            if extension and step==STEPS:
+            if extension and step==STEPS and hasattr(extension,"verify"):
                 extension.verify(agent,meta)
             if step%20000 == 0 or step == stop or (extension and progress.pause):
+                if hasattr(agent,"check_finite"):
+                    agent.check_finite()
                 meta.update(obs=obs, elapsed=duration)
                 if extension and progress.pause:
                     extension.suspend(agent,meta,path)

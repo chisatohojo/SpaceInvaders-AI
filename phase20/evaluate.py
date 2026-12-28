@@ -62,7 +62,13 @@ def reward_of(path):
 @lru_cache(maxsize=3)
 def weights(path):
     with np.load(path, allow_pickle=False) as f:
-        net = [(f[f"{i}.weight"], f[f"{i}.bias"]) for i in (0,2,4)]
+        arch=str(f.get("architecture","M0"))
+        if arch not in ("M0","M1"):
+            raise ValueError("Unknown model type")
+        names=("shared","value.0","value.2","advantage.0","advantage.2") if arch=="M1" else (0,2,4)
+        net = [(f[f"{i}.weight"], f[f"{i}.bias"]) for i in names]
+        if arch=="M1" and [w.shape for w,b in net]!=[(128,512),(64,128),(1,64),(64,128),(6,64)]:
+            raise ValueError("Dueling shape mismatch")
         observation = observation_of(net)
         if str(f.get("observation","O1")) != observation:
             raise ValueError("Input width disagrees with observation metadata")
@@ -91,6 +97,14 @@ def check_schedule(path,code,step):
 
 
 def qvalues(net, obs):
+    if len(net)==5:
+        def linear(i,x):
+            w,b=net[i]
+            return w @ x+b
+        common=np.maximum(linear(0,obs),0)
+        value=linear(2,np.maximum(linear(1,common),0))
+        adv=linear(4,np.maximum(linear(3,common),0))
+        return value+adv-adv.mean(axis=-1,keepdims=True)
     for w,b in net[:-1]:
         obs = np.maximum(w @ obs + b, 0)
     w,b = net[-1]
@@ -184,6 +198,10 @@ def save_trace(path, row, name, model=None, observation=None):
     try:
         env.reset(seed=row["seed"])
         trace = Trace(env, name, str(model).replace(chr(92),"/") if model else None)
+        if name.startswith(("M0-","M1-")):
+            trace.data["architecture"]=name[:2]
+            if model and (len(weights(model))==5)!=(name[:2]=="M1"):
+                raise ValueError("Replay architecture mismatch")
         for a in row.get("moves",row.get("actions")):
             env.step(int(a))
             trace.add(env,int(a))

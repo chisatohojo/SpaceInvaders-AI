@@ -75,12 +75,16 @@ def display(d, surface, fonts):
     if not analysis and states.get(run)=="完了":
         fraction=1
     count=len(states)
-    long_run=d.get("phase")=="2.7"
+    duel=d.get("phase")=="2.8"
+    long_run=d.get("phase")=="2.7" or duel
     overall = min(1,(completed+(fraction if states.get(run)!="完了" else 0))/count) if review else total/(count*STEPS)
     individual = fraction if review else step/STEPS
     if long_run:
         overall=total/(count*4000000)
         individual=max(0,step-1000000)/4000000
+    if duel:
+        overall=total/15000000
+        individual=step/5000000
     if analysis:
         individual=fraction
         overall=(d["index"]+fraction)/d["units"]
@@ -101,6 +105,8 @@ def display(d, surface, fonts):
     if long_run:
         obs="LR1 固定  /  継続元 100万手"
     title=f"Phase 2.7    /    {obs}" if long_run else f"学習モニター    Phase {d.get('phase','2.0')}    /    {obs}"
+    if duel:
+        title="Phase 2.8    /    "+("M0  Double DQN" if run.startswith("M0") else "M1  Dueling Double DQN")
     text(title,298 if long_run else 279,15,17,MUTED,True)
     text(datetime.now(JST).strftime("%Y/%m/%d   %H:%M:%S   JST"),995,17,14,MUTED,right=True)
     rect(24,53,972,135,PANEL)
@@ -108,7 +114,9 @@ def display(d, surface, fonts):
     text(f"{overall:.2%}",148,62,23,TEAL,True)
     text(f"{completed} / {count} ラン完了",295,70,14,MUTED)
     amount=f"学習済み {count*STEPS:,} 手" if review or analysis else f"{total:,}  /  {count*STEPS:,} 手"
-    text(f"追加 {total:,} / 12,000,000 手" if long_run else amount,975,64,20,TEXT,True,True)
+    if long_run:
+        amount=f"{total:,} / 15,000,000 手" if duel else f"追加 {total:,} / 12,000,000 手"
+    text(amount,975,64,20,TEXT,True,True)
     progress(45,104,930,overall,1,TEAL)
     text("経過  "+duration(d.get("elapsed")),45,124)
     text("残り  "+duration(d.get("eta")),265,124)
@@ -131,7 +139,10 @@ def display(d, surface, fonts):
     text("終了予定  "+eta(d,"remaining"),500,278)
     text(fmt("speed",",.0f"," 手/秒"),975,276,17,BLUE,True,True)
     text("学習状況    /    平均・突破率は直近100試合",25,337,14,MUTED,True)
-    if long_run:
+    if duel:
+        text("平均V  "+fmt("v",".3f")+"     Advantage SD  "+fmt("adv_sd",".3f")+
+             "     勾配ノルム  "+fmt("grad_norm",".2f"),991,337,14,BLUE,True,True)
+    elif long_run:
         text(f"今回の追加  {max(0,step-1000000):,} / 4,000,000 手",991,337,14,BLUE,True,True)
     metrics = [
         ("平均スコア",fmt("mean_score",",.1f")),("最高スコア",fmt("high")),
@@ -214,7 +225,7 @@ def main():
             now=time.monotonic()
             if now>=due:
                 try:
-                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS,TEMPORAL_STATUS,LR_STATUS,Path("outputs/phase27/progress.json")),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
+                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS,TEMPORAL_STATUS,LR_STATUS,Path("outputs/phase27/progress.json"),Path("outputs/phase28/progress.json")),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
                     data=read(path,{})
                 except (OSError,ValueError):
                     pass
