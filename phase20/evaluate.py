@@ -9,7 +9,7 @@ import numpy as np
 from phase1.env import Invaders
 from phase1.episodes import Trace, replay
 from phase1.settings import SEEDS, Config, PROTOCOLS
-from .common import ROOT, RESULT, STEPS, MARKS, read, save
+from .common import ROOT, RESULT, STEPS, MARKS, read, save, DEFAULT_GAMMA
 
 VAL = range(20_000_000,20_000_020)
 
@@ -24,6 +24,22 @@ def loss_of(path):
         if str(f["loss_name"])!=LOSSES[lid]["loss"] or str(f["beta"])!=str(LOSSES[lid]["beta"]):
             raise ValueError("Loss metadata mismatch")
         return lid
+
+
+@lru_cache(maxsize=12)
+def gamma_of(path):
+    with np.load(path,allow_pickle=False) as f:
+        gamma=float(f.get("gamma",DEFAULT_GAMMA))
+    if not 0 < gamma < 1:
+        raise ValueError("Invalid gamma")
+    return gamma
+
+
+def discounted(rewards,gamma):
+    g=0.
+    for r in reversed(rewards):
+        g=r+gamma*g
+        yield g
 
 
 def moments(q,mc):
@@ -69,6 +85,7 @@ def episode(job):
     net = weights(path)
     scheme=reward_of(path)
     lid=loss_of(path)
+    gamma=gamma_of(path)
     qs,returns=[],[]
     if expected and expected!=[scheme]:
         raise ValueError("Wrong reward for evaluation")
@@ -99,8 +116,7 @@ def episode(job):
                     other_points+=delta
             rewards.append(reward)
         g = total = 0
-        for r in reversed(rewards):
-            g = r+.99*g
+        for g in discounted(rewards,gamma):
             total += g
             if lid:
                 returns.append(g)
@@ -162,7 +178,7 @@ def save_trace(path, row, name, model=None, observation=None):
 
 
 def evaluate(run, progress, root=RESULT, out=None, workers=6, work=ROOT, observation="O1", review=False,
-             reward="R0",loss_id=None):
+             reward="R0",loss_id=None,gamma=None):
     folder = root/run
     out = out or folder
     history = {r["step"]:r for r in read(folder/"history.json")}
@@ -178,6 +194,8 @@ def evaluate(run, progress, root=RESULT, out=None, workers=6, work=ROOT, observa
     with get_context("spawn").Pool(workers) as pool:
         def play(step,kind,seeds):
             nonlocal done
+            if gamma_of(models[step])!=(DEFAULT_GAMMA if gamma is None else gamma):
+                raise ValueError("Model gamma mismatch")
             if loss_of(models[step])!=loss_id:
                 raise ValueError("Model loss mismatch")
             if reward_of(models[step])!=reward:
@@ -190,6 +208,8 @@ def evaluate(run, progress, root=RESULT, out=None, workers=6, work=ROOT, observa
                 task="再評価 / "+task
             jobs = [(models[step],step,kind,seed) for seed in seeds]
             for row in pool.imap(episode,jobs):
+                if gamma is not None:
+                    row.update(gamma=gamma)
                 rows.append(row)
                 done += 1
                 elapsed = perf_counter()-started

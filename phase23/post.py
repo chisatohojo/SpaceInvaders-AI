@@ -66,8 +66,12 @@ def reconstruct(d):
 
 
 def rollout(job):
-    run,d=job
-    net=weights(RESULT/run/"1000000.npz")
+    from phase20.evaluate import gamma_of,discounted
+    run,d,*paths=job
+    path=paths[0] if paths else RESULT/run/"1000000.npz"
+    net=weights(path)
+    gamma=gamma_of(path)
+    rewards=[]
     e=reconstruct(d)
     obs=np.asarray(d["ram"],dtype=np.float32)/255
     assert e.getEpisodeFrameNumber()==len(d["prefix"])*4
@@ -81,10 +85,12 @@ def rollout(job):
         moves.append(a)
         delta=int(e.act(ACTIONS[a]))
         score+=delta
-        value+=.99**i*delta
+        rewards.append(delta)
+        value+=gamma**i*delta
         if e.game_over():
             break
         obs=e.getRAM().astype(np.float32)/255
+    assert np.isclose(value,list(discounted(rewards,gamma))[-1],rtol=1e-12,atol=1e-12)
     return dict(run=run,seed=d["seed"],prefix=len(d["prefix"]),steps=len(moves),q=initial,
                 mc=value,score=score,truncated=not e.game_over(),actions_sha256=sha256(bytes(moves)).hexdigest())
 

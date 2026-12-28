@@ -23,12 +23,12 @@ def exclusive(root=ROOT):
         yield
 
 
-def run_all(command, n, device, observation="O1", phase22=False,phase23=False):
-    from .common import LOSS_SETTINGS,LOSSES
+def run_all(command, n, device, observation="O1", phase22=False,phase23=False,phase24=False):
+    from .common import LOSS_SETTINGS,LOSSES,GAMMA_SETTINGS
     from .evaluate import evaluate
     review = command=="evaluate"
-    work, result, status_file = locations(observation,phase22,phase23)
-    config = dict(LOSS_SETTINGS if phase23 else REWARD_SETTINGS if phase22 else settings_for(observation), parallel=n, device=device)
+    work, result, status_file = locations(observation,phase22,phase23,phase24)
+    config = dict(GAMMA_SETTINGS if phase24 else LOSS_SETTINGS if phase23 else REWARD_SETTINGS if phase22 else settings_for(observation), parallel=n, device=device)
     runs = config["runs"]
     manifest = result/"config.json"
     output = work/datetime.now().strftime("review-%Y%m%d-%H%M%S") if review else result
@@ -57,7 +57,10 @@ def run_all(command, n, device, observation="O1", phase22=False,phase23=False):
                 continue
             earlier=[read(output/k/"done.json") for k in runs if states[k]=="完了"]
             reward=config["reward"][run] if phase22 else "R0"
-            lid=run.split("-")[1] if phase23 else None
+            gamma=config["gamma"][run.split("-")[1]] if phase24 else None
+            if phase24:
+                p.data.update(gamma=gamma)
+            lid="L0" if phase24 else run.split("-")[1] if phase23 else None
             if lid:
                 p.data.update(loss_id=lid,loss_name=LOSSES[lid]["loss"],beta=LOSSES[lid]["beta"],
                               mae=None,grad_norm=None,clip_rate=None)
@@ -76,6 +79,8 @@ def run_all(command, n, device, observation="O1", phase22=False,phase23=False):
             print(datetime.now(),run,"start",flush=True)
             t0=perf_counter()
             trained=read(result/run/"trained.json")
+            if trained and phase24 and trained.get("gamma")!=gamma:
+                raise ValueError("Trained gamma mismatch")
             if not trained:
                 if review:
                     raise FileNotFoundError(f"Not trained: {run}")
@@ -83,7 +88,7 @@ def run_all(command, n, device, observation="O1", phase22=False,phase23=False):
                 p.write(force=True,task=f"学習中   {device.upper()}   {n} 並列 ・ 4手ごとに更新")
                 try:
                     trained=train(run,seed,n,p,i*STEPS,resume=command=="resume",device=device,
-                                  root=result,work=work,observation=observation,reward=reward,loss_id=lid)
+                                  root=result,work=work,observation=observation,reward=reward,loss_id=lid,gamma=gamma)
                 except FloatingPointError:
                     if not phase23 or not (result/run/"nonfinite.json").exists():
                         raise
@@ -97,7 +102,7 @@ def run_all(command, n, device, observation="O1", phase22=False,phase23=False):
             p.write(force=True,**dict(last,task="検証の準備中",unit_total=520,unit_done=0,
                     run_elapsed=train_wall,eta=(len(runs)-1-i)*(p.eval_seconds+(0 if review else STEPS/trained["steps_s"])),
                     total=(i+1)*STEPS))
-            report=evaluate(run,p,root=result,out=output/run,work=work,observation=observation,review=review,reward=reward,loss_id=lid)
+            report=evaluate(run,p,root=result,out=output/run,work=work,observation=observation,review=review,reward=reward,loss_id=lid,gamma=gamma)
             elapsed=perf_counter()-t0
             record=dict(**trained,**report,wall_s=elapsed,train_wall_s=train_wall,resources=train_usage,
                         started=time()-elapsed,

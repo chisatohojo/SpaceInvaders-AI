@@ -3,7 +3,7 @@ from copy import deepcopy
 import numpy as np
 import torch
 from torch import nn
-from .common import settings_for
+from .common import settings_for, DEFAULT_GAMMA
 
 torch.set_num_threads(1)
 
@@ -13,13 +13,13 @@ def epsilon(step):
 
 
 @torch.no_grad()
-def targets(rewards, terminal, target_q, online_q=None):
+def targets(rewards, terminal, target_q, online_q=None, gamma=DEFAULT_GAMMA):
     if online_q is None:
         value = target_q.amax(1)
     else:
         selected = online_q.argmax(1, keepdim=True)
         value = target_q.gather(1, selected).squeeze(1)
-    return rewards + 0.99 * (1.0-terminal) * value
+    return rewards + gamma * (1.0-terminal) * value
 
 
 def successors(new, terminated, truncated, infos):
@@ -69,7 +69,7 @@ def objective(pred,y,loss_id):
 
 
 class Agent:
-    def __init__(self, seed, double, device="cpu", observation="O1", reward="R0",loss_id=None):
+    def __init__(self, seed, double, device="cpu", observation="O1", reward="R0",loss_id=None,gamma=None):
         torch.manual_seed(seed)
         self.device = device
         self.rng = np.random.default_rng(seed)
@@ -77,9 +77,10 @@ class Agent:
         self.observation = observation
         self.reward=reward
         self.loss_id=loss_id
+        self.gamma=gamma
+        self.discount=settings_for(observation,reward,loss_id,gamma)["gamma"]
         self.window=None
         if loss_id is not None or reward!="R0":
-            settings_for(observation,reward,loss_id)
             if device!="cpu" or not double:
                 raise ValueError("Instrumented experiments require CPU Double DQN")
             from phase22.td import Window
@@ -110,7 +111,7 @@ class Agent:
         if self.device=="cuda":
             s,a,r,ns,terminal = (x.to("cuda", non_blocking=True) for x in (s,a,r,ns,terminal))
         with torch.no_grad():
-            y = targets(r, terminal, self.target(ns), self.online(ns) if self.double else None)
+            y = targets(r, terminal, self.target(ns), self.online(ns) if self.double else None, self.discount)
         pred = self.online(s).gather(1, a[:,None]).squeeze(1)
         loss = objective(pred,y,self.loss_id)
         if self.loss_id and not np.isfinite(loss.item()):
@@ -139,7 +140,7 @@ class Agent:
         return stats
 
     def state(self):
-        return dict(**({"window":self.window,"reward":self.reward,"loss_id":self.loss_id} if self.window is not None else {}),
+        return dict(gamma=self.discount, **({"window":self.window,"reward":self.reward,"loss_id":self.loss_id} if self.window is not None else {}),
                     online=self.online.state_dict(), target=self.target.state_dict(),
                     optimizer=self.optimizer.state_dict(), updates=self.updates, buffer=self.buffer,
                     rng=self.rng.bit_generator.state, torch_rng=torch.get_rng_state(),
@@ -147,6 +148,8 @@ class Agent:
                     epsilon=epsilon(self.buffer.total))
 
     def restore(self, state):
+        if self.discount!=state.get("gamma",DEFAULT_GAMMA):
+            raise ValueError("Checkpoint gamma mismatch")
         if self.loss_id!=state.get("loss_id"):
             raise ValueError("Checkpoint loss mismatch")
         if self.reward!=state.get("reward","R0"):

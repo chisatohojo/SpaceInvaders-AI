@@ -7,7 +7,7 @@ import time
 
 os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 import pygame as pg
-from .common import STATUS, O2_STATUS, REWARD_STATUS, LOSS_STATUS, RUNS, STEPS, read
+from .common import STATUS, O2_STATUS, REWARD_STATUS, LOSS_STATUS, GAMMA_STATUS, RUNS, STEPS, read
 
 JST = timezone(timedelta(hours=9))
 BG = "#0b1422"
@@ -86,6 +86,8 @@ def display(d, surface, fonts):
         obs=d.get("loss_id","")+"  "+("MSE   βなし" if d.get("beta") is None else f'Smooth L1   β={d["beta"]:g}')
         if not d.get("loss_id"):
             obs="事後分析"
+    if d.get("phase")=="2.4":
+        obs="O1  A2  R0  L0   γ = "+fmt("gamma",".3f")
     text(f"学習モニター    Phase {d.get('phase','2.0')}    /    {obs}",279,15,17,MUTED,True)
     text(datetime.now(JST).strftime("%Y/%m/%d   %H:%M:%S   JST"),995,17,14,MUTED,right=True)
     rect(24,53,972,135,PANEL)
@@ -126,6 +128,9 @@ def display(d, surface, fonts):
         metrics[9]=("Huber 線形域",fmt("linear_rate",".2%"))
     if d.get("phase")=="2.3":
         metrics[3]=("平均勾配ノルム",fmt("grad_norm",".3f"))
+        metrics[9]=("勾配クリップ率",fmt("clip_rate",".2%"))
+    if d.get("phase")=="2.4":
+        metrics[3]=("平均 |TD誤差|",fmt("mae",".4f"))
         metrics[9]=("勾配クリップ率",fmt("clip_rate",".2%"))
     for i,(title,value) in enumerate(metrics):
         x,y=24+i%5*196,365+i//5*72
@@ -175,7 +180,7 @@ def main():
             now=time.monotonic()
             if now>=due:
                 try:
-                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
+                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
                     data=read(path,{})
                 except (OSError,ValueError):
                     pass

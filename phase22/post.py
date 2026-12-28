@@ -60,6 +60,8 @@ def verify(job):
     run,row,moves=job
     scheme=REWARDS.get(run,"R0")
     path=folder(run)/f'{row["step"]:07d}.npz'
+    from phase20.evaluate import gamma_of
+    gamma=old.DEFAULT_GAMMA if run.startswith("B") else gamma_of(path)
     net=None
     if not run.startswith("B"):
         assert reward_of(path)==scheme
@@ -91,7 +93,7 @@ def verify(job):
     assert row["seconds"]==env.frames/60
     env.close()
     counts=np.bincount(list(map(int,moves)),minlength=6).tolist()
-    mc=sum(r*(1-.99**i)/.01 for i,r in enumerate(rewards,1))/len(rewards)
+    mc=sum(r*(1-gamma**i)/(1-gamma) for i,r in enumerate(rewards,1))/len(rewards)
     stats=dict(left=left,right=right,counts=counts,events=sum(points.values()),
                kill_points=sum(d*v for (k,d),v in points.items() if k=="kill"),
                other_points=sum(d*v for (k,d),v in points.items() if k=="other"),
@@ -103,7 +105,7 @@ def verify(job):
         assert isclose(row["q"],sum(values)/len(values),abs_tol=1e-9)
         assert isclose(row["mc"],mc,abs_tol=1e-9)
         # Frozen-policy TD at evaluation, different from the update batches.
-        td=np.asarray(rewards)+.99*np.array(values[1:]+[0.])-values
+        td=np.asarray(rewards)+gamma*np.array(values[1:]+[0.])-values
         if row["reason"]!="game_over":
             td=td[:-1]
         scored=np.asarray(rewards[:len(td)])>0

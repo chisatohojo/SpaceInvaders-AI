@@ -24,7 +24,7 @@ def jobs():
                     yield root,run,g,m
 
 
-def inspect(job):
+def inspect(job, observer=None):
     root,run,g,moves=job
     if moves is None:
         fresh=episode((root/run/f"{STEPS:07d}.npz",STEPS,g["kind"],g["seed"]))
@@ -39,6 +39,8 @@ def inspect(job):
     start=e.getEpisodeFrameNumber()
     lives=e.lives()
     history=deque([r],maxlen=130)
+    from phase20.evaluate import gamma_of
+    gamma=gamma_of(root/run/f"{STEPS:07d}.npz")
     net=weights(root/run/f"{STEPS:07d}.npz")
     values,rewards=[],[]
     frame=score=streak=longest=clears=left=right=0
@@ -57,12 +59,15 @@ def inspect(job):
         right+=r[28]==117
         delta=0
         for _ in range(4):
-            delta+=int(e.act(codes[int(action)]))
+            points=int(e.act(codes[int(action)]))
+            delta+=points
             frame+=1
             streak=0 if action in "145" else streak+1
             longest=max(longest,streak)
             prev=r
             r=e.getRAM().tolist()
+            if observer is not None:
+                observer(frame,action,prev,r,points)
             if r[17]==1 and prev[17]>1:
                 last_enemy=frame
             if r[17]==0 and prev[17]>0:
@@ -89,7 +94,7 @@ def inspect(job):
                 break
         score+=delta
         rewards.append(delta)
-        returns+=delta*(1-.99**step)/.01
+        returns+=delta*(1-gamma**step)/(1-gamma)
     assert e.getEpisodeFrameNumber()-start==frame==round(g["seconds"]*60)
     assert (left,right,clears,lives,score)==tuple(g[k] for k in ("left","right","clears","lives","score"))
     assert e.game_over()==(g["reason"]=="game_over")
@@ -97,7 +102,7 @@ def inspect(job):
     assert math.isclose(sum(values)/len(values),g["q"],abs_tol=1e-9)
     # Fixed-policy TD residual, excluding artificial boundaries. This is
     # not the historical gradient (the online and target nets evolve).
-    td=np.array(rewards)+.99*np.array(values[1:]+[0.])-values
+    td=np.array(rewards)+gamma*np.array(values[1:]+[0.])-values
     if not e.game_over():
         td=td[:-1]
     scoring=np.asarray(rewards[:len(td)])>0

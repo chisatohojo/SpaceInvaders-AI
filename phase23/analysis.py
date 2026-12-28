@@ -74,23 +74,27 @@ def reach(rows,key):
         yield dict(**key,start=a,end=b,n=n,count=counts[b],rate=counts[b]/n if n else None)
 
 
-def aggregate(runs,official,independent,matched):
+def location(run):
+    return RESULT/run
+
+
+def aggregate(runs,official,independent,matched,labels=LABELS,seeds=INDEPENDENT,folder=location):
     models,groups,thresholds,values=[],[],[],[]
     for dataset,role,data in [("formal","Final",official),("formal","Best",official),
                               ("independent","Final",independent)]:
         for kind in "SL":
-            for lid in LOSSES:
+            for lid in dict.fromkeys(labels.values()):
                 key=dict(dataset=dataset,role=role,kind=kind,loss_id=lid)
                 part=[]
                 joined=[]
                 for run in runs:
-                    if LABELS[run]!=lid:
+                    if labels[run]!=lid:
                         continue
-                    step=STEPS if role=="Final" else read(RESULT/run/"selection.json")["best"]
+                    step=STEPS if role=="Final" else read(folder(run)/"selection.json")["best"]
                     rows=[r for r in data if r["run"]==run and r["kind"]==kind and r["step"]==step]
                     if dataset=="independent":
-                        assert [r["seed"] for r in rows]==list(INDEPENDENT[kind])
-                    assert all(r["loss_id"]==lid and r["reward"]=="R0" and
+                        assert [r["seed"] for r in rows]==list(seeds[kind])
+                    assert all(labels[r["run"]]==lid and r["reward"]=="R0" and
                                r["score"]==r["reward_sum"]==r["kill_points"]+r["other_points"] for r in rows)
                     m=performance(rows)
                     part.append(m)
@@ -108,8 +112,8 @@ def aggregate(runs,official,independent,matched):
                 values.append(dict(**key,run="all",**value_stats([r["values"] for r in joined])))
                 if kind=="S":
                     thresholds.extend(reach(joined,key))
-    for lid in LOSSES:
-        names=[run for run in runs if LABELS[run]==lid]
+    for lid in dict.fromkeys(labels.values()):
+        names=[run for run in runs if labels[run]==lid]
         if not names:
             continue
         for run in names+["all"]:
@@ -120,11 +124,11 @@ def aggregate(runs,official,independent,matched):
     return models,groups,thresholds,values
 
 
-def learning(runs,official,models):
+def learning(runs,official,models,labels=LABELS,folder=location):
     stable,curve,avg=[],[],[]
     for run in runs:
-        points=read(RESULT/run/"curve.json")
-        lid=LABELS[run]
+        points=read(folder(run)/"curve.json")
+        lid=labels[run]
         for r in points:
             part=[g["values"] for g in official if g["run"]==run and g["kind"]=="V" and g["step"]==r["step"]]
             curve.append(dict(r,run=run,loss_id=lid,**value_stats(part)))
@@ -134,46 +138,47 @@ def learning(runs,official,models):
         area=sum((b-a)*(v[b]+v[a])/2 for a,b in zip(MARKS,MARKS[1:]))
         formal={(r["kind"],r["role"]):r["mean_score"] for r in models
                 if r["run"]==run and r["dataset"]=="formal"}
-        stable.append(dict(run=run,loss_id=lid,at10=v[100000],at50=v[500000],at100=v[STEPS],
+        stable.append(dict(run=run,loss_id=lid,at10=v[100000],at20=v[200000],at50=v[500000],at100=v[STEPS],
                best_step=best,best=v[best],peak_final_gap=v[best]-v[STEPS],late_sd=pstdev(late),
                late_min=min(late),late_max=max(late),auc=area,normalized_auc=area/STEPS,
                worst_drop=max(v[a]-v[b] for a,b in zip(MARKS[2:],MARKS[3:])),
                first_over285=next((k for k in MARKS if v[k]>285),None),
                first_500=next((k for k in MARKS if v[k]>=500),None),
                **{k+"_best_final_gap":formal[k,"Best"]-formal[k,"Final"] for k in "SL"}))
-    for lid in LOSSES:
+    for lid in dict.fromkeys(labels.values()):
         for step in MARKS:
             rows=[r for r in curve if r["loss_id"]==lid and r["step"]==step]
             if not rows:
                 continue
-            vs=value_stats([g["values"] for g in official if g["loss_id"]==lid
+            vs=value_stats([g["values"] for g in official if labels[g["run"]]==lid
                             and g["kind"]=="V" and g["step"]==step])
             avg.append(dict(run=lid,step=step,sd=pstdev(r["mean_score"] for r in rows),**vs,
                    **{k:mean(r[k] for r in rows) for k in ("mean_score","kills","seconds","fire","clear1")}))
     return stable,curve,avg
 
 
-def diagnostics(runs):
+def diagnostics(runs,labels=LABELS,folder=location,write=export):
     blocks,totals,hist,risk=[],[],[],[]
     categories=("all","scored","zero","regular","bonus","other")
     for run in runs:
-        windows=read(RESULT/run/"td.json")
+        windows=read(folder(run)/"td.json")
         assert [w["step"] for w in windows]==list(range(20000,STEPS+1,10000))
         for w in windows:
-            assert w["updates"]==2500 and w["loss_id"]==LABELS[run]
+            assert w["updates"]==2500 and w["loss_id"]==read(folder(run)/"config.json")["loss_id"]
             assert w["all"]["n"]==80000==w["scored"]["n"]+w["zero"]["n"]
             assert w["scored"]["n"]==sum(w[k]["n"] for k in categories[3:])
             assert isclose(w["loss"],w["all"]["loss"],rel_tol=1e-5,abs_tol=1e-8)
             for group in categories:
                 fields={k:v for k,v in w.items() if k not in (*categories,"loss")}
+                fields["condition"]=labels[run]
                 blocks.append(dict(run=run,group=group,**fields,batch_loss=w["loss"],**w[group]))
         risk.append(dict(run=run,**{k:max(w[k] for w in windows)
                     for k in ("grad_max","q_abs_max","batch_loss_max","clip_rate","loss")},
                     max_q_jump=max(b["all"]["q"]-a["all"]["q"] for a,b in zip(windows,windows[1:])),
                     max_loss_jump=max(b["loss"]-a["loss"] for a,b in zip(windows,windows[1:]))))
-    for label in [*runs,*LOSSES]:
+    for label in [*runs,*dict.fromkeys(labels.values())]:
         for group in categories:
-            part=[r for r in blocks if label in (r["run"],r["loss_id"]) and r["group"]==group and r["n"]]
+            part=[r for r in blocks if label in (r["run"],r["condition"]) and r["group"]==group and r["n"]]
             n=sum(r["n"] for r in part)
             out=dict(name=label,group=group,n=n)
             if n:
@@ -189,16 +194,16 @@ def diagnostics(runs):
                     clipped=sum(r["clipped"] for r in part)
                     out.update(updates=updates,clipped=clipped,clip_rate=clipped/updates,
                                grad_mean=mean(r["grad_norm"] for r in part),grad_max=max(r["grad_max"] for r in part))
-                if label in LOSSES:
+                if label in labels.values():
                     for field in ("histogram","derivative_histogram"):
                         bins=np.sum([r[field] for r in part],axis=0)
                         assert sum(bins)==n
                         hist.extend(dict(run=label,step=i,group=group,field=field,lower=e,count=int(c),rate=int(c)/n)
                                     for i,(e,c) in enumerate(zip(EDGES,bins)))
             totals.append(out)
-    export("windows",[{k:v for k,v in r.items() if not k.endswith("histogram")} for r in blocks])
-    export("histogram",hist)
-    export("risk",risk)
+    write("windows",[{k:v for k,v in r.items() if not k.endswith("histogram")} for r in blocks])
+    write("histogram",hist)
+    write("risk",risk)
     return totals,hist,risk
 
 

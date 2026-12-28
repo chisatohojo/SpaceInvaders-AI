@@ -15,6 +15,8 @@ from .settings import SEEDS
 class Learner:
     """Disposable throughput probe. No persistent weights or evaluation seeds."""
     def __init__(self):
+        from phase20.common import DEFAULT_GAMMA
+        self.gamma=DEFAULT_GAMMA
         import torch
         from torch import nn
         self.t = torch
@@ -43,7 +45,7 @@ class Learner:
             batch = self.rng.integers(min(self.total, 4096), size=32)
             s, a, r, ns, end = (self.t.from_numpy(v[batch]) for v in self.buf)
             with self.t.no_grad():
-                target = r + 0.99 * (1 - end) * self.net(ns).amax(1)
+                target = r + self.gamma * (1 - end) * self.net(ns).amax(1)
             q = self.net(s).gather(1, a[:, None]).squeeze(1)
             loss = self.t.nn.functional.smooth_l1_loss(q, target)
             self.opt.zero_grad(set_to_none=True)

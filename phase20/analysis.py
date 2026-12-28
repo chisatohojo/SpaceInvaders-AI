@@ -118,11 +118,12 @@ def compare(groups):
     return rows
 
 
-def representatives(runs, games, root=RESULT, observation="O1", rewards=None):
+def representatives(runs, games, root=RESULT, observation="O1", rewards=None, folder=None):
+    folder=folder or (lambda run: root/run)
     # Tie order follows the order in which the pipeline executed the games.
     selections={}
     for run in runs:
-        for key,g in read(root/run/"records.json").items():
+        for key,g in read(folder(run)/"records.json").items():
             label="first"+key[-1] if key.startswith("clear") else "highest" if key=="score" else "longest"
             candidate=dict(g,run=run,kind="train")
             if rewards:
@@ -159,7 +160,7 @@ def representatives(runs, games, root=RESULT, observation="O1", rewards=None):
         model=None
         source=g
         if g["kind"]!="train":
-            model=root/name/f'{g["step"]:07d}.npz'
+            model=folder(name)/f'{g["step"]:07d}.npz'
             source=episode((model,g["step"],g["kind"],g["seed"]))
             assert (source["score"],source["counts"])==(g["score"],g["counts"])
         save_trace(root/"replays"/(label+".json"),source,name+" "+g["kind"],model,observation)
