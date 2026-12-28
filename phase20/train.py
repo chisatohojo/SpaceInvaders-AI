@@ -69,7 +69,7 @@ def metrics(meta, stats):
 
 def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=STEPS,
           root=RESULT, work=ROOT, device="cpu", observation="O1", reward="R0",loss_id=None,gamma=None,
-          temporal=None,lr_id=None):
+          temporal=None,lr_id=None,extension=None):
     if temporal:
         from phase25.learner import TemporalAgent
         if lr_id:
@@ -83,16 +83,23 @@ def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=ST
             raise ValueError("Unexpected temporal experiment configuration")
     else:
         agent = Agent(seed, run.startswith("D1"), device, observation,reward,loss_id,gamma)
-    count=len(configuration(agent)["runs"])
+    limit=extension.limit if extension else STEPS
+    marks=extension.marks if extension else MARKS
+    count=len(extension.config["runs"] if extension else configuration(agent)["runs"])
     path = work / (run+".pt")
     meta = dict(run=run, seed=seed, n=n, device=device, seeds=list(range(seed,seed+n)), prefixes=[[] for _ in range(n)],
                 games=[], high=0, stage=1, records={}, elapsed=0., history=[], stats=deque(maxlen=500))
-    if resume and path.exists():
-        meta = load_checkpoint(agent, path)
+    if extension and resume and path.exists():
+        agent.config=extension.config
+    if resume and (path.exists() or extension):
+        meta = load_checkpoint(agent, path if path.exists() else extension.source(run))
         if (meta["run"], meta["seed"], meta["n"],meta["device"]) != (run, seed, n,device):
             raise ValueError("run mismatch")
     elif not benchmark_s:
         snapshot(agent, model_path(run, 0, root))
+    if extension:
+        agent.config=extension.config
+        extension.check_start(agent,meta)
     if agent.window is not None:
         meta.setdefault("td",[])
         save(root/run/"config.json",dict(configuration(agent),run=run,seed=seed))
@@ -163,8 +170,10 @@ def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=ST
                         fields.update(loss_id=loss_id,loss_name=LOSSES[loss_id]["loss"],beta=LOSSES[loss_id]["beta"],
                                       grad_norm=last.get("grad_norm"),clip_rate=last.get("clip_rate"))
                 if not benchmark_s:
-                    fields.update(total=offset+step, remaining=(STEPS-step)/max(rate,1)+progress.eval_seconds,
-                                  eta=(count*STEPS-offset-step)/max(rate,1)+(count-offset//STEPS)*progress.eval_seconds)
+                    fields.update(total=offset+step, remaining=(limit-step)/max(rate,1)+progress.eval_seconds,
+                                  eta=(count*limit-offset-step)/max(rate,1)+(count-offset//limit)*progress.eval_seconds)
+                    if extension:
+                        extension.timing(fields,meta,offset)
                 else:
                     fields.update(remaining=max(0,benchmark_s-measured) if timed_start else benchmark_s,
                                   unit_done=measured if timed_start else 0, unit_total=benchmark_s)
@@ -176,20 +185,26 @@ def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=ST
                     return dict(envs=n, seconds=measured, steps=step-10000, steps_s=rate,
                                 updates=agent.updates, estimate_6M_s=6000000/rate)
                 continue
-            if step in MARKS:
+            if step in marks:
                 snapshot(agent, model_path(run,step,root))
-            if step%20000 == 0 or step == stop:
+            if extension and step==STEPS:
+                extension.verify(agent,meta)
+            if step%20000 == 0 or step == stop or (extension and progress.pause):
                 meta.update(obs=obs, elapsed=duration)
-                if step < STEPS:
+                if extension and progress.pause:
+                    extension.suspend(agent,meta,path)
+                if extension or step < STEPS:
                     checkpoint(agent, meta, path)
                 save(root/run/"history.json",meta["history"])
                 if agent.window is not None:
                     save(root/run/"td.json",meta["td"])
                 if lr_id:
                     save(root/run/"updates.json",agent.samples)
-                    if step==500000 or step==STEPS:
+                    if step==500000 or step==STEPS or step==limit:
                         atomic(work/run/"train.actions",lambda f:f.write(agent.actions))
         assert agent.updates == max(0,stop-10000)//4
+        if extension:
+            duration=meta["elapsed"]
         result = dict(run=run, seed=seed, n=n, device=device, steps=stop, updates=agent.updates,
                       train_s=duration, steps_s=stop/duration, episodes=len(meta["games"]),
                       highest=meta["high"], stage=meta["stage"])
@@ -197,7 +212,7 @@ def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=ST
             result.update(gamma=gamma)
         if temporal:
             result.update(agent.counts())
-        if stop == STEPS:
+        if stop == limit:
             save(root/run/"episodes.json",meta["games"])
             save(root/run/"records.json",meta["records"])
             save(root/run/"trained.json",result)
