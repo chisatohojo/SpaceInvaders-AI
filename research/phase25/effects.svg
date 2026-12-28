@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 402" width="1080" height="402">
+<rect width="100%" height="100%" fill="#f5f7f9"/>
+<g font-family="Segoe UI, Meiryo, sans-serif" fill="#12243d">
+<text x="36" y="35" font-size="22" text-anchor="start" font-weight="bold">独立評価の得点差　／　3組の対応差平均</text>
+<polyline points="45.0,69.0 91.0,69.0" fill="none" stroke="#315d9c" stroke-width="3" stroke-linejoin="round"/>
+<text x="99" y="74" font-size="15" text-anchor="start" font-weight="normal">S</text>
+<polyline points="543.0,69.0 589.0,69.0" fill="none" stroke="#007b64" stroke-width="3" stroke-linejoin="round"/>
+<text x="597" y="74" font-size="15" text-anchor="start" font-weight="normal">L</text>
+<text x="37" y="122" font-size="17" text-anchor="start" font-weight="bold">後者の条件を加えたときの差（点）</text>
+<polyline points="98.0,356.0 1022.0,356.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="361.0" font-size="13" text-anchor="end" font-weight="normal">-52.9</text>
+<polyline points="98.0,304.2 1022.0,304.2" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="309.25" font-size="13" text-anchor="end" font-weight="normal">-30.1</text>
+<polyline points="98.0,252.5 1022.0,252.5" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="257.5" font-size="13" text-anchor="end" font-weight="normal">-7.4</text>
+<polyline points="98.0,200.8 1022.0,200.8" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="205.75000000000003" font-size="13" text-anchor="end" font-weight="normal">15.4</text>
+<polyline points="98.0,149.0 1022.0,149.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="154.00000000000003" font-size="13" text-anchor="end" font-weight="normal">38.2</text>
+<text x="98.0" y="380" font-size="13" text-anchor="middle" font-weight="normal">T0で3手化</text>
+<text x="282.8" y="380" font-size="13" text-anchor="middle" font-weight="normal">N0で履歴追加</text>
+<text x="467.6" y="380" font-size="13" text-anchor="middle" font-weight="normal">両方</text>
+<text x="652.4" y="380" font-size="13" text-anchor="middle" font-weight="normal">T1で3手化</text>
+<text x="837.2" y="380" font-size="13" text-anchor="middle" font-weight="normal">N1で履歴追加</text>
+<text x="1022.0" y="380" font-size="13" text-anchor="middle" font-weight="normal">交互作用</text>
+<polyline points="98.0,256.8 282.8,356.0 467.6,294.5 652.4,174.3 837.2,273.5 1022.0,153.3" fill="none" stroke="#315d9c" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="256.8" r="3" fill="#315d9c"/>
+<circle cx="282.8" cy="356.0" r="3" fill="#315d9c"/>
+<circle cx="467.6" cy="294.5" r="3" fill="#315d9c"/>
+<circle cx="652.4" cy="174.3" r="3" fill="#315d9c"/>
+<circle cx="837.2" cy="273.5" r="3" fill="#315d9c"/>
+<circle cx="1022.0" cy="153.3" r="3" fill="#315d9c"/>
+<polyline points="98.0,277.2 282.8,353.4 467.6,309.7 652.4,192.1 837.2,268.3 1022.0,150.7" fill="none" stroke="#007b64" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="277.2" r="3" fill="#007b64"/>
+<circle cx="282.8" cy="353.4" r="3" fill="#007b64"/>
+<circle cx="467.6" cy="309.7" r="3" fill="#007b64"/>
+<circle cx="652.4" cy="192.1" r="3" fill="#007b64"/>
+<circle cx="837.2" cy="268.3" r="3" fill="#007b64"/>
+<circle cx="1022.0" cy="150.7" r="3" fill="#007b64"/>
+</g></svg>

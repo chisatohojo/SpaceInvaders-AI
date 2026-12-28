@@ -129,7 +129,13 @@ def replays(official,independent):
             record=read(folder(run)/"records.json").get("clear"+str(i))
             if name not in refs and record:
                 replay(name,run,record)
+    training=[dict(g,run=r) for r in RUNS for g in read(folder(r)/"episodes.json")]
     for key in ("score","kills","seconds"):
+        peak=max(training,key=lambda g:g[key])
+        run=peak["run"]
+        record=next((g for g in read(folder(run)/"records.json").values() if g["seed"]==peak["seed"]),None)
+        if record:
+            replay("training_"+key,run,record)
         g=max(independent,key=lambda g:g[key])
         replay("independent_"+key,g["run"],g,folder(g["run"])/"1000000.npz")
     save(RESULT/"representatives.json",refs)
