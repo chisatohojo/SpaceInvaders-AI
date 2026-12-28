@@ -157,7 +157,12 @@ def updates():
     return series
 
 
-def plots(groups,avg,series,stability):
+def plots(groups,avg,series,stability,behavior):
+    s3=[dict(r,run=label(r["run"])) for r in behavior if r["run"].endswith("S3")]
+    graph(RESULT/"s3.svg",s3,"学習seed S3　共通検証20試合　／　観測できた被弾候補のみ集計",
+          [("score","平均点",False),("seconds","平均生存秒数",False),("fire","射撃指示率",True),
+           ("launches","平均発射候補数",False),("accuracy","推定命中率",True),
+           ("first_hit","初回被弾候補までの平均秒数",False),("margin","上位2行動のQ値差",False)],SERIES)
     graph(RESULT/"learning.svg",[r for r in avg if r["run"] in SERIES],"検証20試合・3学習seed平均　／　実環境手数",
           [("mean_score","平均点",False),("kills","平均撃破数",False),("sd","学習seed間の標準偏差",False)],SERIES)
     rows=[dict(r,lr_micro=r["lr"]*1e6,relative_ppm=r["relative"]*1e6 if r["relative"] else None) for r in series]
@@ -185,8 +190,11 @@ def plots(groups,avg,series,stability):
 
 
 def traces(official,chosen):
-    refs=representatives(LR_RUNS,official,RESULT,"O1",dict.fromkeys(LR_RUNS,"R0"),folder)
+    refs=representatives(RUNS,official,RESULT,"O1",dict.fromkeys(RUNS,"R0"),folder)
     for run in LR_RUNS:
+        final=folder(run)/"1000000.npz"
+        same=episode((final,STEPS,"L",31000000))
+        save_trace(RESULT/"paired"/f"{run}-L.json",same,run,final)
         steps={STEPS,900000,200000,chosen[run]["Best"]}
         for step in steps:
             model=folder(run)/f"{step:07d}.npz"
@@ -200,6 +208,20 @@ def traces(official,chosen):
         name="all_formal_"+key
         save_trace(RESULT/"replays"/(name+".json"),g,run,model)
         refs[name]={k:row[k] for k in ("run","kind","step","seed","score","kills","clears","seconds")}
+    independent=read(RESULT/"independent.json")
+    picks={"highest":max(independent,key=lambda g:g["score"]),
+           "perfect":next((g for g in independent if g["perfect_first"]),None)}
+    for key,row in picks.items():
+        if row is None:
+            continue
+        run=row["run"]
+        model=folder(run)/f'{row["step"]:07d}.npz'
+        g=episode((model,row["step"],row["kind"],row["seed"]))
+        from hashlib import sha256
+        assert sha256(g["moves"].encode()).hexdigest()==row["actions_sha256"]
+        name="independent_"+key
+        save_trace(RESULT/"replays"/(name+".json"),g,run,model)
+        refs[name]={k:row[k] for k in ("run","kind","step","seed","score","kills","clears","seconds","lives")}
     save(RESULT/"representatives.json",refs)
     return refs
 
@@ -224,7 +246,7 @@ def report(progress=None):
                       ("td",td),("behavior",behavior),("accuracy",bins),("curves",curve),("average",avg),
                       ("stability",stable),("stability_mean",summary),("update_mean",series)):
         export(name,rows)
-    plots(groups,avg,series,summary)
+    plots(groups,avg,series,summary,behavior)
     if progress:
         progress.tick(3)
     refs=traces(official,chosen)
