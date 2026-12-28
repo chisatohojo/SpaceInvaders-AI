@@ -15,6 +15,23 @@ from phase24 import RUNS, GAMMAS, folder
 
 
 class GammaTests(unittest.TestCase):
+    def test_frame_audit_and_shared_state(self):
+        from phase24.shots import describe,diagnose
+        from phase24.post import SOURCE,restore,rollout
+        run="D1-G0-S1"
+        g=next(r for r in read(folder(run)/"games.json")
+               if r["kind"]=="L" and r["step"]==1000000)
+        result=describe([diagnose((run,"formal",g,None))])
+        self.assertEqual(result["hit"],g["kills"])
+        self.assertLess(result["launches"],result["instructions"])
+        self.assertAlmostEqual(result["mc_error_max"],0)
+        self.assertLess(result["G1_retained"],result["G0_retained"])
+        self.assertLess(result["G0_retained"],result["G2_retained"])
+        state=restore(read(SOURCE/"states.json")[0])
+        actual=rollout((run,state,folder(run)/"1000000.npz"))
+        expected=read(SOURCE/"matched.json")[0]
+        self.assertEqual(dict(actual,run="D1-L0-S1"),expected)
+
     def test_targets_and_returns(self):
         term=np.array([True,False])
         trunc=~term

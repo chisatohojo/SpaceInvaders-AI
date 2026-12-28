@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="810" viewBox="0 0 1080 810">
+<rect width="1080" height="810" fill="#f5f7f9"/>
+<g font-family="Segoe UI, Meiryo, sans-serif" fill="#12243d">
+<text x="35" y="42" font-size="24" font-weight="700">Double DQN   /   100万手モデルの比較</text>
+<text x="35" y="74" font-size="16" font-weight="400">各ランの試合数　正式 S 100 / L 30　　独立 S 100 / L 100　　得点はゲームの生得点</text>
+<text x="35" y="119" font-size="20" font-weight="700">平均点</text>
+<text x="35" y="159" font-size="16" font-weight="600">正式評価 S</text>
+<text x="35" y="193" font-size="16" font-weight="400">G0</text>
+<rect x="83" y="176" width="307.75" height="21" rx="3" fill="#315d9c"/>
+<text x="400.7539936102236" y="193" font-size="16" font-weight="600">291.90</text>
+<text x="35" y="229" font-size="16" font-weight="400">G1</text>
+<rect x="83" y="212" width="298.51" height="21" rx="3" fill="#007b64"/>
+<text x="391.51118210862614" y="229" font-size="16" font-weight="600">283.13</text>
+<text x="35" y="265" font-size="16" font-weight="400">G2</text>
+<rect x="83" y="248" width="294.42" height="21" rx="3" fill="#c04613"/>
+<text x="387.4169329073482" y="265" font-size="16" font-weight="600">279.25</text>
+<text x="35" y="321" font-size="16" font-weight="600">正式評価 L</text>
+<text x="35" y="355" font-size="16" font-weight="400">G0</text>
+<rect x="83" y="338" width="330.00" height="21" rx="3" fill="#315d9c"/>
+<text x="423.0" y="355" font-size="16" font-weight="600">313.00</text>
+<text x="35" y="391" font-size="16" font-weight="400">G1</text>
+<rect x="83" y="374" width="289.76" height="21" rx="3" fill="#007b64"/>
+<text x="382.76038338658145" y="391" font-size="16" font-weight="600">274.83</text>
+<text x="35" y="427" font-size="16" font-weight="400">G2</text>
+<rect x="83" y="410" width="275.29" height="21" rx="3" fill="#c04613"/>
+<text x="368.2928647497337" y="427" font-size="16" font-weight="600">261.11</text>
+<text x="35" y="483" font-size="16" font-weight="600">独立評価 S</text>
+<text x="35" y="517" font-size="16" font-weight="400">G0</text>
+<rect x="83" y="500" width="319.07" height="21" rx="3" fill="#315d9c"/>
+<text x="412.0702875399361" y="517" font-size="16" font-weight="600">302.63</text>
+<text x="35" y="553" font-size="16" font-weight="400">G1</text>
+<rect x="83" y="536" width="317.26" height="21" rx="3" fill="#007b64"/>
+<text x="410.26038338658145" y="553" font-size="16" font-weight="600">300.92</text>
+<text x="35" y="589" font-size="16" font-weight="400">G2</text>
+<rect x="83" y="572" width="277.09" height="21" rx="3" fill="#c04613"/>
+<text x="370.091054313099" y="589" font-size="16" font-weight="600">262.82</text>
+<text x="35" y="645" font-size="16" font-weight="600">独立評価 L</text>
+<text x="35" y="679" font-size="16" font-weight="400">G0</text>
+<rect x="83" y="662" width="322.58" height="21" rx="3" fill="#315d9c"/>
+<text x="415.5846645367412" y="679" font-size="16" font-weight="600">305.97</text>
+<text x="35" y="715" font-size="16" font-weight="400">G1</text>
+<rect x="83" y="698" width="292.82" height="21" rx="3" fill="#007b64"/>
+<text x="385.8178913738019" y="715" font-size="16" font-weight="600">277.73</text>
+<text x="35" y="751" font-size="16" font-weight="400">G2</text>
+<rect x="83" y="734" width="272.01" height="21" rx="3" fill="#c04613"/>
+<text x="365.01277955271564" y="751" font-size="16" font-weight="600">258.00</text>
+<text x="565" y="119" font-size="20" font-weight="700">平均撃破数</text>
+<text x="565" y="159" font-size="16" font-weight="600">正式評価 S</text>
+<text x="565" y="193" font-size="16" font-weight="400">G0</text>
+<rect x="613" y="176" width="317.04" height="21" rx="3" fill="#315d9c"/>
+<text x="940.0436241610738" y="193" font-size="16" font-weight="600">19.09</text>
+<text x="565" y="229" font-size="16" font-weight="400">G1</text>
+<rect x="613" y="212" width="319.09" height="21" rx="3" fill="#007b64"/>
+<text x="942.0922818791946" y="229" font-size="16" font-weight="600">19.21</text>
+<text x="565" y="265" font-size="16" font-weight="400">G2</text>
+<rect x="613" y="248" width="308.18" height="21" rx="3" fill="#c04613"/>
+<text x="931.1845637583892" y="265" font-size="16" font-weight="600">18.55</text>
+<text x="565" y="321" font-size="16" font-weight="600">正式評価 L</text>
+<text x="565" y="355" font-size="16" font-weight="400">G0</text>
+<rect x="613" y="338" width="330.00" height="21" rx="3" fill="#315d9c"/>
+<text x="953.0" y="355" font-size="16" font-weight="600">19.87</text>
+<text x="565" y="391" font-size="16" font-weight="400">G1</text>
+<rect x="613" y="374" width="314.13" height="21" rx="3" fill="#007b64"/>
+<text x="937.1275167785235" y="391" font-size="16" font-weight="600">18.91</text>
+<text x="565" y="427" font-size="16" font-weight="400">G2</text>
+<rect x="613" y="410" width="294.01" height="21" rx="3" fill="#c04613"/>
+<text x="917.010067114094" y="427" font-size="16" font-weight="600">17.70</text>
+<text x="565" y="483" font-size="16" font-weight="600">独立評価 S</text>
+<text x="565" y="517" font-size="16" font-weight="400">G0</text>
+<rect x="613" y="500" width="324.96" height="21" rx="3" fill="#315d9c"/>
+<text x="947.9614093959731" y="517" font-size="16" font-weight="600">19.56</text>
+<text x="565" y="553" font-size="16" font-weight="400">G1</text>
+<rect x="613" y="536" width="324.85" height="21" rx="3" fill="#007b64"/>
+<text x="947.8506711409395" y="553" font-size="16" font-weight="600">19.56</text>
+<text x="565" y="589" font-size="16" font-weight="400">G2</text>
+<rect x="613" y="572" width="294.95" height="21" rx="3" fill="#c04613"/>
+<text x="917.9513422818792" y="589" font-size="16" font-weight="600">17.76</text>
+<text x="565" y="645" font-size="16" font-weight="600">独立評価 L</text>
+<text x="565" y="679" font-size="16" font-weight="400">G0</text>
+<rect x="613" y="662" width="329.83" height="21" rx="3" fill="#315d9c"/>
+<text x="952.8338926174497" y="679" font-size="16" font-weight="600">19.86</text>
+<text x="565" y="715" font-size="16" font-weight="400">G1</text>
+<rect x="613" y="698" width="313.22" height="21" rx="3" fill="#007b64"/>
+<text x="936.2231543624162" y="715" font-size="16" font-weight="600">18.86</text>
+<text x="565" y="751" font-size="16" font-weight="400">G2</text>
+<rect x="613" y="734" width="292.68" height="21" rx="3" fill="#c04613"/>
+<text x="915.6812080536913" y="751" font-size="16" font-weight="600">17.62</text>
+</g></svg>

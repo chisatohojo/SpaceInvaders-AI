@@ -123,6 +123,21 @@ def report(progress=None):
     if progress:
         progress.tick(2)
     refs=representatives(ALL,official,RESULT,"O1",dict.fromkeys(ALL,"R0"),folder)
+    def replay(name,run,g,model=None):
+        if model:
+            source=episode((model,g["step"],g["kind"],g["seed"]))
+            assert (source["counts"],source["score"])==(g["counts"],g["score"])
+        else:
+            source=g
+        save_trace(RESULT/"replays"/(name+".json"),source,run,model)
+        refs[name]=dict(run=run,kind=g.get("kind","train"),
+                        **{k:g[k] for k in ("step","seed","score","kills","seconds","stage","clears")})
+    for label in GAMMAS:
+        run=next(r for r in ALL if LABELS[r]==label)
+        replay(label+"_first1",run,read(folder(run)/"records.json")["clear1"])
+    for key in ("score","kills","seconds"):
+        g=max(independent,key=lambda g:g[key])
+        replay("independent_"+key,g["run"],g,folder(g["run"])/"1000000.npz")
     save(RESULT/"representatives.json",refs)
     if progress:
         progress.tick(3)

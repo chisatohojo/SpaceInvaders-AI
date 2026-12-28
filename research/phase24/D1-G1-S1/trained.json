@@ -1,0 +1,1 @@
+{"run":"D1-G1-S1","seed":11000000,"n":16,"device":"cpu","steps":1000000,"updates":247500,"train_s":552.5054052000633,"steps_s":1809.9370442138897,"episodes":1703,"highest":1030,"stage":2,"gamma":0.97}

@@ -163,8 +163,9 @@ def diagnostics(runs,labels=LABELS,folder=location,write=export):
     for run in runs:
         windows=read(folder(run)/"td.json")
         assert [w["step"] for w in windows]==list(range(20000,STEPS+1,10000))
+        expected_loss=read(folder(run)/"config.json")["loss_id"]
         for w in windows:
-            assert w["updates"]==2500 and w["loss_id"]==read(folder(run)/"config.json")["loss_id"]
+            assert w["updates"]==2500 and w["loss_id"]==expected_loss
             assert w["all"]["n"]==80000==w["scored"]["n"]+w["zero"]["n"]
             assert w["scored"]["n"]==sum(w[k]["n"] for k in categories[3:])
             assert isclose(w["loss"],w["all"]["loss"],rel_tol=1e-5,abs_tol=1e-8)

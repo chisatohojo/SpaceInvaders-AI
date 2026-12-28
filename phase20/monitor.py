@@ -87,7 +87,7 @@ def display(d, surface, fonts):
         if not d.get("loss_id"):
             obs="事後分析"
     if d.get("phase")=="2.4":
-        obs="O1  A2  R0  L0   γ = "+fmt("gamma",".3f")
+        obs="O1 A2 R0 L0  γ="+fmt("gamma",".3f")
     text(f"学習モニター    Phase {d.get('phase','2.0')}    /    {obs}",279,15,17,MUTED,True)
     text(datetime.now(JST).strftime("%Y/%m/%d   %H:%M:%S   JST"),995,17,14,MUTED,right=True)
     rect(24,53,972,135,PANEL)
