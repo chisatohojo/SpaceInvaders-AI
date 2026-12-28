@@ -100,7 +100,8 @@ def display(d, surface, fonts):
         obs={"LR0":"LR0 固定","LR1":"LR1 固定","LR2":"LR2  後半Cosine"}.get(d.get("lr_id"),"比較・集計")
     if long_run:
         obs="LR1 固定  /  継続元 100万手"
-    text(f"学習モニター    Phase {d.get('phase','2.0')}    /    {obs}",279,15,17,MUTED,True)
+    title=f"Phase 2.7    /    {obs}" if long_run else f"学習モニター    Phase {d.get('phase','2.0')}    /    {obs}"
+    text(title,298 if long_run else 279,15,17,MUTED,True)
     text(datetime.now(JST).strftime("%Y/%m/%d   %H:%M:%S   JST"),995,17,14,MUTED,right=True)
     rect(24,53,972,135,PANEL)
     text("全体進捗",44,67,17,TEXT,True)
@@ -111,7 +112,7 @@ def display(d, surface, fonts):
     progress(45,104,930,overall,1,TEAL)
     text("経過  "+duration(d.get("elapsed")),45,124)
     text("残り  "+duration(d.get("eta")),265,124)
-    text("終了予定  "+eta(d,"eta"),500,124)
+    text(("学習終了予定  " if long_run and not analysis else "終了予定  ")+eta(d,"eta"),500,124)
     text(status,975,124,15,RED if stale or status=="異常終了" else TEAL,True,True)
     text(d.get("task","進捗ファイルを待っています"),45,153,15,GOLD,True)
     if d.get("unit_total"):

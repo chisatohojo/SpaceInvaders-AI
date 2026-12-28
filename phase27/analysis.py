@@ -102,6 +102,25 @@ def learning():
     return samples
 
 
+def paired(groups,best):
+    """Pair game seeds within each training replicate. Never pool selection with tests."""
+    for run in RUNS:
+        for ds in ("formal","independent"):
+            for kind in "SL":
+                base=groups[ds,kind,BASE,run]
+                for role in (*MILLIONS[1:],"Best"):
+                    s=best[run] if role=="Best" else role
+                    target=groups[ds,kind,s,run]
+                    if [g["seed"] for g in base]!=[g["seed"] for g in target]:
+                        raise ValueError("Unpaired evaluation")
+                    delta={k:[y[k]-x[k] for x,y in zip(base,target,strict=True)]
+                           for k in ("score","seconds","kills","kill_points","other_points")}
+                    yield dict(run=run,dataset=ds,kind=kind,role=role,step=s,n=len(base),
+                               wins=sum(x>0 for x in delta["score"]),ties=delta["score"].count(0),
+                               losses=sum(x<0 for x in delta["score"]),sd=pstdev(delta["score"]),
+                               **{k:mean(v) for k,v in delta.items()})
+
+
 def plots(data):
     def draw(name,rows,title,panels,ticks=TICKS):
         prepared=[dict(r,run="平均" if r["run"]=="all" else r["run"][-2:]) for r in rows]
@@ -128,6 +147,7 @@ def report(p):
     groups,best=collect()
     p.tick(1)
     data=compare(groups,best)
+    data["paired"]=list(paired(groups,best))
     data["stability"]=stability(data["scores"])
     data["learning"]=[dict(x,delta_milli=x["delta_norm"]*1000) for x in learning()]
     p.tick(2)

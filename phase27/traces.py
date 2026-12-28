@@ -60,6 +60,15 @@ def traces(p,groups,stability):
                                   key=lambda g:g["score"])
     todo["most_kills"]=max(games,key=lambda g:g["kills"])
     todo["longest"]=max(games,key=lambda g:g["seconds"])
+    todo["extension_longest"]=max((g for g in games if g["step"]>BASE),key=lambda g:g["seconds"])
+    for ds in ("formal","independent"):
+        pool=[g for g in games if g["dataset"]==ds]
+        todo[ds+"_most_kills"]=max(pool,key=lambda g:g["kills"])
+        match=next((g for g in pool if g["perfect_first"]),None)
+        if match is None:
+            refs[ds+"_perfect"]=None
+        else:
+            todo[ds+"_perfect"]=match
     for label,criterion in [("perfect",perfect),("second",lambda g:g["clears"]>=2),("third",lambda g:g["clears"]>=3)]:
         for suffix,subset in [("",games),("_extension",(g for g in games if g["step"]>BASE))]:
             key="first_"+label+suffix
