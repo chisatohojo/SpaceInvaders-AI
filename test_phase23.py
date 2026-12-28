@@ -16,6 +16,21 @@ from phase22.td import Window,describe
 
 
 class LossTests(unittest.TestCase):
+    def test_shared_states_and_correlation(self):
+        from phase23.post import capture,reconstruct
+        from phase23.analysis import value_stats
+        from multiprocessing import get_context
+        with get_context("spawn").Pool(2) as pool:
+            d=pool.apply(capture,(19004280,))
+        a,b=reconstruct(d),reconstruct(d)
+        for act in [11,12,1,3,4]*8:
+            self.assertEqual(a.act(act),b.act(act))
+            np.testing.assert_array_equal(a.getRAM(),b.getRAM())
+        out=value_stats([moments([3.,4.],[2.,3.]),moments([5.],[4.])])
+        for k in ("bias","mae","rmse","correlation"):
+            self.assertAlmostEqual(out[k],1.)
+        self.assertIsNone(value_stats([moments([1,1],[2,3])])["correlation"])
+
     def test_objective_and_gradient(self):
         a=np.array([-200.,-16.,-1.,0.,1.,5.,16.,30.])
         for code,beta in [("L0",1),("L1",16),("L2",None)]:

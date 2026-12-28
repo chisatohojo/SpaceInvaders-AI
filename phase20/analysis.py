@@ -39,7 +39,7 @@ def collect(runs, root=RESULT, observation="O1", rewards=None):
             with np.load(directory/f"{step:07d}.npz",allow_pickle=False) as f:
                 assert str(f.get("observation","O1"))==observation
                 assert str(f.get("reward","R0"))==(rewards[run] if rewards else "R0")
-                params=[f[key] for key in f if key not in ("reward","observation")]
+                params=[f[key] for key in f if key.endswith((".weight",".bias"))]
                 assert sum(w.size for w in params)=={"O1":33798,"O2":51206}[observation]
                 assert all(np.isfinite(v).all() for v in params)
         if rewards:

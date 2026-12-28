@@ -84,6 +84,8 @@ def display(d, surface, fonts):
         obs+="   /   "+d["reward"]
     if d.get("phase")=="2.3":
         obs=d.get("loss_id","")+"  "+("MSE   βなし" if d.get("beta") is None else f'Smooth L1   β={d["beta"]:g}')
+        if not d.get("loss_id"):
+            obs="事後分析"
     text(f"学習モニター    Phase {d.get('phase','2.0')}    /    {obs}",279,15,17,MUTED,True)
     text(datetime.now(JST).strftime("%Y/%m/%d   %H:%M:%S   JST"),995,17,14,MUTED,right=True)
     rect(24,53,972,135,PANEL)
