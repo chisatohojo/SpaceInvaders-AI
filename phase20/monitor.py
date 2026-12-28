@@ -8,6 +8,7 @@ import time
 os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 import pygame as pg
 from phase25 import STATUS as TEMPORAL_STATUS
+from phase26 import STATUS as LR_STATUS
 from .common import STATUS, O2_STATUS, REWARD_STATUS, LOSS_STATUS, GAMMA_STATUS, RUNS, STEPS, read
 
 JST = timezone(timedelta(hours=9))
@@ -91,6 +92,8 @@ def display(d, surface, fonts):
         obs="O1 A2 R0 L0  γ="+fmt("gamma",".3f")
     if d.get("phase")=="2.5":
         obs="RAM履歴 "+fmt("history_length")+"   /   "+fmt("n_step")+"-step"
+    if d.get("phase")=="2.6":
+        obs={"LR0":"LR0 固定","LR1":"LR1 固定","LR2":"LR2  後半Cosine"}.get(d.get("lr_id"),"比較・集計")
     text(f"学習モニター    Phase {d.get('phase','2.0')}    /    {obs}",279,15,17,MUTED,True)
     text(datetime.now(JST).strftime("%Y/%m/%d   %H:%M:%S   JST"),995,17,14,MUTED,right=True)
     rect(24,53,972,135,PANEL)
@@ -135,6 +138,11 @@ def display(d, surface, fonts):
     if d.get("phase") in ("2.4","2.5"):
         metrics[3]=("平均 |TD誤差|",fmt("mae",".4f"))
         metrics[9]=("勾配クリップ率",fmt("clip_rate",".2%"))
+    if d.get("phase")=="2.6":
+        metrics[3]=("平均 |TD誤差|",fmt("mae",".4f"))
+        metrics[6]=("学習率",fmt("lr",".8f"))
+        metrics[7]=("平均勾配ノルム",fmt("grad_norm",".3f"))
+        metrics[9]=("勾配クリップ率",fmt("clip_rate",".2%"))
     for i,(title,value) in enumerate(metrics):
         x,y=24+i%5*196,365+i//5*72
         rect(x,y,188,65,PANEL)
@@ -170,9 +178,11 @@ def main():
     lock=viewer_lock(args.status.with_suffix(".lock") if args.status else Path("outputs/monitor.lock"))
     if lock is None:
         return
+    if args.seconds and args.shot:
+        os.environ["SDL_VIDEODRIVER"]="dummy"
     pg.display.init()
     pg.font.init()
-    screen=pg.display.set_mode(SIZE,pg.SCALED|pg.RESIZABLE)
+    screen=pg.display.set_mode(SIZE,0 if pg.display.get_driver()=="dummy" else pg.SCALED|pg.RESIZABLE)
     pg.display.set_caption("SpaceInvaders-AI   |   学習モニター")
     fonts={}
     start=time.monotonic()
@@ -187,7 +197,7 @@ def main():
             now=time.monotonic()
             if now>=due:
                 try:
-                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS,TEMPORAL_STATUS),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
+                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS,TEMPORAL_STATUS,LR_STATUS),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
                     data=read(path,{})
                 except (OSError,ValueError):
                     pass

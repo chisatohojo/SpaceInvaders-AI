@@ -7,11 +7,12 @@ from phase21.diagnostics import inspect
 from . import ALL,WORK,RESULT,folder,GAMMAS
 
 
-def diagnose(job):
+def diagnose(job,q_observer=None):
     run,source,g,moves,*paths=job
     path=paths[0] if paths else folder(run)
     if moves is None:
-        moves=episode((path/"1000000.npz",STEPS,g["kind"],g["seed"]))["moves"]
+        mark=g.get("step",STEPS)
+        moves=episode((path/f"{mark:07d}.npz",mark,g["kind"],g["seed"]))["moves"]
     if "actions_sha256" in g:
         assert sha256(moves.encode()).hexdigest()==g["actions_sha256"]
     shots=[]
@@ -48,13 +49,15 @@ def diagnose(job):
                       lag=(frame-1)//4-(active["frame"]-1)//4)
         active=None
 
-    diag,losses=inspect((path.parent,path.name,g,moves),observe)
+    diag,losses=inspect((path.parent,path.name,g,moves),observe,q_observer)
     row=dict(run=run,dataset=source,kind=g["kind"],seed=g["seed"],kills=g["kills"],
              ground=int(diag["ground"]),markers=sum(x["marker"] for x in losses),
              nearby=sum(x["nearby"] for x in losses),losses=len(losses),
              instructions=sum(moves.count(c) for c in "145"),launches=len(shots),
              longest_gap=max(max_gap,round(g["seconds"]*60)-last_score)/60,
              mc_error=diag["mc_abs_error"],scoring=g["events"])
+    if q_observer is not None:
+        row["first_hit"]=next(((x["frame"]-128)/60 for x in losses if x["nearby"]),None)
     return row,shots
 
 

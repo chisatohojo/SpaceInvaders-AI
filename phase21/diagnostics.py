@@ -24,10 +24,11 @@ def jobs():
                     yield root,run,g,m
 
 
-def inspect(job, observer=None):
+def inspect(job, observer=None, q_observer=None):
     root,run,g,moves=job
+    model=root/run/f'{g.get("step",STEPS):07d}.npz'
     if moves is None:
-        fresh=episode((root/run/f"{STEPS:07d}.npz",STEPS,g["kind"],g["seed"]))
+        fresh=episode((model,g.get("step",STEPS),g["kind"],g["seed"]))
         moves=fresh.pop("moves")
         assert fresh==g
     e=game(g["seed"],skip=1)
@@ -40,8 +41,8 @@ def inspect(job, observer=None):
     lives=e.lives()
     history=deque([r],maxlen=130)
     from phase20.evaluate import gamma_of
-    gamma=gamma_of(root/run/f"{STEPS:07d}.npz")
-    net=weights(root/run/f"{STEPS:07d}.npz")
+    gamma=gamma_of(model)
+    net=weights(model)
     from phase25.history import initial,advance
     stack=None
     values,rewards=[],[]
@@ -58,6 +59,8 @@ def inspect(job, observer=None):
             stack=initial(obs,4) if stack is None else advance(stack,obs)
             obs=stack
         q=qvalues(net,obs)
+        if q_observer is not None:
+            q_observer(q)
         assert int(q.argmax())==int(action)
         values.append(float(q[int(action)]))
         left+=r[28]==35

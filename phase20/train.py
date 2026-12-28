@@ -15,6 +15,10 @@ def model_path(run, step, root=RESULT):
 
 def snapshot(agent, path):
     weights = {key: v.detach().cpu().numpy() for key, v in agent.online.state_dict().items()}
+    if hasattr(agent,"code"):
+        import json
+        weights.update(lr=np.array(agent.lr),lr_id=np.array(agent.code),step=np.array(agent.steps),
+                       schedule=np.array(json.dumps(agent.config["lr"],sort_keys=True)))
     if hasattr(agent,"length"):
         weights.update(history_length=np.array(agent.length),n_step=np.array(agent.horizon))
     if agent.gamma is not None:
@@ -65,10 +69,16 @@ def metrics(meta, stats):
 
 def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=STEPS,
           root=RESULT, work=ROOT, device="cpu", observation="O1", reward="R0",loss_id=None,gamma=None,
-          temporal=None):
+          temporal=None,lr_id=None):
     if temporal:
         from phase25.learner import TemporalAgent
-        agent=TemporalAgent(seed,n,*temporal)
+        if lr_id:
+            from phase26.learner import ScheduledAgent
+            if temporal!=(4,3):
+                raise ValueError("Schedule study requires T1-N1")
+            agent=ScheduledAgent(seed,n,lr_id)
+        else:
+            agent=TemporalAgent(seed,n,*temporal)
         if (device,observation,reward,loss_id,gamma)!=("cpu","O1","R0","L0",agent.discount):
             raise ValueError("Unexpected temporal experiment configuration")
     else:
@@ -175,6 +185,10 @@ def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=ST
                 save(root/run/"history.json",meta["history"])
                 if agent.window is not None:
                     save(root/run/"td.json",meta["td"])
+                if lr_id:
+                    save(root/run/"updates.json",agent.samples)
+                    if step==500000 or step==STEPS:
+                        atomic(work/run/"train.actions",lambda f:f.write(agent.actions))
         assert agent.updates == max(0,stop-10000)//4
         result = dict(run=run, seed=seed, n=n, device=device, steps=stop, updates=agent.updates,
                       train_s=duration, steps_s=stop/duration, episodes=len(meta["games"]),

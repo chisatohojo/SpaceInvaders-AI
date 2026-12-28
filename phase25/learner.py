@@ -48,12 +48,12 @@ class Pending:
 
 
 class TemporalAgent(Agent):
-    def __init__(self,seed,lanes,length,horizon):
-        self.config=config(length,horizon)
+    def __init__(self,seed,lanes,length,horizon,settings=None):
+        self.config=settings or config(length,horizon)
         self.length=length
         self.horizon=horizon
         super().__init__(seed,True,loss_id="L0",gamma=self.config["gamma"],width=128*length,
-                         replay=Replay(128*length))
+                         replay=Replay(128*length),lr=settings["lr"]["initial"] if settings else None)
         self.pending=Pending(lanes,horizon,self.discount)
         self.factors=torch.tensor([self.discount**k for k in range(horizon+1)])
         self.decisions=0
@@ -94,6 +94,5 @@ class TemporalAgent(Agent):
         self.decisions=state["decisions"]
         self.pending=state["queues"]
         self.history=state["history"]
-        if self.steps!=self.buffer.total+len(self.pending) or self.counts()!=dict(
-                (k,state[k]) for k in self.counts()):
+        if self.steps!=self.buffer.total+len(self.pending) or any(state[k]!=v for k,v in self.counts().items()):
             raise ValueError("Invalid transition counts")

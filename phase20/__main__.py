@@ -23,7 +23,7 @@ def exclusive(root=ROOT):
         yield
 
 
-def run_all(command, n, device, observation="O1", phase22=False,phase23=False,phase24=False,phase25=False):
+def run_all(command, n, device, observation="O1", phase22=False,phase23=False,phase24=False,phase25=False,phase26=False):
     from .common import LOSS_SETTINGS,LOSSES,GAMMA_SETTINGS
     from .evaluate import evaluate
     review = command=="evaluate"
@@ -31,6 +31,9 @@ def run_all(command, n, device, observation="O1", phase22=False,phase23=False,ph
     config = dict(GAMMA_SETTINGS if phase24 else LOSS_SETTINGS if phase23 else REWARD_SETTINGS if phase22 else settings_for(observation), parallel=n, device=device)
     if phase25:
         from phase25 import WORK as work, RESULT as result, STATUS as status_file, SETTINGS, CONDITIONS, condition
+        config=dict(SETTINGS,parallel=n,device=device)
+    if phase26:
+        from phase26 import WORK as work, RESULT as result, STATUS as status_file, SETTINGS, label
         config=dict(SETTINGS,parallel=n,device=device)
     runs = config["runs"]
     manifest = result/"config.json"
@@ -48,7 +51,7 @@ def run_all(command, n, device, observation="O1", phase22=False,phase23=False,ph
     previous=read(status_file,{}) if command=="resume" else {}
     p=Progress(status_file,previous.get("elapsed",0),observation,work)
     p.data["review"]=review
-    if phase25 and not review:
+    if (phase25 or phase26) and not review:
         from phase25.gui import launch
         p.write(force=True)
         launch()
@@ -72,7 +75,12 @@ def run_all(command, n, device, observation="O1", phase22=False,phase23=False,ph
                 temporal=CONDITIONS[condition(run)]
                 gamma=config["gamma"]
                 p.data.update(history_length=temporal[0],n_step=temporal[1])
-            lid="L0" if phase24 or phase25 else run.split("-")[1] if phase23 else None
+            lr_id=label(run) if phase26 else None
+            if phase26:
+                temporal=(4,3)
+                gamma=config["gamma"]
+                p.data.update(history_length=4,n_step=3,lr_id=lr_id,lr=config["lr"][lr_id]["initial"])
+            lid="L0" if phase24 or phase25 or phase26 else run.split("-")[1] if phase23 else None
             if lid:
                 p.data.update(loss_id=lid,loss_name=LOSSES[lid]["loss"],beta=LOSSES[lid]["beta"],
                               mae=None,grad_norm=None,clip_rate=None)
@@ -91,6 +99,8 @@ def run_all(command, n, device, observation="O1", phase22=False,phase23=False,ph
             print(datetime.now(),run,"start",flush=True)
             t0=perf_counter()
             trained=read(result/run/"trained.json")
+            if trained and phase26 and trained.get("lr_id")!=lr_id:
+                raise ValueError("Trained schedule mismatch")
             if trained and phase25 and (trained["history_length"],trained["n_step"])!=temporal:
                 raise ValueError("Trained temporal settings mismatch")
             if trained and phase24 and trained.get("gamma")!=gamma:
@@ -102,7 +112,7 @@ def run_all(command, n, device, observation="O1", phase22=False,phase23=False,ph
                 p.write(force=True,task=f"学習中   {device.upper()}   {n} 並列 ・ 4手ごとに更新")
                 try:
                     trained=train(run,seed,n,p,i*STEPS,resume=command=="resume",device=device,
-                                  root=result,work=work,observation=observation,reward=reward,loss_id=lid,gamma=gamma,temporal=temporal)
+                                  root=result,work=work,observation=observation,reward=reward,loss_id=lid,gamma=gamma,temporal=temporal,lr_id=lr_id)
                 except FloatingPointError:
                     if not phase23 or not (result/run/"nonfinite.json").exists():
                         raise
@@ -116,7 +126,7 @@ def run_all(command, n, device, observation="O1", phase22=False,phase23=False,ph
             p.write(force=True,**dict(last,task="検証の準備中",unit_total=520,unit_done=0,
                     run_elapsed=train_wall,eta=(len(runs)-1-i)*(p.eval_seconds+(0 if review else STEPS/trained["steps_s"])),
                     total=(i+1)*STEPS))
-            report=evaluate(run,p,root=result,out=output/run,work=work,observation=observation,review=review,reward=reward,loss_id=lid,gamma=gamma,temporal=temporal)
+            report=evaluate(run,p,root=result,out=output/run,work=work,observation=observation,review=review,reward=reward,loss_id=lid,gamma=gamma,temporal=temporal,lr_id=lr_id)
             elapsed=perf_counter()-t0
             record=dict(**trained,**report,wall_s=elapsed,train_wall_s=train_wall,resources=train_usage,
                         started=time()-elapsed,

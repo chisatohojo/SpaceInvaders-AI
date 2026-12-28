@@ -69,7 +69,7 @@ def objective(pred,y,loss_id):
 
 
 class Agent:
-    def __init__(self, seed, double, device="cpu", observation="O1", reward="R0",loss_id=None,gamma=None,width=None,replay=None):
+    def __init__(self, seed, double, device="cpu", observation="O1", reward="R0",loss_id=None,gamma=None,width=None,replay=None,lr=None):
         torch.manual_seed(seed)
         self.device = device
         self.rng = np.random.default_rng(seed)
@@ -89,7 +89,7 @@ class Agent:
         self.online = nn.Sequential(nn.Linear(width,128), nn.ReLU(), nn.Linear(128,128),
                                     nn.ReLU(), nn.Linear(128,6)).to(device)
         self.target = deepcopy(self.online).requires_grad_(False)
-        self.optimizer = torch.optim.Adam(self.online.parameters(), lr=1e-4, fused=True)
+        self.optimizer = torch.optim.Adam(self.online.parameters(), lr=settings_for(observation)["lr"] if lr is None else lr, fused=True)
         self.buffer = replay if replay is not None else Buffer(observation=observation)
         self.updates = 0
 

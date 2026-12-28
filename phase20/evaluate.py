@@ -81,6 +81,15 @@ def temporal_of(path):
         return int(f.get("history_length",1)),int(f.get("n_step",1))
 
 
+def check_schedule(path,code,step):
+    import json
+    from phase26 import SCHEDULES,rate
+    with np.load(path,allow_pickle=False) as f:
+        if (str(f["lr_id"])!=code or int(f["step"])!=step or
+            json.loads(str(f["schedule"]))!=SCHEDULES[code] or float(f["lr"])!=rate(SCHEDULES[code],step)):
+            raise ValueError("Model learning rate mismatch")
+
+
 def qvalues(net, obs):
     for w,b in net[:-1]:
         obs = np.maximum(w @ obs + b, 0)
@@ -191,7 +200,7 @@ def save_trace(path, row, name, model=None, observation=None):
 
 
 def evaluate(run, progress, root=RESULT, out=None, workers=6, work=ROOT, observation="O1", review=False,
-             reward="R0",loss_id=None,gamma=None,temporal=None):
+             reward="R0",loss_id=None,gamma=None,temporal=None,lr_id=None):
     folder = root/run
     out = out or folder
     history = {r["step"]:r for r in read(folder/"history.json")}
@@ -207,6 +216,8 @@ def evaluate(run, progress, root=RESULT, out=None, workers=6, work=ROOT, observa
     with get_context("spawn").Pool(workers) as pool:
         def play(step,kind,seeds):
             nonlocal done
+            if lr_id:
+                check_schedule(models[step],lr_id,step)
             if temporal_of(models[step])!=(temporal or (1,1)):
                 raise ValueError("Temporal settings mismatch")
             if gamma_of(models[step])!=(DEFAULT_GAMMA if gamma is None else gamma):
