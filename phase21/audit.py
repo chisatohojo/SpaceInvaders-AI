@@ -6,18 +6,18 @@ from phase20.common import read, save
 from . import RUNS, WORK, RESULT
 
 
-def audit(review):
+def audit(review,runs=RUNS,work=WORK,root=RESULT):
     results={}
-    recorded=read(RESULT/"audit.json",{})
-    for run in RUNS:
-        source=RESULT/run
+    recorded=read(root/"audit.json",{})
+    for run in runs:
+        source=root/run
         dest=review/run
         files=["games.json","formal.json","selection.json","curve.json","moves.json"]
         files.extend(p.relative_to(source).as_posix() for p in sorted((source/"replays").glob("*.json")))
         assert len(files)==10
         hashes={}
         for name in files:
-            path=(WORK/run if name=="moves.json" else source)/name
+            path=(work/run if name=="moves.json" else source)/name
             hashes[name]=digest(dest/name)
             if name=="moves.json" and not path.is_file():
                 expected=recorded["runs"][run]["sha256"][name]
@@ -30,7 +30,7 @@ def audit(review):
         results[run]=dict(games=len(games),actions=steps,sha256=hashes)
     out=dict(games=sum(r["games"] for r in results.values()),actions=sum(r["actions"] for r in results.values()),
              matching_files=sum(len(r["sha256"]) for r in results.values()),runs=results)
-    save(RESULT/"audit.json",out)
+    save(root/"audit.json",out)
     print(out["games"],out["actions"],out["matching_files"])
 
 

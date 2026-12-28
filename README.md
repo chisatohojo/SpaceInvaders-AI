@@ -1,6 +1,14 @@
 # SpaceInvaders-AI
 
-Atari 2600 版 Space Invaders の既存 ALE 環境を使い、ゲームの得点と連続面突破を比較する実験プロジェクトです。RAM直接入力（O1）と構造化特徴量（O2）でそれぞれ600万手を学習しました。ROM、動画、仮想環境は Git に含めません。
+Atari 2600 版 Space Invaders の既存 ALE 環境を使い、ゲームの得点と連続面突破を比較する実験プロジェクトです。Phase 2.0〜2.2で合計1,800万手を学習しました。ROM、動画、仮想環境は Git に含めません。
+
+## Phase 2.2 の結果
+
+Double DQN・RAM直接入力で報酬を比較しました。100万手モデルの耐久平均は、得点差そのままのR0が313.00点、符号に変換するR1が248.61点、16で割るR3が245.61点です。未使用seedでの耐久平均は順に276.11点、274.56点、260.39点で、R0とR1の差は小さくなりました。
+
+**[研究記録と再現方法](research/phase22/README.md)** ｜ [正式・独立評価](research/phase22/scores.svg) ｜ [学習曲線](research/phase22/learning.svg) ｜ [撃破数](research/phase22/reach.svg) ｜ [学習中のTD誤差](research/phase22/td.svg) ｜ [Qと割引収益](research/phase22/values.svg)
+
+`replay_phase22.bat` で追加学習モデルの正式最高点945点、`replay_phase22.bat research\phase22\replays\formal_most_kills.json` で1面突破を再生します。`open_monitor.bat` は学習、評価、事後分析の進捗を表示します。
 
 ## Phase 2.1 の結果
 

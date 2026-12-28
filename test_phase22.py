@@ -17,6 +17,20 @@ from phase22.td import Window
 
 
 class Rewards(unittest.TestCase):
+    def test_posthoc_and_independent_ranges(self):
+        from phase22.post import archived, verify, INDEPENDENT
+        from phase1.settings import SEEDS
+        for k in "SL":
+            self.assertEqual(len(INDEPENDENT[k]),len(SEEDS[k]))
+            for seeds in SEEDS.values():
+                self.assertTrue(set(INDEPENDENT[k]).isdisjoint(seeds))
+        self.assertTrue(set(INDEPENDENT["S"]).isdisjoint(INDEPENDENT["L"]))
+        for run in ("D1-S1","B1"):
+            g=verify(next(archived(run)))
+            self.assertEqual(g["score"],g["kill_points"]+g["other_points"])
+            self.assertEqual(sum(g["points"].values()),g["events"])
+            self.assertLess(g.get("mc_error",0),1e-9)
+
     def test_scale_and_target(self):
         for key,expected in [("R0",[0,80,-5]),("R1",[0,1,-1]),("R2",[-50,30,-55]),("R3",[0,5,-5/16])]:
             rewards=[shape_reward(Config(reward=key),v,1) for v in (0,80,-5)]

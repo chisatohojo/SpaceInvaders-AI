@@ -1,0 +1,180 @@
+dataset,role,kind,condition,category,delta,count
+formal,Baseline,S,B0,kill,10,219
+formal,Baseline,S,B0,kill,15,178
+formal,Baseline,S,B0,kill,20,146
+formal,Baseline,S,B0,kill,25,126
+formal,Baseline,S,B0,kill,30,100
+formal,Baseline,S,B0,kill,5,252
+formal,Baseline,S,B0,other,200,6
+formal,Baseline,S,B1,kill,10,300
+formal,Baseline,S,B1,kill,15,300
+formal,Baseline,S,B1,kill,20,300
+formal,Baseline,S,B1,kill,25,300
+formal,Baseline,S,B1,kill,30,200
+formal,Baseline,S,B1,kill,5,300
+formal,Baseline,S,B2,kill,10,212
+formal,Baseline,S,B2,kill,15,174
+formal,Baseline,S,B2,kill,20,149
+formal,Baseline,S,B2,kill,25,121
+formal,Baseline,S,B2,kill,30,96
+formal,Baseline,S,B2,kill,5,238
+formal,Baseline,S,B2,other,200,6
+formal,Baseline,S,B3,kill,10,561
+formal,Baseline,S,B3,kill,15,549
+formal,Baseline,S,B3,kill,20,544
+formal,Baseline,S,B3,kill,25,534
+formal,Baseline,S,B3,kill,30,517
+formal,Baseline,S,B3,kill,5,570
+formal,Baseline,S,B3,other,200,54
+formal,Baseline,S,B4,kill,10,600
+formal,Baseline,S,B4,kill,15,600
+formal,Baseline,S,B4,kill,20,600
+formal,Baseline,S,B4,kill,25,598
+formal,Baseline,S,B4,kill,30,574
+formal,Baseline,S,B4,kill,5,600
+formal,Baseline,S,B4,other,200,1
+formal,Final,S,DQN R0,kill,10,1245
+formal,Final,S,DQN R0,kill,15,974
+formal,Final,S,DQN R0,kill,20,769
+formal,Final,S,DQN R0,kill,25,588
+formal,Final,S,DQN R0,kill,30,502
+formal,Final,S,DQN R0,kill,5,1574
+formal,Final,S,DQN R0,other,200,43
+formal,Final,S,R0,kill,10,1250
+formal,Final,S,R0,kill,15,970
+formal,Final,S,R0,kill,20,801
+formal,Final,S,R0,kill,25,645
+formal,Final,S,R0,kill,30,451
+formal,Final,S,R0,kill,5,1609
+formal,Final,S,R0,other,200,34
+formal,Final,S,R1,kill,10,1115
+formal,Final,S,R1,kill,15,896
+formal,Final,S,R1,kill,20,710
+formal,Final,S,R1,kill,25,555
+formal,Final,S,R1,kill,30,463
+formal,Final,S,R1,kill,5,1357
+formal,Final,S,R1,other,200,22
+formal,Final,S,R3,kill,10,952
+formal,Final,S,R3,kill,15,732
+formal,Final,S,R3,kill,20,618
+formal,Final,S,R3,kill,25,532
+formal,Final,S,R3,kill,30,398
+formal,Final,S,R3,kill,5,1245
+formal,Final,S,R3,other,200,25
+formal,Baseline,L,B0,kill,10,56
+formal,Baseline,L,B0,kill,15,55
+formal,Baseline,L,B0,kill,20,45
+formal,Baseline,L,B0,kill,25,37
+formal,Baseline,L,B0,kill,30,26
+formal,Baseline,L,B0,kill,5,69
+formal,Baseline,L,B1,kill,10,90
+formal,Baseline,L,B1,kill,15,90
+formal,Baseline,L,B1,kill,20,90
+formal,Baseline,L,B1,kill,25,90
+formal,Baseline,L,B1,kill,30,60
+formal,Baseline,L,B1,kill,5,90
+formal,Baseline,L,B2,kill,10,66
+formal,Baseline,L,B2,kill,15,55
+formal,Baseline,L,B2,kill,20,45
+formal,Baseline,L,B2,kill,25,37
+formal,Baseline,L,B2,kill,30,29
+formal,Baseline,L,B2,kill,5,76
+formal,Baseline,L,B2,other,200,5
+formal,Baseline,L,B3,kill,10,190
+formal,Baseline,L,B3,kill,15,188
+formal,Baseline,L,B3,kill,20,179
+formal,Baseline,L,B3,kill,25,169
+formal,Baseline,L,B3,kill,30,160
+formal,Baseline,L,B3,kill,5,203
+formal,Baseline,L,B3,other,200,21
+formal,Baseline,L,B4,kill,10,578
+formal,Baseline,L,B4,kill,15,573
+formal,Baseline,L,B4,kill,20,565
+formal,Baseline,L,B4,kill,25,557
+formal,Baseline,L,B4,kill,30,526
+formal,Baseline,L,B4,kill,5,578
+formal,Baseline,L,B4,other,200,3
+formal,Final,L,DQN R0,kill,10,369
+formal,Final,L,DQN R0,kill,15,293
+formal,Final,L,DQN R0,kill,20,231
+formal,Final,L,DQN R0,kill,25,183
+formal,Final,L,DQN R0,kill,30,156
+formal,Final,L,DQN R0,kill,5,468
+formal,Final,L,DQN R0,other,200,10
+formal,Final,L,R0,kill,10,382
+formal,Final,L,R0,kill,15,299
+formal,Final,L,R0,kill,20,238
+formal,Final,L,R0,kill,25,218
+formal,Final,L,R0,kill,30,160
+formal,Final,L,R0,kill,5,491
+formal,Final,L,R0,other,200,12
+formal,Final,L,R1,kill,10,326
+formal,Final,L,R1,kill,15,274
+formal,Final,L,R1,kill,20,208
+formal,Final,L,R1,kill,25,172
+formal,Final,L,R1,kill,30,130
+formal,Final,L,R1,kill,5,409
+formal,Final,L,R1,other,200,3
+formal,Final,L,R3,kill,10,293
+formal,Final,L,R3,kill,15,226
+formal,Final,L,R3,kill,20,189
+formal,Final,L,R3,kill,25,156
+formal,Final,L,R3,kill,30,126
+formal,Final,L,R3,kill,5,385
+formal,Final,L,R3,other,200,12
+formal,Best,S,DQN R0,kill,10,1290
+formal,Best,S,DQN R0,kill,15,1008
+formal,Best,S,DQN R0,kill,20,794
+formal,Best,S,DQN R0,kill,25,629
+formal,Best,S,DQN R0,kill,30,471
+formal,Best,S,DQN R0,kill,5,1610
+formal,Best,S,DQN R0,other,200,53
+formal,Best,S,R0,kill,10,1366
+formal,Best,S,R0,kill,15,1072
+formal,Best,S,R0,kill,20,844
+formal,Best,S,R0,kill,25,707
+formal,Best,S,R0,kill,30,530
+formal,Best,S,R0,kill,5,1650
+formal,Best,S,R0,other,200,50
+formal,Best,S,R1,kill,10,1114
+formal,Best,S,R1,kill,15,899
+formal,Best,S,R1,kill,20,742
+formal,Best,S,R1,kill,25,582
+formal,Best,S,R1,kill,30,458
+formal,Best,S,R1,kill,5,1430
+formal,Best,S,R1,other,200,56
+formal,Best,S,R3,kill,10,1184
+formal,Best,S,R3,kill,15,894
+formal,Best,S,R3,kill,20,715
+formal,Best,S,R3,kill,25,578
+formal,Best,S,R3,kill,30,404
+formal,Best,S,R3,kill,5,1558
+formal,Best,S,R3,other,200,31
+formal,Best,L,DQN R0,kill,10,400
+formal,Best,L,DQN R0,kill,15,318
+formal,Best,L,DQN R0,kill,20,259
+formal,Best,L,DQN R0,kill,25,208
+formal,Best,L,DQN R0,kill,30,159
+formal,Best,L,DQN R0,kill,5,483
+formal,Best,L,DQN R0,other,200,16
+formal,Best,L,R0,kill,10,420
+formal,Best,L,R0,kill,15,321
+formal,Best,L,R0,kill,20,251
+formal,Best,L,R0,kill,25,211
+formal,Best,L,R0,kill,30,171
+formal,Best,L,R0,kill,5,500
+formal,Best,L,R0,other,200,13
+formal,Best,L,R1,kill,10,354
+formal,Best,L,R1,kill,15,301
+formal,Best,L,R1,kill,20,250
+formal,Best,L,R1,kill,25,197
+formal,Best,L,R1,kill,30,161
+formal,Best,L,R1,kill,5,427
+formal,Best,L,R1,other,200,25
+formal,Best,L,R3,kill,10,356
+formal,Best,L,R3,kill,15,268
+formal,Best,L,R3,kill,20,219
+formal,Best,L,R3,kill,25,170
+formal,Best,L,R3,kill,30,139
+formal,Best,L,R3,kill,5,477
+formal,Best,L,R3,other,200,12

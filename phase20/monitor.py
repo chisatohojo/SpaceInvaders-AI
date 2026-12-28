@@ -70,7 +70,7 @@ def display(d, surface, fonts):
     review = d.get("review",False)
     analysis = d.get("analysis",False)
     fraction = d.get("unit_done",0)/(d.get("unit_total") or 1)
-    if states.get(run)=="完了":
+    if not analysis and states.get(run)=="完了":
         fraction=1
     overall = min(1,(completed+(fraction if states.get(run)!="完了" else 0))/6) if review else total/(6*STEPS)
     individual = fraction if review else step/STEPS
@@ -98,7 +98,7 @@ def display(d, surface, fonts):
         text(f'{d.get("unit_done",0):,.0f} / {d["unit_total"]:,}  ({d.get("unit_done",0)/d["unit_total"]:.1%})',
              975,153,15,GOLD,True,True)
     rect(24,199,972,126,PANEL)
-    method="Double DQN" if run.startswith("D1") else "DQN" if run else ""
+    method="Double DQN" if run.startswith("D1") else "DQN" if run.startswith("D0") else ""
     text(f"{run}   {method}",45,211,17,BLUE,True)
     text("シード  "+fmt("seed","d"),320,216,14,MUTED)
     text(f"{individual:.2%}",550 if review or analysis else 605,210,21,BLUE,True)

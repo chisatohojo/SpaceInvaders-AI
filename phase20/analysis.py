@@ -22,7 +22,7 @@ def table(name, data, root=RESULT):
         writer.writerows(data)
 
 
-def collect(runs, root=RESULT, observation="O1"):
+def collect(runs, root=RESULT, observation="O1", rewards=None):
     """Audit inputs before pooling. A training seed, not a game, is the replicate."""
     formal,checkpoints,timing,allgames=[],[],[],[]
     for run in runs:
@@ -38,10 +38,16 @@ def collect(runs, root=RESULT, observation="O1"):
         for step in MARKS:
             with np.load(directory/f"{step:07d}.npz",allow_pickle=False) as f:
                 assert str(f.get("observation","O1"))==observation
-                params=[f[key] for key in f if key!="observation"]
+                assert str(f.get("reward","R0"))==(rewards[run] if rewards else "R0")
+                params=[f[key] for key in f if key not in ("reward","observation")]
                 assert sum(w.size for w in params)=={"O1":33798,"O2":51206}[observation]
                 assert all(np.isfinite(v).all() for v in params)
-        if run.startswith("D1"):
+        if rewards:
+            baseline=RESULT/("D1-"+run.split("-")[-1])
+            for step in [0,10000]:
+                with np.load(directory/f"{step:07d}.npz") as a,np.load(baseline/f"{step:07d}.npz") as b:
+                    assert all(np.array_equal(a[k],b[k]) for k in b)
+        elif run.startswith("D1"):
             other=root/run.replace("D1","D0")
             for step in [0,10000]:
                 assert (directory/f"{step:07d}.npz").read_bytes()==(other/f"{step:07d}.npz").read_bytes()
@@ -112,20 +118,22 @@ def compare(groups):
     return rows
 
 
-def representatives(runs, games, root=RESULT, observation="O1"):
+def representatives(runs, games, root=RESULT, observation="O1", rewards=None):
     # Tie order follows the order in which the pipeline executed the games.
     selections={}
     for run in runs:
         for key,g in read(root/run/"records.json").items():
             label="first"+key[-1] if key.startswith("clear") else "highest" if key=="score" else "longest"
             candidate=dict(g,run=run,kind="train")
+            if rewards:
+                candidate["reward"]=rewards[run]
             if label not in selections or (label in ("highest","longest") and
                                             g[key]>selections[label][key]):
                 selections[label]=candidate
         for g in games:
             if g["run"]!=run:
                 continue
-            if observation=="O2" and g["kind"]!="V":
+            if (observation=="O2" or rewards) and g["kind"]!="V":
                 for name in ["formal_most_kills"]+(["final_most_kills"] if g["step"]==STEPS else []):
                     if name not in selections or g["kills"]>selections[name]["kills"]:
                         selections[name]=g

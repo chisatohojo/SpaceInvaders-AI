@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="810" viewBox="0 0 1080 810">
+<rect width="1080" height="810" fill="#f5f7f9"/>
+<g font-family="Segoe UI, Meiryo, sans-serif" fill="#12243d">
+<text x="35" y="42" font-size="24" font-weight="700">Double DQN   /   100万手モデルの比較</text>
+<text x="35" y="74" font-size="16" font-weight="400">各条件 3学習seed　　Sは計300試合、Lは計90試合　　点数はゲームの生得点</text>
+<text x="35" y="119" font-size="20" font-weight="700">平均点</text>
+<text x="35" y="159" font-size="16" font-weight="600">正式評価 S</text>
+<text x="35" y="193" font-size="16" font-weight="400">R0</text>
+<rect x="83" y="176" width="307.75" height="21" rx="3" fill="#36649a"/>
+<text x="400.75399361022363" y="193" font-size="16" font-weight="600">291.90</text>
+<text x="35" y="229" font-size="16" font-weight="400">R1</text>
+<rect x="83" y="212" width="273.21" height="21" rx="3" fill="#00846d"/>
+<text x="366.2076677316294" y="229" font-size="16" font-weight="600">259.13</text>
+<text x="35" y="265" font-size="16" font-weight="400">R3</text>
+<rect x="83" y="248" width="243.63" height="21" rx="3" fill="#ce4c20"/>
+<text x="336.6341853035143" y="265" font-size="16" font-weight="600">231.08</text>
+<text x="35" y="321" font-size="16" font-weight="600">正式評価 L</text>
+<text x="35" y="355" font-size="16" font-weight="400">R0</text>
+<rect x="83" y="338" width="330.00" height="21" rx="3" fill="#36649a"/>
+<text x="423.0" y="355" font-size="16" font-weight="600">313.00</text>
+<text x="35" y="391" font-size="16" font-weight="400">R1</text>
+<rect x="83" y="374" width="262.11" height="21" rx="3" fill="#00846d"/>
+<text x="355.11395101171456" y="391" font-size="16" font-weight="600">248.61</text>
+<text x="35" y="427" font-size="16" font-weight="400">R3</text>
+<rect x="83" y="410" width="258.95" height="21" rx="3" fill="#ce4c20"/>
+<text x="351.95101171459" y="427" font-size="16" font-weight="600">245.61</text>
+<text x="35" y="483" font-size="16" font-weight="600">独立評価 S</text>
+<text x="35" y="517" font-size="16" font-weight="400">R0</text>
+<rect x="83" y="500" width="320.35" height="21" rx="3" fill="#36649a"/>
+<text x="413.35303514376994" y="517" font-size="16" font-weight="600">303.85</text>
+<text x="35" y="553" font-size="16" font-weight="400">R1</text>
+<rect x="83" y="536" width="265.62" height="21" rx="3" fill="#00846d"/>
+<text x="358.61661341853033" y="553" font-size="16" font-weight="600">251.93</text>
+<text x="35" y="589" font-size="16" font-weight="400">R3</text>
+<rect x="83" y="572" width="244.88" height="21" rx="3" fill="#ce4c20"/>
+<text x="337.8817891373802" y="589" font-size="16" font-weight="600">232.27</text>
+<text x="35" y="645" font-size="16" font-weight="600">独立評価 L</text>
+<text x="35" y="679" font-size="16" font-weight="400">R0</text>
+<rect x="83" y="662" width="291.11" height="21" rx="3" fill="#36649a"/>
+<text x="384.10756123535674" y="679" font-size="16" font-weight="600">276.11</text>
+<text x="35" y="715" font-size="16" font-weight="400">R1</text>
+<rect x="83" y="698" width="289.47" height="21" rx="3" fill="#00846d"/>
+<text x="382.4675186368477" y="715" font-size="16" font-weight="600">274.56</text>
+<text x="35" y="751" font-size="16" font-weight="400">R3</text>
+<rect x="83" y="734" width="274.53" height="21" rx="3" fill="#ce4c20"/>
+<text x="367.531416400426" y="751" font-size="16" font-weight="600">260.39</text>
+<text x="565" y="119" font-size="20" font-weight="700">平均撃破数</text>
+<text x="565" y="159" font-size="16" font-weight="600">正式評価 S</text>
+<text x="565" y="193" font-size="16" font-weight="400">R0</text>
+<rect x="613" y="176" width="317.04" height="21" rx="3" fill="#36649a"/>
+<text x="940.0436241610738" y="193" font-size="16" font-weight="600">19.09</text>
+<text x="565" y="229" font-size="16" font-weight="400">R1</text>
+<rect x="613" y="212" width="282.16" height="21" rx="3" fill="#00846d"/>
+<text x="905.1610738255033" y="229" font-size="16" font-weight="600">16.99</text>
+<text x="565" y="265" font-size="16" font-weight="400">R3</text>
+<rect x="613" y="248" width="247.89" height="21" rx="3" fill="#ce4c20"/>
+<text x="870.8875838926174" y="265" font-size="16" font-weight="600">14.92</text>
+<text x="565" y="321" font-size="16" font-weight="600">正式評価 L</text>
+<text x="565" y="355" font-size="16" font-weight="400">R0</text>
+<rect x="613" y="338" width="330.00" height="21" rx="3" fill="#36649a"/>
+<text x="953.0" y="355" font-size="16" font-weight="600">19.87</text>
+<text x="565" y="391" font-size="16" font-weight="400">R1</text>
+<rect x="613" y="374" width="280.35" height="21" rx="3" fill="#00846d"/>
+<text x="903.3523489932886" y="391" font-size="16" font-weight="600">16.88</text>
+<text x="565" y="427" font-size="16" font-weight="400">R3</text>
+<rect x="613" y="410" width="253.78" height="21" rx="3" fill="#ce4c20"/>
+<text x="876.7751677852349" y="427" font-size="16" font-weight="600">15.28</text>
+<text x="565" y="483" font-size="16" font-weight="600">独立評価 S</text>
+<text x="565" y="517" font-size="16" font-weight="400">R0</text>
+<rect x="613" y="500" width="326.35" height="21" rx="3" fill="#36649a"/>
+<text x="949.3456375838925" y="517" font-size="16" font-weight="600">19.65</text>
+<text x="565" y="553" font-size="16" font-weight="400">R1</text>
+<rect x="613" y="536" width="270.37" height="21" rx="3" fill="#00846d"/>
+<text x="893.3674496644296" y="553" font-size="16" font-weight="600">16.28</text>
+<text x="565" y="589" font-size="16" font-weight="400">R3</text>
+<rect x="613" y="572" width="245.01" height="21" rx="3" fill="#ce4c20"/>
+<text x="868.0083892617449" y="589" font-size="16" font-weight="600">14.75</text>
+<text x="565" y="645" font-size="16" font-weight="600">独立評価 L</text>
+<text x="565" y="679" font-size="16" font-weight="400">R0</text>
+<rect x="613" y="662" width="306.93" height="21" rx="3" fill="#36649a"/>
+<text x="929.9295302013422" y="679" font-size="16" font-weight="600">18.48</text>
+<text x="565" y="715" font-size="16" font-weight="400">R1</text>
+<rect x="613" y="698" width="291.61" height="21" rx="3" fill="#00846d"/>
+<text x="914.6107382550335" y="715" font-size="16" font-weight="600">17.56</text>
+<text x="565" y="751" font-size="16" font-weight="400">R3</text>
+<rect x="613" y="734" width="245.84" height="21" rx="3" fill="#ce4c20"/>
+<text x="868.8389261744967" y="751" font-size="16" font-weight="600">14.80</text>
+</g></svg>
