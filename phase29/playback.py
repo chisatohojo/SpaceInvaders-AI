@@ -50,6 +50,10 @@ class Playback:
         self.config=Config(**d.get("config",{}))
         self.model=Path(d["weights"]) if d.get("weights") else None if saved else self.path
         self.name=d.get("model",self.path.parent.name)
+        from phase210 import ALPHA
+        code=self.name[3:5] if self.name[3:5] in ALPHA else "P0" if self.name.startswith(("M1-","T1-","M0-")) else ""
+        self.method="均等抽出" if code=="P0" else f"PER   α={ALPHA[code]}" if code else ""
+        self.landmarks=None
         self.net=None
         self.curve=[]
         self.step=self.training_seed=None
@@ -114,6 +118,33 @@ class Playback:
         self.stage=1
         self.previous=self.image=self.ale.getScreenRGB().copy()
         self.left=int(self.ale.getRAM()[17])
+
+    def jumps(self):
+        if self.landmarks is not None:
+            return self.landmarks
+        from collections import deque
+        e=game(self.seed,self.config.sticky,skip=1)
+        history=deque([e.getRAM().tolist()],maxlen=130)
+        lives=e.lives()
+        marks={}
+        clear=False
+        for f in range(1,self.frames+1):
+            e.act(self.codes[self.actions[(f-1)//4]])
+            r=e.getRAM().tolist()
+            if not clear and r[17] in (6,3,1):
+                marks.setdefault(str(r[17]),f)
+            if clear and history[-1][17]==0 and r[17]>0:
+                marks.setdefault("stage",f)
+            clear|=history[-1][17]>0 and r[17]==0
+            if e.lives()<lives and len(history)>=129:
+                h=history[-128]
+                if (h[42]==4 and history[-129][42]!=4 and
+                    any(86<=h[y]<=94 and -1<=h[x]-h[28]<=11 for x,y in [(83,81),(84,82)])):
+                    marks.setdefault("hit",f-128)
+            history.append(r)
+            lives=e.lives()
+        self.landmarks=marks
+        return marks
 
     def seek(self,target):
         target=min(self.frames,max(1,int(target)))

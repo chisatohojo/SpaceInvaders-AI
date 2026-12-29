@@ -69,9 +69,9 @@ class Tree:
 
 
 class Prioritized(Replay):
-    def __init__(self,seed,capacity=100000):
+    def __init__(self,seed,capacity=100000,*,alpha=PER["alpha"]):
         super().__init__(512,capacity)
-        self.tree=Tree(capacity)
+        self.tree=Tree(capacity,alpha)
         self.random=np.random.default_rng([seed,29])
         self.step=0
         self.birth=np.zeros(capacity,dtype=np.int64)
@@ -118,6 +118,8 @@ class Prioritized(Replay):
         self.age+=ages.sum()
         self.old+=np.count_nonzero(ages>=75000)
         self.drawn+=((self.tags[i,None]&BITS)>0).sum(0)
+        if hasattr(self,"measure_draw"):
+            self.measure_draw(i,w)
         np.add.at(self.uses,i,1)
         s,a,r,ns,end,k=[torch.from_numpy(v[i]) for v in self.data]
         return s.float().div_(255),a,r,ns.float().div_(255),end,k.long()

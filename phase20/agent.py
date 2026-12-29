@@ -125,6 +125,8 @@ class Agent:
         pred = q.gather(1, a[:,None]).squeeze(1)
         if hasattr(self.buffer,"weighted_loss"):
             loss = self.buffer.weighted_loss(pred,y)
+            if getattr(self,"probe",None) and hasattr(self,"measure_raw"):
+                self.measure_raw(pred,y,loss)
         else:
             loss = objective(pred,y,self.loss_id)
         if self.loss_id and not np.isfinite(loss.item()):

@@ -75,7 +75,8 @@ def display(d, surface, fonts):
     if not analysis and states.get(run)=="完了":
         fraction=1
     count=len(states)
-    per=d.get("phase")=="2.9"
+    sweep=d.get("phase")=="2.10"
+    per=d.get("phase")=="2.9" or sweep
     duel=d.get("phase")=="2.8" or per
     long_run=d.get("phase")=="2.7" or duel
     overall = min(1,(completed+(fraction if states.get(run)!="完了" else 0))/count) if review else total/(count*STEPS)
@@ -84,7 +85,7 @@ def display(d, surface, fonts):
         overall=total/(count*4000000)
         individual=max(0,step-1000000)/4000000
     if duel:
-        overall=total/15000000
+        overall=total/(count*5000000)
         individual=step/5000000
     if analysis:
         individual=fraction
@@ -110,6 +111,8 @@ def display(d, surface, fonts):
         title="Phase 2.8    /    "+("M0  Double DQN" if run.startswith("M0") else "M1  Dueling Double DQN")
     if per:
         title="Phase 2.9    /    "+("Dueling DDQN ＋ PER" if "-P1-" in run else "PER 比較評価")
+    if sweep:
+        title="Phase 2.10   /   Dueling DDQN    α 比較"
     text(title,298 if long_run else 279,15,17,MUTED,True)
     text(datetime.now(JST).strftime("%Y/%m/%d   %H:%M:%S   JST"),995,17,14,MUTED,right=True)
     rect(24,53,972,135,PANEL)
@@ -118,14 +121,15 @@ def display(d, surface, fonts):
     text(f"{completed} / {count} ラン完了",295,70,14,MUTED)
     amount=f"学習済み {count*STEPS:,} 手" if review or analysis else f"{total:,}  /  {count*STEPS:,} 手"
     if long_run:
-        amount=f"{total:,} / 15,000,000 手" if duel else f"追加 {total:,} / 12,000,000 手"
+        amount=f"{total:,} / {count*5000000:,} 手" if duel else f"追加 {total:,} / 12,000,000 手"
     text(amount,975,64,20,TEXT,True,True)
     progress(45,104,930,overall,1,TEAL)
     text("経過  "+duration(d.get("elapsed")),45,124)
     text("残り  "+duration(d.get("eta")),265,124)
     text(("学習終了予定  " if long_run and not analysis else "終了予定  ")+eta(d,"eta"),500,124)
     text(status,975,124,15,RED if stale or status=="異常終了" else TEAL,True,True)
-    text(d.get("task","進捗ファイルを待っています"),45,153,15,GOLD,True)
+    warning=sweep and d.get("commit") is not None and d["commit"]<4096
+    text(("警告 コミット残量4GiB未満   " if warning else "")+d.get("task","進捗ファイルを待っています"),45,153,15,RED if warning else GOLD,True)
     if d.get("unit_total"):
         text(f'{d.get("unit_done",0):,.0f} / {d["unit_total"]:,}  ({d.get("unit_done",0)/d["unit_total"]:.1%})',
              975,153,15,GOLD,True,True)
@@ -141,7 +145,7 @@ def display(d, surface, fonts):
     text("残り  "+duration(d.get("remaining")),265,278)
     text("終了予定  "+eta(d,"remaining"),500,278)
     text(fmt("speed",",.0f"," 手/秒"),975,276,17,BLUE,True,True)
-    text("学習状況    /    平均・突破率は直近100試合",25,337,14,MUTED,True)
+    text("直近100試合   ESS "+fmt("effective",".2f") if sweep else "学習状況    /    平均・突破率は直近100試合",25,337,14,MUTED,True)
     if per:
         text("勾配 "+fmt("grad_norm",".2f")+"    α "+fmt("alpha",".1f")+"    β "+fmt("per_beta",".4f")+
              "    優先度 平均 "+fmt("priority_mean",".3f")+"  最大 "+fmt("priority_max",".2f")+
@@ -184,6 +188,11 @@ def display(d, surface, fonts):
         text(title,x+15,y+6,13,MUTED)
         text(value,x+15,y+26,16 if long_run else 20,TEXT,True)
     text("ラン一覧",25,515,14,MUTED,True)
+    if sweep:
+        n=d.get("cumulative",90000000)
+        event=d.get("milestone")
+        txt=("1億手到達 "+event[:19].replace("T"," ")+" JST") if event else "1億手まで "+format(max(0,100000000-n),",")+" 手"
+        text(f"累計正式学習 {n:,} 手      {txt}",991,515,15,TEAL,True,True)
     for i,(name,state) in enumerate(states.items()):
         width=978//count
         x=24+i*width
@@ -232,7 +241,7 @@ def main():
             now=time.monotonic()
             if now>=due:
                 try:
-                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS,TEMPORAL_STATUS,LR_STATUS,Path("outputs/phase27/progress.json"),Path("outputs/phase28/progress.json"),Path("outputs/phase29/progress.json")),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
+                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS,TEMPORAL_STATUS,LR_STATUS,Path("outputs/phase27/progress.json"),Path("outputs/phase28/progress.json"),Path("outputs/phase29/progress.json"),Path("outputs/phase210/progress.json")),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
                     data=read(path,{})
                 except (OSError,ValueError):
                     pass

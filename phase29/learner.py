@@ -6,10 +6,13 @@ from .replay import Prioritized,beta
 
 
 class Learner(Uniform):
+    per=PER
+    replay_type=Prioritized
+
     def __init__(self,seed,n,code="LR1"):
         super().__init__(seed,n,code)
         self.config=CONFIG
-        self.buffer=Prioritized(seed)
+        self.buffer=self.replay_type(seed,alpha=self.per["alpha"])
         self.later=np.zeros(n,bool)
         self.labels=[deque() for _ in range(n)]
         self.lost=0
@@ -50,10 +53,13 @@ class Learner(Uniform):
         return result
 
     def state(self):
-        return dict(super().state(),per=PER,per_beta=beta(self.steps),later=self.later,labels=self.labels)
+        if self.buffer.tree.alpha!=self.per["alpha"]:
+            raise ValueError("Tree alpha mismatch")
+        return dict(super().state(),per=self.per,per_beta=beta(self.steps),later=self.later,labels=self.labels)
 
     def restore(self,state):
-        if state.get("per")!=PER or state["per_beta"]!=beta(state["decisions"]):
+        if (state.get("per")!=self.per or state["per_beta"]!=beta(state["decisions"])
+                or state["buffer"].tree.alpha!=self.per["alpha"]):
             raise ValueError("PER mismatch")
         super().restore(state)
         self.later=state["later"]
@@ -63,8 +69,8 @@ class Learner(Uniform):
         if b.step!=self.steps or list(map(len,self.labels))!=list(map(len,self.pending.queues)):
             raise ValueError("PER clock or queues")
         if len(p) and (not np.all(p>0) or p.max()!=b.tree.high[1] or
-                       not np.isclose((p**PER["alpha"]).sum(),b.tree.sum[1]) or
-                       not np.isclose(p.min()**PER["alpha"],b.tree.low[1])):
+                       not np.isclose((p**self.per["alpha"]).sum(),b.tree.sum[1]) or
+                       not np.isclose(p.min()**self.per["alpha"],b.tree.low[1])):
             raise ValueError("Invalid PER tree")
 
 

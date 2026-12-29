@@ -21,6 +21,8 @@ def diagnose(job,q_observer=None):
     max_gap=last_score=0
     def observe(frame,action,prev,r,points):
         nonlocal active,last_fire,last_score,max_gap
+        if hasattr(q_observer,"on_frame"):
+            q_observer.on_frame(frame,action,prev,r)
         if action in "145" and frame%4==1:
             last_fire=frame
         if points:

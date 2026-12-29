@@ -67,7 +67,7 @@ class Canvas:
         box=frame.get_rect().fit(pg.Rect(49,103,w-303,h-34))
         self.screen.blit(pg.transform.scale(frame,box.size),box)
         x=box.right+(w+32-box.right)//2
-        info=[("SCORE   /   得点",f"{t.score:,}",MINT),("撃破数",str(t.kills),WHITE),
+        info=[("SCORE   /   得点",f"{t.score:,}",MINT),("撃破数    /    残敵",f"{t.kills}    /    {t.left}",WHITE),
               ("残機    /    ステージ",f"{t.ale.lives()}    /    {t.stage:02d}",WHITE),
               ("経過時間",stamp(t.frame/60),WHITE),("送信した指示",MOVES[t.action],GOLD),
               ("モデル学習手数",f"{t.step:,}" if t.step is not None else "記録なし",BLUE)]
@@ -215,6 +215,7 @@ class Canvas:
         self.screen.fill(BG)
         self.text("SPACE INVADERS",36,19,31,MINT,True)
         self.text("ニューラルネットワーク観戦",385,26,23,WHITE,True)
+        self.text(t.method,755,25,23,GOLD,True)
         self.text(("固定モデル   /   最大Qを指示   /   探索なし" if t.net else "学習記録   /   探索判定不明")+
                   f"      {t.index+1:,} / {len(t.actions):,}  判断",1885,26,21,SUB,False,1)
         h=910-(self.chart+16 if self.graph and not self.only else 0)
@@ -233,7 +234,7 @@ class Canvas:
                   stamp(t.frame/60)+"  /  "+stamp(t.frames/60),34,1034,18,WHITE,True)
         self.text("SPACE  再生・停止       →  1フレーム       D  1判断       R  リプレイ       M  モデル       H  操作一覧",1884,1034,18,SUB,False,1)
         if self.help:
-            self.rect(465,195,990,668,"#162b44")
+            self.rect(465,195,990,790,"#162b44")
             self.text("観戦の操作    /    H で閉じる",530,239,30,MINT,True)
             for i,(k,s) in enumerate([
                 ("Space   /   ← →   /   D","再生・停止   /   1フレーム   /   次の判断"),
@@ -248,4 +249,7 @@ class Canvas:
                 ("Esc","観戦終了")]):
                 self.text(k,530,325+i*50,20,BLUE,True)
                 self.text(s,887,325+i*50,20)
+            self.text("ジャンプ    /    グレーは未到達",530,841,18,SUB,True)
+            for i,(k,name) in enumerate([("6","残6体"),("3","残3体"),("1","残1体"),("hit","初被弾候補"),("stage","第2面")]):
+                self.text(f"F{i+1}  {name}",530+175*i,892,19,MINT if k in t.jumps() else "#698098",True)
         return self.screen

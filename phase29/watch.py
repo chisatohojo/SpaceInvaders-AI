@@ -20,7 +20,16 @@ def pick(model):
         root.destroy()
 
 
-def default(latest=False):
+def default(latest=False,alpha=False):
+    if alpha:
+        from phase210 import RESULT as sweep
+        choices=[sweep/"replays"/f"{s}.json" for s in ("P2_cleared","P3_cleared","formal_highest")]
+        for p in choices:
+            if p.exists():
+                return p
+        files=list(sweep.glob("M1-P*-S*/*.npz"))
+        if files:
+            return max(files,key=lambda f:f.stat().st_mtime)
     p=RESULT/"replays/formal_highest.json"
     if latest and p.exists():
         return p
@@ -73,6 +82,11 @@ def play(path,seed=None,seconds=None,shot=None):
                     speed=speeds[k-pg.K_1]
                 if k==pg.K_l:
                     loop=not loop
+                jump={pg.K_F1:"6",pg.K_F2:"3",pg.K_F3:"1",pg.K_F4:"hit",pg.K_F5:"stage"}.get(k)
+                if jump and jump in t.jumps():
+                    pos=t.jumps()[jump]
+                    paused=True
+                    c.help=False
                 if k==pg.K_f:
                     full=not full
                     window=pg.display.set_mode((0,0) if full else size,pg.FULLSCREEN if full else pg.RESIZABLE)
@@ -138,6 +152,7 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("path",type=Path,nargs="?")
     parser.add_argument("--latest",action="store_true")
+    parser.add_argument("--alpha",action="store_true")
     parser.add_argument("--seed",type=int)
     parser.add_argument("--seconds",type=float)
     parser.add_argument("--shot",type=Path)
@@ -145,7 +160,7 @@ def main():
     lock=viewer_lock(WORK/"viewer.lock")
     if lock is not None:
         try:
-            play(args.path or default(args.latest),args.seed,args.seconds,args.shot)
+            play(args.path or default(args.latest,args.alpha),args.seed,args.seconds,args.shot)
         finally:
             pg.quit()
             lock.close()

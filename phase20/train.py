@@ -17,6 +17,8 @@ def snapshot(agent, path):
     weights = {key: v.detach().cpu().numpy() for key, v in agent.online.state_dict().items()}
     if hasattr(agent,"architecture"):
         weights["architecture"]=np.array(agent.architecture)
+    if hasattr(agent,"per_id"):
+        weights.update(per_id=np.array(agent.per_id),alpha=np.array(agent.buffer.tree.alpha))
     if hasattr(agent,"code"):
         import json
         weights.update(lr=np.array(agent.lr),lr_id=np.array(agent.code),step=np.array(agent.steps),
