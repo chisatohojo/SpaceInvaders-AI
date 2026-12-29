@@ -1,4 +1,4 @@
-"""Run exactly three sequential, fresh M1 replicates and evaluate both architectures."""
+"""Train only M1-P1, then evaluate all three conditions."""
 import argparse
 import time
 from phase20.__main__ import exclusive

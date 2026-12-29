@@ -7,12 +7,10 @@ def summarize():
     composition,per,dist=[],[],[]
     for run in RUNS:
         blocks=read(RESULT/run/"per.json")
-        reused=0
         for b in blocks:
             key=dict(run=run,step=b["step"])
             draws=b["draws"]
             assert sum(b["weight_hist"])==draws and sum(b["priority_hist"])==b["valid"]
-            reused+=sum(i*n for i,n in enumerate(b["reuse_evicted"]))
             per.append(dict(run=run,**{k:v for k,v in b.items() if not isinstance(v,list)},
                             duplicate_rate=b["duplicates"]/draws,old_rate=b["old"]/draws))
             for i,k in enumerate(CATEGORIES):

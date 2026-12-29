@@ -121,6 +121,8 @@ def report(p,review=False):
         plots(data)
         from .figures import plot
         plot()
+        from .per_report import aggregate
+        aggregate()
     p.tick(4)
     from .traces import traces
     traces(p,data["stability"],review)

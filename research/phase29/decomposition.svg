@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 990" width="1080" height="990">
+<rect width="100%" height="100%" fill="#f5f7f9"/>
+<g font-family="Segoe UI, Meiryo, sans-serif" fill="#12243d">
+<text x="36" y="35" font-size="22" text-anchor="start" font-weight="bold">独立耐久　行動平均と中心化した各行動の差</text>
+<polyline points="45.0,69.0 91.0,69.0" fill="none" stroke="#65778b" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="99" y="74" font-size="15" text-anchor="start" font-weight="normal">M0-P0</text>
+<polyline points="377.0,69.0 423.0,69.0" fill="none" stroke="#2759ac" stroke-width="3" stroke-linejoin="round"/>
+<text x="431" y="74" font-size="15" text-anchor="start" font-weight="normal">M1-P0</text>
+<polyline points="709.0,69.0 755.0,69.0" fill="none" stroke="#008067" stroke-width="3" stroke-linejoin="round"/>
+<text x="763" y="74" font-size="15" text-anchor="start" font-weight="normal">M1-P1</text>
+<text x="37" y="122" font-size="17" text-anchor="start" font-weight="bold">行動平均Q（M1はV）</text>
+<polyline points="98.0,356.0 1022.0,356.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="361.0" font-size="13" text-anchor="end" font-weight="normal">0.0</text>
+<polyline points="98.0,304.2 1022.0,304.2" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="309.25" font-size="13" text-anchor="end" font-weight="normal">7.5</text>
+<polyline points="98.0,252.5 1022.0,252.5" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="257.5" font-size="13" text-anchor="end" font-weight="normal">14.9</text>
+<polyline points="98.0,200.7 1022.0,200.7" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="205.74999999999997" font-size="13" text-anchor="end" font-weight="normal">22.4</text>
+<polyline points="98.0,149.0 1022.0,149.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="154.0" font-size="13" text-anchor="end" font-weight="normal">29.8</text>
+<text x="98.0" y="380" font-size="13" text-anchor="middle" font-weight="normal">100万</text>
+<text x="329.0" y="380" font-size="13" text-anchor="middle" font-weight="normal">200万</text>
+<text x="560.0" y="380" font-size="13" text-anchor="middle" font-weight="normal">300万</text>
+<text x="791.0" y="380" font-size="13" text-anchor="middle" font-weight="normal">400万</text>
+<text x="1022.0" y="380" font-size="13" text-anchor="middle" font-weight="normal">500万</text>
+<polyline points="98.0,283.2 329.0,214.4 560.0,215.6 791.0,222.1 1022.0,213.8" fill="none" stroke="#65778b" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<circle cx="98.0" cy="283.2" r="3" fill="#65778b"/>
+<circle cx="329.0" cy="214.4" r="3" fill="#65778b"/>
+<circle cx="560.0" cy="215.6" r="3" fill="#65778b"/>
+<circle cx="791.0" cy="222.1" r="3" fill="#65778b"/>
+<circle cx="1022.0" cy="213.8" r="3" fill="#65778b"/>
+<polyline points="98.0,274.4 329.0,238.0 560.0,217.5 791.0,203.4 1022.0,194.7" fill="none" stroke="#2759ac" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="274.4" r="3" fill="#2759ac"/>
+<circle cx="329.0" cy="238.0" r="3" fill="#2759ac"/>
+<circle cx="560.0" cy="217.5" r="3" fill="#2759ac"/>
+<circle cx="791.0" cy="203.4" r="3" fill="#2759ac"/>
+<circle cx="1022.0" cy="194.7" r="3" fill="#2759ac"/>
+<polyline points="98.0,205.0 329.0,187.4 560.0,153.7 791.0,163.4 1022.0,162.8" fill="none" stroke="#008067" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="205.0" r="3" fill="#008067"/>
+<circle cx="329.0" cy="187.4" r="3" fill="#008067"/>
+<circle cx="560.0" cy="153.7" r="3" fill="#008067"/>
+<circle cx="791.0" cy="163.4" r="3" fill="#008067"/>
+<circle cx="1022.0" cy="162.8" r="3" fill="#008067"/>
+<text x="37" y="416" font-size="17" text-anchor="start" font-weight="bold">中心化Advantageの標準偏差</text>
+<polyline points="98.0,650.0 1022.0,650.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="655.0" font-size="13" text-anchor="end" font-weight="normal">0.00</text>
+<polyline points="98.0,598.2 1022.0,598.2" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="603.25" font-size="13" text-anchor="end" font-weight="normal">0.25</text>
+<polyline points="98.0,546.5 1022.0,546.5" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="551.5" font-size="13" text-anchor="end" font-weight="normal">0.50</text>
+<polyline points="98.0,494.8 1022.0,494.8" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="499.75" font-size="13" text-anchor="end" font-weight="normal">0.75</text>
+<polyline points="98.0,443.0 1022.0,443.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="448.0" font-size="13" text-anchor="end" font-weight="normal">1.00</text>
+<text x="98.0" y="674" font-size="13" text-anchor="middle" font-weight="normal">100万</text>
+<text x="329.0" y="674" font-size="13" text-anchor="middle" font-weight="normal">200万</text>
+<text x="560.0" y="674" font-size="13" text-anchor="middle" font-weight="normal">300万</text>
+<text x="791.0" y="674" font-size="13" text-anchor="middle" font-weight="normal">400万</text>
+<text x="1022.0" y="674" font-size="13" text-anchor="middle" font-weight="normal">500万</text>
+<polyline points="98.0,619.6 329.0,580.7 560.0,564.4 791.0,566.3 1022.0,563.5" fill="none" stroke="#65778b" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<circle cx="98.0" cy="619.6" r="3" fill="#65778b"/>
+<circle cx="329.0" cy="580.7" r="3" fill="#65778b"/>
+<circle cx="560.0" cy="564.4" r="3" fill="#65778b"/>
+<circle cx="791.0" cy="566.3" r="3" fill="#65778b"/>
+<circle cx="1022.0" cy="563.5" r="3" fill="#65778b"/>
+<polyline points="98.0,618.0 329.0,543.2 560.0,560.8 791.0,560.2 1022.0,532.6" fill="none" stroke="#2759ac" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="618.0" r="3" fill="#2759ac"/>
+<circle cx="329.0" cy="543.2" r="3" fill="#2759ac"/>
+<circle cx="560.0" cy="560.8" r="3" fill="#2759ac"/>
+<circle cx="791.0" cy="560.2" r="3" fill="#2759ac"/>
+<circle cx="1022.0" cy="532.6" r="3" fill="#2759ac"/>
+<polyline points="98.0,561.2 329.0,517.4 560.0,483.5 791.0,459.5 1022.0,452.3" fill="none" stroke="#008067" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="561.2" r="3" fill="#008067"/>
+<circle cx="329.0" cy="517.4" r="3" fill="#008067"/>
+<circle cx="560.0" cy="483.5" r="3" fill="#008067"/>
+<circle cx="791.0" cy="459.5" r="3" fill="#008067"/>
+<circle cx="1022.0" cy="452.3" r="3" fill="#008067"/>
+<text x="37" y="710" font-size="17" text-anchor="start" font-weight="bold">上位2行動のQ値差</text>
+<polyline points="98.0,944.0 1022.0,944.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="949.0" font-size="13" text-anchor="end" font-weight="normal">0.00</text>
+<polyline points="98.0,892.2 1022.0,892.2" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="897.25" font-size="13" text-anchor="end" font-weight="normal">0.28</text>
+<polyline points="98.0,840.5 1022.0,840.5" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="845.5" font-size="13" text-anchor="end" font-weight="normal">0.55</text>
+<polyline points="98.0,788.8 1022.0,788.8" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="793.75" font-size="13" text-anchor="end" font-weight="normal">0.83</text>
+<polyline points="98.0,737.0 1022.0,737.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="742.0" font-size="13" text-anchor="end" font-weight="normal">1.10</text>
+<text x="98.0" y="968" font-size="13" text-anchor="middle" font-weight="normal">100万</text>
+<text x="329.0" y="968" font-size="13" text-anchor="middle" font-weight="normal">200万</text>
+<text x="560.0" y="968" font-size="13" text-anchor="middle" font-weight="normal">300万</text>
+<text x="791.0" y="968" font-size="13" text-anchor="middle" font-weight="normal">400万</text>
+<text x="1022.0" y="968" font-size="13" text-anchor="middle" font-weight="normal">500万</text>
+<polyline points="98.0,926.5 329.0,877.6 560.0,870.2 791.0,879.5 1022.0,875.7" fill="none" stroke="#65778b" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<circle cx="98.0" cy="926.5" r="3" fill="#65778b"/>
+<circle cx="329.0" cy="877.6" r="3" fill="#65778b"/>
+<circle cx="560.0" cy="870.2" r="3" fill="#65778b"/>
+<circle cx="791.0" cy="879.5" r="3" fill="#65778b"/>
+<circle cx="1022.0" cy="875.7" r="3" fill="#65778b"/>
+<polyline points="98.0,926.1 329.0,871.4 560.0,881.5 791.0,881.7 1022.0,853.6" fill="none" stroke="#2759ac" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="926.1" r="3" fill="#2759ac"/>
+<circle cx="329.0" cy="871.4" r="3" fill="#2759ac"/>
+<circle cx="560.0" cy="881.5" r="3" fill="#2759ac"/>
+<circle cx="791.0" cy="881.7" r="3" fill="#2759ac"/>
+<circle cx="1022.0" cy="853.6" r="3" fill="#2759ac"/>
+<polyline points="98.0,872.0 329.0,838.7 560.0,795.8 791.0,759.1 1022.0,752.6" fill="none" stroke="#008067" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="872.0" r="3" fill="#008067"/>
+<circle cx="329.0" cy="838.7" r="3" fill="#008067"/>
+<circle cx="560.0" cy="795.8" r="3" fill="#008067"/>
+<circle cx="791.0" cy="759.1" r="3" fill="#008067"/>
+<circle cx="1022.0" cy="752.6" r="3" fill="#008067"/>
+</g></svg>

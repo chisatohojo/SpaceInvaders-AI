@@ -1,6 +1,14 @@
 # SpaceInvaders-AI
 
-Atari 2600 版 Space Invaders の既存 ALE 環境を使い、ゲームの得点と連続面突破を比較する実験プロジェクトです。Phase 2.0〜2.8の正式学習は基準条件の再現実験300万手を含めて合計7,500万手です。ROM、動画、仮想環境は Git に含めません。
+Atari 2600 版 Space Invaders の既存 ALE 環境を使い、ゲームの得点と連続面突破を比較する実験プロジェクトです。Phase 2.0〜2.9の正式学習は基準条件の再現実験300万手を含めて合計9,000万手です。ROM、動画、仮想環境は Git に含めません。
+
+## Phase 2.9 の結果とネットワーク観戦
+
+Dueling Double DQNに優先度付き経験再生（PER）を導入し、3本を各500万手学習しました。今回の独立耐久評価では均等抽出とPERの順に、Finalが394.02点と394.75点、検証Bestが483.17点と458.82点でした。PERでは30体撃破まで進む試合が増え、そこから第1面を突破した割合は下がりました。
+
+**[研究記録](research/phase29/README.md)** ｜ [比較グラフ](research/phase29/comparison.svg) ｜ [抽出の推移](research/phase29/sampling.svg) ｜ [観戦画面](research/phase29/watch29_formal_highest.png) ｜ [起動と操作](phase29/README.md)
+
+`watch_network_phase29.bat` で正式最高950点を観戦できます。Hで操作一覧、Rでリプレイ、Mでモデルを選びます。`open_monitor.bat` は別ウィンドウで進捗を表示します。
 
 ## Phase 2.8 の結果
 

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="710" viewBox="0 0 1050 710">
+<rect width="100%" height="100%" fill="#f7fafc"/>
+<g fill="#142e43" font-family="Meiryo, sans-serif">
+<text x="44" y="48" font-size="24" font-weight="bold">独立耐久評価　平均得点の比較</text>
+<text x="44" y="81" fill="#4f6474" font-size="15">各条件300試合　／　Bestは各ランの検証平均点で選定　／　破線は目標500点</text>
+<text x="630" y="48" fill="#65778b" font-weight="bold">■ M0-P0</text>
+<text x="760" y="48" fill="#2759ac" font-weight="bold">■ M1-P0</text>
+<text x="890" y="48" fill="#008067" font-weight="bold">■ M1-P1</text>
+<text x="48" y="149" font-size="17">100万手</text>
+<rect x="156" y="120" width="411.35" height="22" rx="3" fill="#65778b"/>
+<text x="577.35" y="137" font-size="16" fill="#65778b">331.73</text>
+<rect x="156" y="147" width="369.87" height="22" rx="3" fill="#2759ac"/>
+<text x="535.87" y="164" font-size="16" fill="#2759ac">298.28</text>
+<rect x="156" y="174" width="376.55" height="22" rx="3" fill="#008067"/>
+<text x="542.55" y="191" font-size="16" fill="#008067">303.67</text>
+<text x="48" y="245" font-size="17">200万手</text>
+<rect x="156" y="216" width="273.25" height="22" rx="3" fill="#65778b"/>
+<text x="439.25" y="233" font-size="16" fill="#65778b">220.37</text>
+<rect x="156" y="243" width="470.46" height="22" rx="3" fill="#2759ac"/>
+<text x="636.46" y="260" font-size="16" fill="#2759ac">379.40</text>
+<rect x="156" y="270" width="429.02" height="22" rx="3" fill="#008067"/>
+<text x="595.02" y="287" font-size="16" fill="#008067">345.98</text>
+<text x="48" y="341" font-size="17">300万手</text>
+<rect x="156" y="312" width="368.55" height="22" rx="3" fill="#65778b"/>
+<text x="534.55" y="329" font-size="16" fill="#65778b">297.22</text>
+<rect x="156" y="339" width="500.44" height="22" rx="3" fill="#2759ac"/>
+<text x="666.44" y="356" font-size="16" fill="#2759ac">403.58</text>
+<rect x="156" y="366" width="379.79" height="22" rx="3" fill="#008067"/>
+<text x="545.79" y="383" font-size="16" fill="#008067">306.28</text>
+<text x="48" y="437" font-size="17">400万手</text>
+<rect x="156" y="408" width="413.37" height="22" rx="3" fill="#65778b"/>
+<text x="579.37" y="425" font-size="16" fill="#65778b">333.37</text>
+<rect x="156" y="435" width="502.70" height="22" rx="3" fill="#2759ac"/>
+<text x="668.70" y="452" font-size="16" fill="#2759ac">405.40</text>
+<rect x="156" y="462" width="438.07" height="22" rx="3" fill="#008067"/>
+<text x="604.07" y="479" font-size="16" fill="#008067">353.28</text>
+<text x="48" y="533" font-size="17">500万手</text>
+<rect x="156" y="504" width="427.53" height="22" rx="3" fill="#65778b"/>
+<text x="593.53" y="521" font-size="16" fill="#65778b">344.78</text>
+<rect x="156" y="531" width="488.58" height="22" rx="3" fill="#2759ac"/>
+<text x="654.58" y="548" font-size="16" fill="#2759ac">394.02</text>
+<rect x="156" y="558" width="489.49" height="22" rx="3" fill="#008067"/>
+<text x="655.49" y="575" font-size="16" fill="#008067">394.75</text>
+<text x="48" y="629" font-size="17">Best</text>
+<rect x="156" y="600" width="459.40" height="22" rx="3" fill="#65778b"/>
+<text x="625.40" y="617" font-size="16" fill="#65778b">370.48</text>
+<rect x="156" y="627" width="599.13" height="22" rx="3" fill="#2759ac"/>
+<text x="765.13" y="644" font-size="16" fill="#2759ac">483.17</text>
+<rect x="156" y="654" width="568.93" height="22" rx="3" fill="#008067"/>
+<text x="734.93" y="671" font-size="16" fill="#008067">458.82</text>
+<path d="M776 103 V674" stroke="#bd5808" stroke-width="2" stroke-dasharray="5 4"/>
+</g></svg>
