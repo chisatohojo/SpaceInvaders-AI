@@ -1,0 +1,141 @@
+"""Replay indexing and inference, independent of windowing and video encoding."""
+from collections import defaultdict
+from pathlib import Path
+import secrets
+import numpy as np
+from agent import game
+from phase1.env import Invaders
+from phase1.settings import Config
+from phase20.common import read
+from phase20.evaluate import weights,qvalues
+from phase25.history import initial,advance
+from . import digest
+
+
+def infer(net,x):
+    def layer(i,h):
+        w,b=net[i]
+        return w@h+b
+    h=layer(0,x).clip(min=0)
+    z=layer(1,h).clip(min=0)
+    y=layer(2,z)
+    if len(net)==3:
+        return dict(x=x,h=h,z=z,q=y)
+    a=layer(3,h).clip(min=0)
+    raw=layer(4,a)
+    return dict(x=x,h=h,z=z,v=y,a=a,raw=raw,q=y+raw-raw.mean())
+
+
+def links(net):
+    if len(net)==3:
+        return [(a,b,w) for a,b,(w,_) in zip("xhz","hzq",net)]
+    return [(a,b,w) for a,b,(w,_) in zip(("x","h","z","h","a"),("h","z","v","a","raw"),net)]+[
+        ("v","q",np.ones((6,1))),("raw","q",np.eye(6)-1/6)]
+
+
+def learning(path):
+    points=defaultdict(list)
+    for g in read(path/"games.json",[]):
+        if g["kind"]=="V":
+            points[g["step"]].append(g["score"])
+    return sorted((s,sum(scores)/len(scores)) for s,scores in points.items())
+
+
+class Playback:
+    def __init__(self,path,seed=None):
+        self.path=Path(path)
+        saved=self.path.suffix.lower()==".json"
+        d=read(self.path) if saved else {}
+        self.seed=d["seed"] if saved else seed if seed is not None else 60000000+secrets.randbelow(10000000)
+        self.config=Config(**d.get("config",{}))
+        self.model=Path(d["weights"]) if d.get("weights") else None if saved else self.path
+        self.name=d.get("model",self.path.parent.name)
+        self.net=None
+        self.curve=[]
+        self.step=self.training_seed=None
+        self.layers=[]
+        self.actions=[]
+        self.ram=[]
+        if self.model:
+            if saved and (digest(self.model)!=d["sha256"] or d["skip"]!=4):
+                raise ValueError("Model hash or frame skip mismatch")
+            self.net=weights(self.model)
+            if self.net[0][0].shape[1]!=512:
+                raise ValueError("Expected 4 x 128 inputs")
+            self.step=int(self.model.stem)
+            home=self.model.parent
+            self.training_seed=read(home/"config.json",{}).get("seed")
+            self.curve=learning(home)
+            self.links=links(self.net)
+        self.duel=self.net and len(self.net)==5
+        env=Invaders(self.config)
+        try:
+            obs,_=env.reset(seed=self.seed)
+            self.codes=env.codes
+            if saved and (list(self.codes)!=d["codes"] or d["fps"]!=60):
+                raise ValueError("Replay format")
+            state=initial(obs,4)
+            while not env.done:
+                i=len(self.actions)
+                self.ram.append(env.ram.copy())
+                if self.net:
+                    values=infer(self.net,state)
+                    act=int(values["q"].argmax())
+                    if saved and act!=d["actions"][i]:
+                        raise ValueError(f"Requested action differs at decision {i}")
+                    self.layers.append(values)
+                else:
+                    act=d["actions"][i]
+                self.actions.append(act)
+                obs,*_=env.step(act)
+                if saved and (env.score,env.lives,env.kills,env.stage)!=tuple(d[k][i] for k in ("scores","lives","kills","stages")):
+                    raise ValueError(f"ALE replay mismatch at decision {i}")
+                state=advance(state,obs)
+            self.frames=env.frames
+            self.expected=env.score
+            if saved and (env.frames!=d["frames"] or self.actions!=d["actions"] or env.reason!=d["reason"]):
+                raise ValueError("End of replay mismatch")
+        finally:
+            env.close()
+        if self.net:
+            self.order={}
+            self.scales={}
+            for k in self.layers[0]:
+                data=np.stack([v[k] for v in self.layers])
+                self.scales[k]=np.maximum(np.percentile(abs(data),95,axis=0),1e-6)
+                power=sum((w*w).sum(axis=0) for src,dst,w in self.links if src==k)
+                self.order[k]=np.argsort(-data.std(axis=0)*np.sqrt(power),kind="stable")
+        self.reset()
+        self.seek(1)
+
+    def reset(self):
+        self.ale=game(self.seed,self.config.sticky,skip=1)
+        self.frame=self.score=self.kills=self.clears=0
+        self.stage=1
+        self.previous=self.image=self.ale.getScreenRGB().copy()
+        self.left=int(self.ale.getRAM()[17])
+
+    def seek(self,target):
+        target=min(self.frames,max(1,int(target)))
+        if target<self.frame:
+            self.reset()
+        while self.frame<target:
+            index=self.frame//4
+            if self.frame%4==0 and not np.array_equal(self.ram[index],self.ale.getRAM()):
+                raise ValueError("Frame sync mismatch")
+            self.score+=int(self.ale.act(self.codes[self.actions[index]]))
+            self.frame+=1
+            if self.frame>=target-1:
+                img=self.ale.getScreenRGB().copy()
+                self.image=np.maximum(self.previous,img)
+                self.previous=img
+            left=int(self.ale.getRAM()[17])
+            self.clears+=int(self.left>0 and left==0)
+            self.stage+=int(self.left==0 and left>0)
+            self.left=left
+            self.kills=36*self.clears+(36-left if left else 0)
+        self.index=(self.frame-1)//4
+        self.action=self.actions[self.index]
+        self.values=self.layers[self.index] if self.net else None
+        if self.frame==self.frames and self.score!=self.expected:
+            raise ValueError("Final score mismatch")

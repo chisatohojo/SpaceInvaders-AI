@@ -106,7 +106,8 @@ def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=ST
     if agent.window is not None:
         meta.setdefault("td",[])
         save(root/run/"config.json",dict(configuration(agent),run=run,seed=seed))
-    env = vector(meta["seeds"], meta["prefixes"], observation,reward)
+    tracking=hasattr(agent,"events")
+    env = vector(meta["seeds"], meta["prefixes"], observation,reward,tracking)
     try:
         obs, _ = env.reset()
         if "obs" in meta and not np.array_equal(meta["obs"], obs):
@@ -122,6 +123,8 @@ def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=ST
             actions = agent.act(agent.history if temporal else obs)
             nxt, rewards, term, trunc, infos = env.step(actions)
             next_obs = successors(nxt, term, trunc, infos)
+            if tracking:
+                agent.events(infos)
             updates=(agent.observe(actions,rewards,next_obs,nxt,term,trunc) if temporal else
                      agent.learn(obs,actions,rewards,next_obs,term))
             meta["stats"].extend(updates)
@@ -132,7 +135,7 @@ def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=ST
             for i, action in enumerate(actions.tolist()):
                 meta["prefixes"][i].append(action)
             for i in np.flatnonzero(term | trunc):
-                game = {k: v[i].item() for k,v in infos["final_info"].items() if not k.startswith("_")}
+                game = {k: v[i].item() for k,v in infos["final_info"].items() if not k.startswith("_") and k!="lost"}
                 game["step"] = step
                 assert game["seed"] == meta["seeds"][i]
                 meta["games"].append(game)

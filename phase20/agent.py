@@ -123,7 +123,10 @@ class Agent:
             y = targets(r, terminal, self.target(ns), self.online(ns) if self.double else None, discount)
         q = self.online(s)
         pred = q.gather(1, a[:,None]).squeeze(1)
-        loss = objective(pred,y,self.loss_id)
+        if hasattr(self.buffer,"weighted_loss"):
+            loss = self.buffer.weighted_loss(pred,y)
+        else:
+            loss = objective(pred,y,self.loss_id)
         if self.loss_id and not np.isfinite(loss.item()):
             raise FloatingPointError(f"Non-finite objective: {loss.item()}")
         self.optimizer.zero_grad(set_to_none=True)

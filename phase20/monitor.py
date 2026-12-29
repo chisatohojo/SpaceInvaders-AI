@@ -75,7 +75,8 @@ def display(d, surface, fonts):
     if not analysis and states.get(run)=="完了":
         fraction=1
     count=len(states)
-    duel=d.get("phase")=="2.8"
+    per=d.get("phase")=="2.9"
+    duel=d.get("phase")=="2.8" or per
     long_run=d.get("phase")=="2.7" or duel
     overall = min(1,(completed+(fraction if states.get(run)!="完了" else 0))/count) if review else total/(count*STEPS)
     individual = fraction if review else step/STEPS
@@ -107,6 +108,8 @@ def display(d, surface, fonts):
     title=f"Phase 2.7    /    {obs}" if long_run else f"学習モニター    Phase {d.get('phase','2.0')}    /    {obs}"
     if duel:
         title="Phase 2.8    /    "+("M0  Double DQN" if run.startswith("M0") else "M1  Dueling Double DQN")
+    if per:
+        title="Phase 2.9    /    "+("Dueling DDQN ＋ PER" if "-P1-" in run else "PER 比較評価")
     text(title,298 if long_run else 279,15,17,MUTED,True)
     text(datetime.now(JST).strftime("%Y/%m/%d   %H:%M:%S   JST"),995,17,14,MUTED,right=True)
     rect(24,53,972,135,PANEL)
@@ -139,7 +142,11 @@ def display(d, surface, fonts):
     text("終了予定  "+eta(d,"remaining"),500,278)
     text(fmt("speed",",.0f"," 手/秒"),975,276,17,BLUE,True,True)
     text("学習状況    /    平均・突破率は直近100試合",25,337,14,MUTED,True)
-    if duel:
+    if per:
+        text("勾配 "+fmt("grad_norm",".2f")+"    α "+fmt("alpha",".1f")+"    β "+fmt("per_beta",".4f")+
+             "    優先度 平均 "+fmt("priority_mean",".3f")+"  最大 "+fmt("priority_max",".2f")+
+             "    平均IS "+fmt("is_mean",".4f"),991,337,14,BLUE,True,True)
+    elif duel:
         text("平均V  "+fmt("v",".3f")+"     Advantage SD  "+fmt("adv_sd",".3f")+
              "     勾配ノルム  "+fmt("grad_norm",".2f"),991,337,14,BLUE,True,True)
     elif long_run:
@@ -225,7 +232,7 @@ def main():
             now=time.monotonic()
             if now>=due:
                 try:
-                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS,TEMPORAL_STATUS,LR_STATUS,Path("outputs/phase27/progress.json"),Path("outputs/phase28/progress.json")),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
+                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS,TEMPORAL_STATUS,LR_STATUS,Path("outputs/phase27/progress.json"),Path("outputs/phase28/progress.json"),Path("outputs/phase29/progress.json")),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
                     data=read(path,{})
                 except (OSError,ValueError):
                     pass
