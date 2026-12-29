@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 990" width="1080" height="990">
+<rect width="100%" height="100%" fill="#f5f7f9"/>
+<g font-family="Segoe UI, Meiryo, sans-serif" fill="#12243d">
+<text x="36" y="35" font-size="22" text-anchor="start" font-weight="bold">検証20試合・学習3seed平均</text>
+<polyline points="45.0,69.0 91.0,69.0" fill="none" stroke="#315d9c" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="99" y="74" font-size="15" text-anchor="start" font-weight="normal">M0</text>
+<polyline points="543.0,69.0 589.0,69.0" fill="none" stroke="#007b64" stroke-width="3" stroke-linejoin="round"/>
+<text x="597" y="74" font-size="15" text-anchor="start" font-weight="normal">M1</text>
+<text x="37" y="122" font-size="17" text-anchor="start" font-weight="bold">平均点</text>
+<polyline points="98.0,356.0 1022.0,356.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="361.0" font-size="13" text-anchor="end" font-weight="normal">0.0</text>
+<polyline points="98.0,304.2 1022.0,304.2" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="309.25" font-size="13" text-anchor="end" font-weight="normal">114.0</text>
+<polyline points="98.0,252.5 1022.0,252.5" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="257.5" font-size="13" text-anchor="end" font-weight="normal">228.0</text>
+<polyline points="98.0,200.8 1022.0,200.8" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="205.75" font-size="13" text-anchor="end" font-weight="normal">342.0</text>
+<polyline points="98.0,149.0 1022.0,149.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="154.0" font-size="13" text-anchor="end" font-weight="normal">456.0</text>
+<text x="98.0" y="380" font-size="13" text-anchor="middle" font-weight="normal">0万</text>
+<text x="190.4" y="380" font-size="13" text-anchor="middle" font-weight="normal">50万</text>
+<text x="282.8" y="380" font-size="13" text-anchor="middle" font-weight="normal">100万</text>
+<text x="375.2" y="380" font-size="13" text-anchor="middle" font-weight="normal">150万</text>
+<text x="467.6" y="380" font-size="13" text-anchor="middle" font-weight="normal">200万</text>
+<text x="560.0" y="380" font-size="13" text-anchor="middle" font-weight="normal">250万</text>
+<text x="652.4" y="380" font-size="13" text-anchor="middle" font-weight="normal">300万</text>
+<text x="744.8" y="380" font-size="13" text-anchor="middle" font-weight="normal">350万</text>
+<text x="837.2" y="380" font-size="13" text-anchor="middle" font-weight="normal">400万</text>
+<text x="929.6" y="380" font-size="13" text-anchor="middle" font-weight="normal">450万</text>
+<text x="1022.0" y="380" font-size="13" text-anchor="middle" font-weight="normal">500万</text>
+<polyline points="98.0,259.8 99.8,259.8 107.2,262.8 116.5,250.4 135.0,274.1 153.4,239.7 171.9,270.2 190.4,234.6 208.9,219.5 227.4,221.8 245.8,233.0 264.3,220.7 282.8,210.9 301.3,224.8 319.8,205.6 338.2,234.7 356.7,227.6 375.2,191.7 393.7,234.9 412.2,216.0 430.6,234.5 449.1,189.6 467.6,256.1 486.1,204.4 504.6,222.0 523.0,216.1 541.5,203.2 560.0,211.5 578.5,184.2 597.0,200.6 615.4,218.1 633.9,184.5 652.4,225.1 670.9,233.9 689.4,220.4 707.8,202.8 726.3,238.2 744.8,217.1 763.3,229.0 781.8,227.2 800.2,222.6 818.7,230.0 837.2,211.8 855.7,211.0 874.2,247.5 892.6,223.7 911.1,222.8 929.6,229.9 948.1,230.3 966.6,229.2 985.0,200.1 1003.5,211.0 1022.0,202.5" fill="none" stroke="#315d9c" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="98.0,287.8 99.8,287.8 107.2,242.4 116.5,243.0 135.0,225.2 153.4,266.8 171.9,224.5 190.4,223.0 208.9,201.2 227.4,225.8 245.8,214.5 264.3,187.8 282.8,218.7 301.3,210.8 319.8,220.7 338.2,187.6 356.7,207.9 375.2,183.3 393.7,194.7 412.2,193.4 430.6,184.3 449.1,184.6 467.6,174.5 486.1,188.9 504.6,199.0 523.0,187.4 541.5,175.6 560.0,183.1 578.5,164.3 597.0,180.4 615.4,175.4 633.9,210.3 652.4,166.2 670.9,172.4 689.4,154.7 707.8,175.1 726.3,207.7 744.8,217.9 763.3,198.0 781.8,179.5 800.2,171.7 818.7,194.9 837.2,187.2 855.7,153.1 874.2,191.5 892.6,178.7 911.1,188.4 929.6,191.4 948.1,200.8 966.6,193.2 985.0,188.3 1003.5,181.5 1022.0,180.8" fill="none" stroke="#007b64" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="37" y="416" font-size="17" text-anchor="start" font-weight="bold">学習seed間の標準偏差</text>
+<polyline points="98.0,650.0 1022.0,650.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="655.0" font-size="13" text-anchor="end" font-weight="normal">0.0</text>
+<polyline points="98.0,598.2 1022.0,598.2" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="603.25" font-size="13" text-anchor="end" font-weight="normal">38.9</text>
+<polyline points="98.0,546.5 1022.0,546.5" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="551.5" font-size="13" text-anchor="end" font-weight="normal">77.7</text>
+<polyline points="98.0,494.8 1022.0,494.8" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="499.75" font-size="13" text-anchor="end" font-weight="normal">116.6</text>
+<polyline points="98.0,443.0 1022.0,443.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="448.0" font-size="13" text-anchor="end" font-weight="normal">155.4</text>
+<text x="98.0" y="674" font-size="13" text-anchor="middle" font-weight="normal">0万</text>
+<text x="190.4" y="674" font-size="13" text-anchor="middle" font-weight="normal">50万</text>
+<text x="282.8" y="674" font-size="13" text-anchor="middle" font-weight="normal">100万</text>
+<text x="375.2" y="674" font-size="13" text-anchor="middle" font-weight="normal">150万</text>
+<text x="467.6" y="674" font-size="13" text-anchor="middle" font-weight="normal">200万</text>
+<text x="560.0" y="674" font-size="13" text-anchor="middle" font-weight="normal">250万</text>
+<text x="652.4" y="674" font-size="13" text-anchor="middle" font-weight="normal">300万</text>
+<text x="744.8" y="674" font-size="13" text-anchor="middle" font-weight="normal">350万</text>
+<text x="837.2" y="674" font-size="13" text-anchor="middle" font-weight="normal">400万</text>
+<text x="929.6" y="674" font-size="13" text-anchor="middle" font-weight="normal">450万</text>
+<text x="1022.0" y="674" font-size="13" text-anchor="middle" font-weight="normal">500万</text>
+<polyline points="98.0,447.1 99.8,447.1 107.2,576.6 116.5,587.0 135.0,558.0 153.4,584.9 171.9,548.4 190.4,541.1 208.9,535.6 227.4,529.8 245.8,577.1 264.3,624.6 282.8,629.8 301.3,601.0 319.8,523.6 338.2,604.0 356.7,586.3 375.2,630.3 393.7,574.1 412.2,576.2 430.6,605.3 449.1,608.3 467.6,587.7 486.1,562.0 504.6,548.2 523.0,539.4 541.5,619.0 560.0,623.7 578.5,611.8 597.0,594.2 615.4,590.5 633.9,515.7 652.4,609.7 670.9,602.2 689.4,582.3 707.8,519.6 726.3,605.7 744.8,614.2 763.3,576.7 781.8,589.8 800.2,540.5 818.7,577.4 837.2,602.5 855.7,611.9 874.2,586.1 892.6,593.8 911.1,530.0 929.6,574.3 948.1,585.7 966.6,603.4 985.0,633.2 1003.5,605.1 1022.0,629.0" fill="none" stroke="#315d9c" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="98.0,494.3 99.8,494.3 107.2,589.7 116.5,612.6 135.0,571.9 153.4,628.7 171.9,581.2 190.4,616.5 208.9,571.2 227.4,589.7 245.8,575.5 264.3,506.9 282.8,574.4 301.3,614.0 319.8,565.3 338.2,608.7 356.7,576.3 375.2,623.6 393.7,549.9 412.2,605.4 430.6,568.3 449.1,562.5 467.6,623.9 486.1,602.6 504.6,636.5 523.0,612.2 541.5,576.2 560.0,574.7 578.5,599.1 597.0,596.2 615.4,473.0 633.9,521.8 652.4,597.5 670.9,579.1 689.4,551.1 707.8,556.9 726.3,560.2 744.8,617.5 763.3,603.9 781.8,562.5 800.2,563.5 818.7,591.3 837.2,586.0 855.7,577.2 874.2,601.3 892.6,590.0 911.1,573.9 929.6,609.4 948.1,617.5 966.6,568.8 985.0,574.4 1003.5,580.0 1022.0,640.9" fill="none" stroke="#007b64" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="37" y="710" font-size="17" text-anchor="start" font-weight="bold">平均生存秒数</text>
+<polyline points="98.0,944.0 1022.0,944.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="949.0" font-size="13" text-anchor="end" font-weight="normal">0.0</text>
+<polyline points="98.0,892.2 1022.0,892.2" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="897.25" font-size="13" text-anchor="end" font-weight="normal">15.2</text>
+<polyline points="98.0,840.5 1022.0,840.5" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="845.5" font-size="13" text-anchor="end" font-weight="normal">30.4</text>
+<polyline points="98.0,788.8 1022.0,788.8" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="793.75" font-size="13" text-anchor="end" font-weight="normal">45.6</text>
+<polyline points="98.0,737.0 1022.0,737.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="742.0" font-size="13" text-anchor="end" font-weight="normal">60.8</text>
+<text x="98.0" y="968" font-size="13" text-anchor="middle" font-weight="normal">0万</text>
+<text x="190.4" y="968" font-size="13" text-anchor="middle" font-weight="normal">50万</text>
+<text x="282.8" y="968" font-size="13" text-anchor="middle" font-weight="normal">100万</text>
+<text x="375.2" y="968" font-size="13" text-anchor="middle" font-weight="normal">150万</text>
+<text x="467.6" y="968" font-size="13" text-anchor="middle" font-weight="normal">200万</text>
+<text x="560.0" y="968" font-size="13" text-anchor="middle" font-weight="normal">250万</text>
+<text x="652.4" y="968" font-size="13" text-anchor="middle" font-weight="normal">300万</text>
+<text x="744.8" y="968" font-size="13" text-anchor="middle" font-weight="normal">350万</text>
+<text x="837.2" y="968" font-size="13" text-anchor="middle" font-weight="normal">400万</text>
+<text x="929.6" y="968" font-size="13" text-anchor="middle" font-weight="normal">450万</text>
+<text x="1022.0" y="968" font-size="13" text-anchor="middle" font-weight="normal">500万</text>
+<polyline points="98.0,804.5 99.8,804.5 107.2,801.6 116.5,795.0 135.0,804.1 153.4,807.8 171.9,813.7 190.4,795.5 208.9,792.4 227.4,791.5 245.8,806.6 264.3,780.4 282.8,780.0 301.3,788.4 319.8,794.5 338.2,804.9 356.7,812.2 375.2,764.1 393.7,795.8 412.2,792.5 430.6,800.4 449.1,777.7 467.6,826.3 486.1,789.3 504.6,809.5 523.0,801.3 541.5,786.1 560.0,787.3 578.5,777.9 597.0,794.8 615.4,797.2 633.9,769.5 652.4,804.7 670.9,802.2 689.4,796.3 707.8,785.7 726.3,812.8 744.8,788.1 763.3,811.4 781.8,804.6 800.2,806.5 818.7,811.2 837.2,793.6 855.7,793.4 874.2,823.6 892.6,805.4 911.1,799.0 929.6,805.7 948.1,819.9 966.6,812.4 985.0,790.4 1003.5,786.4 1022.0,794.4" fill="none" stroke="#315d9c" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<polyline points="98.0,801.9 99.8,801.9 107.2,788.1 116.5,802.0 135.0,796.1 153.4,822.7 171.9,792.2 190.4,792.1 208.9,770.9 227.4,783.7 245.8,778.1 264.3,785.1 282.8,792.1 301.3,779.7 319.8,793.3 338.2,774.5 356.7,794.5 375.2,792.7 393.7,771.6 412.2,780.6 430.6,777.0 449.1,769.9 467.6,770.2 486.1,784.1 504.6,791.6 523.0,784.7 541.5,779.0 560.0,778.0 578.5,767.5 597.0,779.8 615.4,783.5 633.9,797.7 652.4,771.5 670.9,778.3 689.4,741.3 707.8,778.4 726.3,800.2 744.8,797.2 763.3,791.1 781.8,775.4 800.2,781.1 818.7,784.1 837.2,787.8 855.7,768.2 874.2,793.1 892.6,781.3 911.1,795.1 929.6,786.3 948.1,794.9 966.6,799.1 985.0,789.3 1003.5,791.9 1022.0,789.5" fill="none" stroke="#007b64" stroke-width="2.4" stroke-linejoin="round"/>
+</g></svg>

@@ -1,0 +1,1 @@
+{"run":"pilot","seed":18009900,"n":16,"device":"cpu","steps":40000,"updates":7500,"train_s":26.976143899955787,"steps_s":1482.7916157455536,"episodes":74,"highest":450,"stage":1,"gamma":0.99,"history_length":4,"n_step":3,"confirmed":39968,"pending":32,"lr_id":"LR1","lr":5e-05,"parameters":{"M0":82950,"M1":82631},"after_warmup":1221.5702181669546,"expected_s":12279.277749999892}

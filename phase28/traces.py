@@ -31,6 +31,12 @@ def traces(p,stability,review):
         part=[g for g in games if g["dataset"]==ds]
         todo[ds+"_highest"]=max(part,key=lambda g:g["score"])
         todo[ds+"_kills"]=max(part,key=lambda g:g["kills"])
+        if ds in ("formal","independent"):
+            match=next((g for g in part if g["perfect_first"]),None)
+            if match is None:
+                refs[ds+"_perfect"]=None
+            else:
+                todo[ds+"_perfect"]=match
     todo["most_kills"]=max(games,key=lambda g:g["kills"])
     todo["longest"]=max(games,key=lambda g:g["seconds"])
     for name,check in [("perfect",perfect),("first",lambda g:g["clears"]>=1),

@@ -153,6 +153,8 @@ def report(p,review=False):
     if not review:
         save(RESULT/"summary.json",compact)
         plots(data)
+        from .figures import plot
+        plot()
     p.tick(3)
     from .traces import traces
     traces(p,data["stability"],review)

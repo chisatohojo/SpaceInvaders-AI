@@ -1,6 +1,14 @@
 # SpaceInvaders-AI
 
-Atari 2600 版 Space Invaders の既存 ALE 環境を使い、ゲームの得点と連続面突破を比較する実験プロジェクトです。Phase 2.0〜2.7の正式学習は基準条件の再現実験300万手を含めて合計6,000万手です。ROM、動画、仮想環境は Git に含めません。
+Atari 2600 版 Space Invaders の既存 ALE 環境を使い、ゲームの得点と連続面突破を比較する実験プロジェクトです。Phase 2.0〜2.8の正式学習は基準条件の再現実験300万手を含めて合計7,500万手です。ROM、動画、仮想環境は Git に含めません。
+
+## Phase 2.8 の結果
+
+Dueling Double DQNを3本、各500万手学習しました。新規独立耐久評価で500万手時点の3本平均は通常DDQNが329.50点、Duelingが390.50点でした。検証Bestでは378.07点と476.57点です。Duelingは得点を改善しましたが、検証BestからFinalへの低下は大きくなりました。
+
+**[研究記録と実行方法](research/phase28/README.md)** ｜ [得点比較](research/phase28/comparison.svg) ｜ [学習曲線](research/phase28/learning.svg) ｜ [価値の分解](research/phase28/decomposition.svg) ｜ [Vの分布](research/phase28/distribution.svg) ｜ [進捗GUI](research/phase28/monitor.png)
+
+`replay_phase28.bat` で正式最高1,030点、`replay_phase28.bat research\phase28\replays\train_highest.json` で学習中の1,615点・61体撃破を再生できます。
 
 ## Phase 2.7 の結果
 
