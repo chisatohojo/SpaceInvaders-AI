@@ -53,6 +53,11 @@ class Playback:
         from phase210 import ALPHA
         code=self.name[3:5] if self.name[3:5] in ALPHA else "P0" if self.name.startswith(("M1-","T1-","M0-")) else ""
         self.method="均等抽出" if code=="P0" else f"PER   α={ALPHA[code]}" if code else ""
+        self.since=0
+        if self.name[3:5] in ("E1","E2"):
+            self.method=f"層化抽出   目標 {10*int(self.name[4])}%   実測 ―"
+        if self.name[3:5]=="E0":
+            self.method="均等抽出"
         self.landmarks=None
         self.net=None
         self.curve=[]
@@ -66,8 +71,18 @@ class Playback:
             self.net=weights(self.model)
             if self.net[0][0].shape[1]!=512:
                 raise ValueError("Expected 4 x 128 inputs")
+            with np.load(self.model) as params:
+                if "late_target" in params:
+                    rate=f"{float(params['observed']):.2%}" if int(self.model.stem)>10000 else "―"
+                    self.method=f"層化抽出   目標 {float(params['late_target']):.0%}   実測 {rate}"
             self.step=int(self.model.stem)
             home=self.model.parent
+            if self.name[3:5] not in ("E1","E2"):
+                # Legacy PER archived actual draws per 100k. Uniform recorded no counts.
+                blocks=[b for b in read(home/"per.json",[]) if b["step"]<=self.step]
+                draws=sum(b["draws"] for b in blocks)
+                rate=f"{sum(b['sampled'][2] for b in blocks)/draws:.2%}" if draws else "―"
+                self.method+=f"   終盤目標 ―   実測 {rate}"
             self.training_seed=read(home/"config.json",{}).get("seed")
             self.curve=learning(home)
             self.links=links(self.net)
@@ -114,7 +129,7 @@ class Playback:
 
     def reset(self):
         self.ale=game(self.seed,self.config.sticky,skip=1)
-        self.frame=self.score=self.kills=self.clears=0
+        self.since=self.frame=self.score=self.kills=self.clears=0
         self.stage=1
         self.previous=self.image=self.ale.getScreenRGB().copy()
         self.left=int(self.ale.getRAM()[17])
@@ -128,6 +143,7 @@ class Playback:
         lives=e.lives()
         marks={}
         clear=False
+        stage=1
         for f in range(1,self.frames+1):
             e.act(self.codes[self.actions[(f-1)//4]])
             r=e.getRAM().tolist()
@@ -135,6 +151,11 @@ class Playback:
                 marks.setdefault(str(r[17]),f)
             if clear and history[-1][17]==0 and r[17]>0:
                 marks.setdefault("stage",f)
+                stage+=1
+            if stage==2 and r[17] in (6,3,1):
+                marks.setdefault("s2_"+str(r[17]),f)
+            if history[-1][17]>r[17]:
+                marks["last"]=f
             clear|=history[-1][17]>0 and r[17]==0
             if e.lives()<lives and len(history)>=129:
                 h=history[-128]
@@ -143,6 +164,8 @@ class Playback:
                     marks.setdefault("hit",f-128)
             history.append(r)
             lives=e.lives()
+        if e.game_over():
+            marks["over"]=max(1,self.frames-60)
         self.landmarks=marks
         return marks
 
@@ -163,6 +186,8 @@ class Playback:
             left=int(self.ale.getRAM()[17])
             self.clears+=int(self.left>0 and left==0)
             self.stage+=int(self.left==0 and left>0)
+            if left!=self.left:
+                self.since=self.frame
             self.left=left
             self.kills=36*self.clears+(36-left if left else 0)
         self.index=(self.frame-1)//4

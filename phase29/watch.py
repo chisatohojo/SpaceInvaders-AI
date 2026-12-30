@@ -15,7 +15,7 @@ def pick(model):
     root.withdraw()
     try:
         return askopenfilename(parent=root,title="モデル選択" if model else "リプレイ選択",
-            initialdir=str(Path("research").resolve()),filetypes=[("Phase 2.7–2.9","*.npz" if model else "*.json")])
+            initialdir=str(Path("research").resolve()),filetypes=[("Phase 2.7–2.11","*.npz" if model else "*.json")])
     finally:
         root.destroy()
 
@@ -82,7 +82,8 @@ def play(path,seed=None,seconds=None,shot=None):
                     speed=speeds[k-pg.K_1]
                 if k==pg.K_l:
                     loop=not loop
-                jump={pg.K_F1:"6",pg.K_F2:"3",pg.K_F3:"1",pg.K_F4:"hit",pg.K_F5:"stage"}.get(k)
+                jump={pg.K_F1:"6",pg.K_F2:"3",pg.K_F3:"1",pg.K_F4:"hit",pg.K_F5:"stage",
+                      pg.K_F6:"s2_6",pg.K_F7:"s2_3",pg.K_F8:"s2_1",pg.K_F9:"last",pg.K_F10:"over"}.get(k)
                 if jump and jump in t.jumps():
                     pos=t.jumps()[jump]
                     paused=True
@@ -152,6 +153,7 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("path",type=Path,nargs="?")
     parser.add_argument("--latest",action="store_true")
+    parser.add_argument("--strata",action="store_true")
     parser.add_argument("--alpha",action="store_true")
     parser.add_argument("--seed",type=int)
     parser.add_argument("--seconds",type=float)
@@ -160,7 +162,7 @@ def main():
     lock=viewer_lock(WORK/"viewer.lock")
     if lock is not None:
         try:
-            play(args.path or default(args.latest,args.alpha),args.seed,args.seconds,args.shot)
+            play(args.path or ("research/phase210/replays/matched_P1.json" if args.strata else default(args.latest,args.alpha)),args.seed,args.seconds,args.shot)
         finally:
             pg.quit()
             lock.close()

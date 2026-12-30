@@ -75,7 +75,8 @@ def display(d, surface, fonts):
     if not analysis and states.get(run)=="完了":
         fraction=1
     count=len(states)
-    sweep=d.get("phase")=="2.10"
+    strata=d.get("phase")=="2.11"
+    sweep=d.get("phase")=="2.10" or strata
     per=d.get("phase")=="2.9" or sweep
     duel=d.get("phase")=="2.8" or per
     long_run=d.get("phase")=="2.7" or duel
@@ -113,6 +114,9 @@ def display(d, surface, fonts):
         title="Phase 2.9    /    "+("Dueling DDQN ＋ PER" if "-P1-" in run else "PER 比較評価")
     if sweep:
         title="Phase 2.10   /   Dueling DDQN    α 比較"
+    if strata:
+        method={"E0":"均等抽出","E1":"層化再生 10%","E2":"層化再生 20%","P1":"PER α=0.6"}
+        title="Phase 2.11   /   "+method.get(d.get("replay_id"),"終盤の層化再生")
     text(title,298 if long_run else 279,15,17,MUTED,True)
     text(datetime.now(JST).strftime("%Y/%m/%d   %H:%M:%S   JST"),995,17,14,MUTED,right=True)
     rect(24,53,972,135,PANEL)
@@ -145,8 +149,15 @@ def display(d, surface, fonts):
     text("残り  "+duration(d.get("remaining")),265,278)
     text("終了予定  "+eta(d,"remaining"),500,278)
     text(fmt("speed",",.0f"," 手/秒"),975,276,17,BLUE,True,True)
-    text("直近100試合   ESS "+fmt("effective",".2f") if sweep else "学習状況    /    平均・突破率は直近100試合",25,337,14,MUTED,True)
-    if per:
+    if strata:
+        text("終盤  目標 "+fmt("late_target",".0%")+"   在庫 "+fmt("late_count")+"件 "+fmt("stock",".2%")+
+             "   抽出 "+fmt("observed",".2%")+"   倍率 "+fmt("lift",".2f")+"   不足 "+fmt("shortage",".2%")+
+             "   再利用 "+fmt("reuse",".1f")+"回    勾配 "+fmt("grad_norm",".2f"),25,337,14,BLUE,True)
+    else:
+        text("直近100試合   ESS "+fmt("effective",".2f") if sweep else "学習状況    /    平均・突破率は直近100試合",25,337,14,MUTED,True)
+    if strata:
+        pass
+    elif per:
         text("勾配 "+fmt("grad_norm",".2f")+"    α "+fmt("alpha",".1f")+"    β "+fmt("per_beta",".4f")+
              "    優先度 平均 "+fmt("priority_mean",".3f")+"  最大 "+fmt("priority_max",".2f")+
              "    平均IS "+fmt("is_mean",".4f"),991,337,14,BLUE,True,True)
@@ -188,7 +199,9 @@ def display(d, surface, fonts):
         text(title,x+15,y+6,13,MUTED)
         text(value,x+15,y+26,16 if long_run else 20,TEXT,True)
     text("ラン一覧",25,515,14,MUTED,True)
-    if sweep:
+    if strata:
+        text("平均は直近100試合     累計正式学習 "+fmt("cumulative",",.0f"," 手"),991,515,15,TEAL,True,True)
+    elif sweep:
         n=d.get("cumulative",90000000)
         event=d.get("milestone")
         txt=("1億手到達 "+event[:19].replace("T"," ")+" JST") if event else "1億手まで "+format(max(0,100000000-n),",")+" 手"
@@ -241,7 +254,7 @@ def main():
             now=time.monotonic()
             if now>=due:
                 try:
-                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS,TEMPORAL_STATUS,LR_STATUS,Path("outputs/phase27/progress.json"),Path("outputs/phase28/progress.json"),Path("outputs/phase29/progress.json"),Path("outputs/phase210/progress.json")),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
+                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS,TEMPORAL_STATUS,LR_STATUS,Path("outputs/phase27/progress.json"),Path("outputs/phase28/progress.json"),Path("outputs/phase29/progress.json"),Path("outputs/phase210/progress.json"),Path("outputs/phase211/progress.json")),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
                     data=read(path,{})
                 except (OSError,ValueError):
                     pass

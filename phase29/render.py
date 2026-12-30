@@ -69,7 +69,7 @@ class Canvas:
         x=box.right+(w+32-box.right)//2
         info=[("SCORE   /   得点",f"{t.score:,}",MINT),("撃破数    /    残敵",f"{t.kills}    /    {t.left}",WHITE),
               ("残機    /    ステージ",f"{t.ale.lives()}    /    {t.stage:02d}",WHITE),
-              ("経過時間",stamp(t.frame/60),WHITE),("送信した指示",MOVES[t.action],GOLD),
+              ("残敵数が変わってから",f"{(t.frame-t.since)/60:.2f} 秒",WHITE),("送信した指示",MOVES[t.action],GOLD),
               ("モデル学習手数",f"{t.step:,}" if t.step is not None else "記録なし",BLUE)]
         for i,(name,s,c) in enumerate(info):
             y=110+(h-28)*i//6
@@ -250,6 +250,7 @@ class Canvas:
                 self.text(k,530,325+i*50,20,BLUE,True)
                 self.text(s,887,325+i*50,20)
             self.text("ジャンプ    /    グレーは未到達",530,841,18,SUB,True)
-            for i,(k,name) in enumerate([("6","残6体"),("3","残3体"),("1","残1体"),("hit","初被弾候補"),("stage","第2面")]):
-                self.text(f"F{i+1}  {name}",530+175*i,892,19,MINT if k in t.jumps() else "#698098",True)
+            for i,(k,name) in enumerate([("6","残6体"),("3","残3体"),("1","残1体"),("hit","初被弾候補"),("stage","第2面"),
+                                       ("s2_6","2面 残6"),("s2_3","2面 残3"),("s2_1","2面 残1"),("last","最終撃破"),("over","終了1秒前")]):
+                self.text(f"F{i+1}  {name}",510+184*(i%5),884+46*(i//5),18,MINT if k in t.jumps() else "#698098",True)
         return self.screen

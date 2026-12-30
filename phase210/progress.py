@@ -65,13 +65,15 @@ class Counters:
 
 
 class Progress(Clock):
+    base=BASE
+    record_milestone=True
     def __init__(self,resume=False,work=WORK,formal=False):
         self.work=work
         self.status=work/"progress.json"
         self.formal=formal
         self.pressure=None
         self.counters=Counters()
-        self.event=read(RESULT_EVENT,{}) if formal else {}
+        self.event=read(RESULT_EVENT,{}) if formal and self.record_milestone else {}
         super().__init__(resume)
         self.data.update(phase="2.10",states=dict.fromkeys(RUNS,"待機中"),task="準備中")
         self.high_water=read(self.status,{}).get("total",0) if resume else 0
@@ -79,13 +81,13 @@ class Progress(Clock):
     def write(self,force=False,**fields):
         if "total" in fields and not fields.get("analysis") and not self.data.get("analysis") and self.formal:
             self.high_water=max(self.high_water,fields["total"])
-            if fields["total"]==10000000 and not self.event:
+            if self.record_milestone and fields["total"]==10000000 and not self.event:
                 self.event=dict(jst=datetime.now(JST).isoformat(timespec="milliseconds"),run=self.data["run"],
                                 step=fields["step"],total=fields["total"],cumulative=100000000)
                 save(RESULT_EVENT,self.event)
                 force=True
         if self.formal:
-            fields.update(cumulative=BASE+self.high_water,milestone=self.event.get("jst"))
+            fields.update(cumulative=self.base+self.high_water,milestone=self.event.get("jst"))
         prev=self.last
         super().write(force,**fields)
         if self.last==prev:

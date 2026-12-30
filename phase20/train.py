@@ -19,6 +19,9 @@ def snapshot(agent, path):
         weights["architecture"]=np.array(agent.architecture)
     if hasattr(agent,"per_id"):
         weights.update(per_id=np.array(agent.per_id),alpha=np.array(agent.buffer.tree.alpha))
+    if hasattr(agent,"replay_id"):
+        weights.update(replay_id=np.array(agent.replay_id),late_target=np.array(agent.buffer.target),
+                       observed=np.array(agent.buffer.metrics()["observed"]))
     if hasattr(agent,"code"):
         import json
         weights.update(lr=np.array(agent.lr),lr_id=np.array(agent.code),step=np.array(agent.steps),
