@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 688" width="1100" height="688">
+<rect width="1100" height="688" fill="#f6f9fb"/><g font-family="Meiryo,sans-serif" fill="#142d46">
+<text x="42" y="50" fill="#163452" font-size="26" font-weight="700">優先度指数αと独立耐久の成績</text>
+<text x="42" y="84" fill="#163452" font-size="16" font-weight="400">各条件は学習3ラン × 100試合。Bestは検証平均点だけで選択。下段の倍率は抽出割合 ÷ 登録割合。</text>
+<text x="42" y="144" fill="#163452" font-size="21" font-weight="700">500万手の平均点</text>
+<text x="42" y="189" fill="#163452" font-size="16" font-weight="400">均等</text>
+<rect x="125" y="171" width="214.92" height="22" rx="3" fill="#214f99"/>
+<text x="348.9240909090909" y="189" fill="#214f99" font-size="16" font-weight="700">368.25</text>
+<text x="42" y="233" fill="#163452" font-size="16" font-weight="400">α=0.2</text>
+<rect x="125" y="215" width="223.27" height="22" rx="3" fill="#008067"/>
+<text x="357.2700909090909" y="233" fill="#008067" font-size="16" font-weight="700">382.55</text>
+<text x="42" y="277" fill="#163452" font-size="16" font-weight="400">α=0.4</text>
+<rect x="125" y="259" width="213.95" height="22" rx="3" fill="#ba561a"/>
+<text x="347.9513636363636" y="277" fill="#ba561a" font-size="16" font-weight="700">366.58</text>
+<text x="42" y="321" fill="#163452" font-size="16" font-weight="400">α=0.6</text>
+<rect x="125" y="303" width="234.62" height="22" rx="3" fill="#8451a5"/>
+<text x="368.6218181818182" y="321" fill="#8451a5" font-size="16" font-weight="700">402.00</text>
+<text x="567" y="144" fill="#163452" font-size="21" font-weight="700">Bestの平均点</text>
+<text x="567" y="189" fill="#163452" font-size="16" font-weight="400">均等</text>
+<rect x="650" y="171" width="290.60" height="22" rx="3" fill="#214f99"/>
+<text x="949.6022727272727" y="189" fill="#214f99" font-size="16" font-weight="700">497.92</text>
+<text x="567" y="233" fill="#163452" font-size="16" font-weight="400">α=0.2</text>
+<rect x="650" y="215" width="229.61" height="22" rx="3" fill="#008067"/>
+<text x="888.6122727272727" y="233" fill="#008067" font-size="16" font-weight="700">393.42</text>
+<text x="567" y="277" fill="#163452" font-size="16" font-weight="400">α=0.4</text>
+<rect x="650" y="259" width="241.18" height="22" rx="3" fill="#ba561a"/>
+<text x="900.178" y="277" fill="#ba561a" font-size="16" font-weight="700">413.23</text>
+<text x="567" y="321" fill="#163452" font-size="16" font-weight="400">α=0.6</text>
+<rect x="650" y="303" width="270.57" height="22" rx="3" fill="#8451a5"/>
+<text x="929.5738181818182" y="321" fill="#8451a5" font-size="16" font-weight="700">463.60</text>
+<text x="42" y="400" fill="#163452" font-size="21" font-weight="700">残敵6体以下の抽出倍率</text>
+<text x="42" y="445" fill="#163452" font-size="16" font-weight="400">均等</text>
+<rect x="125" y="427" width="291.82" height="22" rx="3" fill="#214f99"/>
+<text x="425.8181818181818" y="445" fill="#214f99" font-size="16" font-weight="700">1.00*</text>
+<text x="42" y="489" fill="#163452" font-size="16" font-weight="400">α=0.2</text>
+<rect x="125" y="471" width="250.28" height="22" rx="3" fill="#008067"/>
+<text x="384.281034807211" y="489" fill="#008067" font-size="16" font-weight="700">0.86</text>
+<text x="42" y="533" fill="#163452" font-size="16" font-weight="400">α=0.4</text>
+<rect x="125" y="515" width="232.76" height="22" rx="3" fill="#ba561a"/>
+<text x="366.7625217328847" y="533" fill="#ba561a" font-size="16" font-weight="700">0.80</text>
+<text x="42" y="577" fill="#163452" font-size="16" font-weight="400">α=0.6</text>
+<rect x="125" y="559" width="227.03" height="22" rx="3" fill="#8451a5"/>
+<text x="361.0339865278888" y="577" fill="#8451a5" font-size="16" font-weight="700">0.78</text>
+<text x="567" y="400" fill="#163452" font-size="21" font-weight="700">50点以上の抽出倍率</text>
+<text x="567" y="445" fill="#163452" font-size="16" font-weight="400">均等</text>
+<rect x="650" y="427" width="14.59" height="22" rx="3" fill="#214f99"/>
+<text x="673.5909090909091" y="445" fill="#214f99" font-size="16" font-weight="700">1.00*</text>
+<text x="567" y="489" fill="#163452" font-size="16" font-weight="400">α=0.2</text>
+<rect x="650" y="471" width="42.51" height="22" rx="3" fill="#008067"/>
+<text x="701.5128494901626" y="489" fill="#008067" font-size="16" font-weight="700">2.91</text>
+<text x="567" y="533" fill="#163452" font-size="16" font-weight="400">α=0.4</text>
+<rect x="650" y="515" width="120.65" height="22" rx="3" fill="#ba561a"/>
+<text x="779.645509215741" y="533" fill="#ba561a" font-size="16" font-weight="700">8.27</text>
+<text x="567" y="577" fill="#163452" font-size="16" font-weight="400">α=0.6</text>
+<rect x="650" y="559" width="278.76" height="22" rx="3" fill="#8451a5"/>
+<text x="937.7573270579269" y="577" fill="#8451a5" font-size="16" font-weight="700">19.10</text>
+<text x="42" y="653" fill="#163452" font-size="15" font-weight="400">* 均等抽出は在庫構成が登録構成に等しい場合の理論目安。P0の過去の抽出履歴は未計測。</text>
+</g></svg>

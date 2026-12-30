@@ -39,7 +39,9 @@ class AlphaTests(unittest.TestCase):
                         np.testing.assert_array_equal(ref[k],now[k])
             a=Learner(11000000,16,per_id="P1")
             load_checkpoint(a,root/(run+".pt"))
-            self.assertEqual(a.actions,Path("outputs/phase29/M1-P1-S1/train.actions").read_bytes()[:50000])
+            import hashlib
+            self.assertEqual(hashlib.sha256(a.actions).hexdigest(),
+                "f6fc48c32fc2008f64207e2a97d410309ee9f5d895bb80b3b6cb0fe00749959c")
             self.assertEqual(len(a.samples),40)
             self.assertGreater(a.samples[-1]["raw_grad"],0.)
 
