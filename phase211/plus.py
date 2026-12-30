@@ -49,7 +49,7 @@ def measures(part):
 def summarize():
     from .tables import table as md
     rows=[]
-    lines=["# S+　各モデル1,000試合","個別はWilson 95%区間。合計は3モデル固定で同一ゲームseedをまとめて再抽出した95%区間（2,000回、百分位法）。SDは個別比率の母標準偏差をポイント表示。条件付き率の分母0は欠測。各モデルを再学習した場合の信頼区間ではない。"]
+    lines=["# S+　各モデル1,000試合","個別はWilson 95%区間。合計は3モデル固定で同一ゲームseedをまとめて再抽出した95%区間（2,000回、百分位法）。SDは個別比率の母標準偏差をポイント表示。条件付き率の分母0は欠測。各モデルを再学習した場合の信頼区間ではない。全モデルで0件の場合、再抽出だけでは上限を推定できないため合計の区間は表示しない。無傷は第1面ノーミス突破。"]
     idx=np.random.default_rng(211).integers(len(PLUS),size=(2000,len(PLUS)),dtype=np.int32)
     for code in TARGET:
         for role in ("Final","Best"):
@@ -74,7 +74,7 @@ def summarize():
                 a,b=sum(x),sum(y)
                 m,n=int(a.sum()),int(b.sum())
                 ka,kb=a[idx].sum(1),b[idx].sum(1)
-                ci=np.percentile(ka[kb>0]/kb[kb>0],[2.5,97.5]).tolist() if n else [None,None]
+                ci=np.percentile(ka[kb>0]/kb[kb>0],[2.5,97.5]).tolist() if 0<m<n else [None,None]
                 shares=[r["share"] for r in records if r["n"]]
                 sd=pstdev(shares) if len(shares)==3 else None
                 row=dict(method=code,role=role,run="all",step=None,metric=key,count=m,n=n,share=m/n if n else None,
@@ -83,6 +83,8 @@ def summarize():
                 def cell(r):
                     if not r["n"]:
                         return "0/0 ―"
+                    if r["low"] is None:
+                        return f'{r["count"]}/{r["n"]} {100*r["share"]:.2f} [―]'
                     return f'{r["count"]}/{r["n"]} {100*r["share"]:.2f} [{100*r["low"]:.2f}, {100*r["high"]:.2f}]'
                 panel.append([{"clear":"突破","perfect":"無傷"}.get(key,key),*map(cell,records),cell(row),100*sd if sd!=None else None])
             lines.extend([f"## {code} {role}　件数と率（%）",md("指標 S1 S2 S3 合計 SD",panel)])
