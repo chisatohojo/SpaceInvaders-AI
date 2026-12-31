@@ -1,6 +1,14 @@
 # SpaceInvaders-AI
 
-Atari 2600 版 Space Invaders の既存 ALE 環境を使い、ゲームの得点と連続面突破を比較する実験プロジェクトです。Phase 2.11終了時点で累計正式学習は1億5,000万手です。ROM、動画、仮想環境は Git に含めません。
+Atari 2600 版 Space Invaders の既存 ALE 環境を使い、ゲームの得点と連続面突破を比較する実験プロジェクトです。Phase 2.12終了時点で累計正式学習は1億8,000万手です。ROM、動画、仮想環境は Git に含めません。
+
+## Phase 2.12　終盤在庫に応じた適応型層化再生
+
+終盤経験の在庫比率を2倍または4倍にして抽出する方式を各1,500万手学習しました。最大再利用は固定20%方式の3,658回から、適応型2倍で37回、4倍で59回まで減りました。検証Bestの独立耐久平均とS+第1面突破率は均等抽出が最高で、490.55点、83/3,000試合でした。
+
+**[研究記録](research/phase212/README.md)** ｜ [S+比較図](research/phase212/comparison.svg) ｜ [画面端の行動](research/phase212/edge.md) ｜ [8方式の総括表](research/phase212/history.md) ｜ [起動方法](phase212/README.md)
+
+`watch_network_phase212.bat` で観戦を開始。Eで端の注意表示を切り替えます。[新規モデルの66体撃破](research/phase212/replays/independent_kills.json) はF6で第2面残り6体へジャンプできます。
 
 ## Phase 2.11　終盤経験の層化再生
 

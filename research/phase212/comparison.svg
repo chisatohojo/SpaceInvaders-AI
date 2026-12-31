@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 850" width="1160" height="850">
+<rect width="1160" height="850" fill="#f5f8fb"/><g font-family="Meiryo, sans-serif" fill="#112b40">
+<text x="44" y="48" fill="#112b40" font-size="26" font-weight="700">第1面の攻略を「30体まで」と「残り6体」に分ける</text>
+<text x="44" y="84" fill="#112b40" font-size="16" font-weight="400">S+   /   1モデルあたり共通1,000試合　・　点は3モデル合計の割合　・　横線はゲームseedによる95%区間</text>
+<text x="184" y="138" fill="#112b40" font-size="20" font-weight="700">30体到達率</text>
+<path d="M184 185V760" stroke="#d7e1ea"/>
+<text x="178" y="171" fill="#112b40" font-size="14" font-weight="400">0%</text>
+<path d="M279 185V760" stroke="#d7e1ea"/>
+<text x="273" y="171" fill="#112b40" font-size="14" font-weight="400">20%</text>
+<path d="M374 185V760" stroke="#d7e1ea"/>
+<text x="368" y="171" fill="#112b40" font-size="14" font-weight="400">40%</text>
+<text x="44" y="221" fill="#214f99" font-size="17" font-weight="700">Final   E0</text>
+<path d="M246.7 215H258.575" stroke="#214f99" stroke-width="3"/><circle cx="252.55833333333334" cy="215" r="6" fill="#214f99"/>
+<text x="388" y="221" fill="#214f99" font-size="16" font-weight="700">14.43%</text>
+<text x="44" y="263" fill="#008067" font-size="17" font-weight="700">Final   E1</text>
+<path d="M239.41666666666669 257H250.34166666666667" stroke="#008067" stroke-width="3"/><circle cx="244.95833333333334" cy="257" r="6" fill="#008067"/>
+<text x="388" y="263" fill="#008067" font-size="16" font-weight="700">12.83%</text>
+<text x="44" y="305" fill="#ba561a" font-size="17" font-weight="700">Final   E2</text>
+<path d="M227.7 299H237.99166666666667" stroke="#ba561a" stroke-width="3"/><circle cx="232.60833333333335" cy="299" r="6" fill="#ba561a"/>
+<text x="388" y="305" fill="#ba561a" font-size="16" font-weight="700">10.23%</text>
+<text x="44" y="347" fill="#cb3561" font-size="17" font-weight="700">Final   E3</text>
+<path d="M250.65437500000002 341H262.69166666666666" stroke="#cb3561" stroke-width="3"/><circle cx="256.675" cy="341" r="6" fill="#cb3561"/>
+<text x="388" y="347" fill="#cb3561" font-size="16" font-weight="700">15.30%</text>
+<text x="44" y="389" fill="#00749b" font-size="17" font-weight="700">Final   E4</text>
+<path d="M235.14166666666665 383H246.38333333333333" stroke="#00749b" stroke-width="3"/><circle cx="240.68333333333334" cy="383" r="6" fill="#00749b"/>
+<text x="388" y="389" fill="#00749b" font-size="16" font-weight="700">11.93%</text>
+<text x="44" y="431" fill="#8451a5" font-size="17" font-weight="700">Final   P1</text>
+<path d="M320.0083333333333 425H332.83729166666666" stroke="#8451a5" stroke-width="3"/><circle cx="326.3416666666667" cy="425" r="6" fill="#8451a5"/>
+<text x="388" y="431" fill="#8451a5" font-size="16" font-weight="700">29.97%</text>
+<text x="44" y="513" fill="#214f99" font-size="17" font-weight="700">Best   E0</text>
+<path d="M295.94166666666666 507H310.5083333333333" stroke="#214f99" stroke-width="3"/><circle cx="303.06666666666666" cy="507" r="6" fill="#214f99"/>
+<text x="388" y="513" fill="#214f99" font-size="16" font-weight="700">25.07%</text>
+<text x="44" y="555" fill="#008067" font-size="17" font-weight="700">Best   E1</text>
+<path d="M264.9083333333333 549H277.41666666666663" stroke="#008067" stroke-width="3"/><circle cx="271.0833333333333" cy="549" r="6" fill="#008067"/>
+<text x="388" y="555" fill="#008067" font-size="16" font-weight="700">18.33%</text>
+<text x="44" y="597" fill="#ba561a" font-size="17" font-weight="700">Best   E2</text>
+<path d="M228.01666666666665 591H238.78333333333333" stroke="#ba561a" stroke-width="3"/><circle cx="233.39999999999998" cy="591" r="6" fill="#ba561a"/>
+<text x="388" y="597" fill="#ba561a" font-size="16" font-weight="700">10.40%</text>
+<text x="44" y="639" fill="#cb3561" font-size="17" font-weight="700">Best   E3</text>
+<path d="M274.25 633H288.5" stroke="#cb3561" stroke-width="3"/><circle cx="281.375" cy="633" r="6" fill="#cb3561"/>
+<text x="388" y="639" fill="#cb3561" font-size="16" font-weight="700">20.50%</text>
+<text x="44" y="681" fill="#00749b" font-size="17" font-weight="700">Best   E4</text>
+<path d="M250.34166666666667 675H262.05833333333334" stroke="#00749b" stroke-width="3"/><circle cx="256.04166666666663" cy="675" r="6" fill="#00749b"/>
+<text x="388" y="681" fill="#00749b" font-size="16" font-weight="700">15.17%</text>
+<text x="44" y="723" fill="#8451a5" font-size="17" font-weight="700">Best   P1</text>
+<path d="M321.27104166666663 717H333.625" stroke="#8451a5" stroke-width="3"/><circle cx="327.45" cy="717" r="6" fill="#8451a5"/>
+<text x="388" y="723" fill="#8451a5" font-size="16" font-weight="700">30.20%</text>
+<text x="507" y="138" fill="#112b40" font-size="20" font-weight="700">到達後の突破率</text>
+<path d="M507 185V760" stroke="#d7e1ea"/>
+<text x="501" y="171" fill="#112b40" font-size="14" font-weight="400">0%</text>
+<path d="M602 185V760" stroke="#d7e1ea"/>
+<text x="596" y="171" fill="#112b40" font-size="14" font-weight="400">10%</text>
+<path d="M697 185V760" stroke="#d7e1ea"/>
+<text x="691" y="171" fill="#112b40" font-size="14" font-weight="400">20%</text>
+<path d="M532.7918552036199 215H569.9171465591708" stroke="#214f99" stroke-width="3"/><circle cx="550.8799076212471" cy="215" r="6" fill="#214f99"/>
+<text x="711" y="221" fill="#214f99" font-size="16" font-weight="700">4.62%</text>
+<path d="M531.0476038644263 257H570.0105018051447" stroke="#008067" stroke-width="3"/><circle cx="548.9480519480519" cy="257" r="6" fill="#008067"/>
+<text x="711" y="263" fill="#008067" font-size="16" font-weight="700">4.42%</text>
+<path d="M524.8111127336449 299H565.6093869365927" stroke="#ba561a" stroke-width="3"/><circle cx="544.1335504885993" cy="299" r="6" fill="#ba561a"/>
+<text x="711" y="305" fill="#ba561a" font-size="16" font-weight="700">3.91%</text>
+<path d="M534.62709357023 341H572.177732079906" stroke="#cb3561" stroke-width="3"/><circle cx="552.5337690631808" cy="341" r="6" fill="#cb3561"/>
+<text x="711" y="347" fill="#cb3561" font-size="16" font-weight="700">4.79%</text>
+<path d="M527.5960066953611 383H568.9565217391304" stroke="#00749b" stroke-width="3"/><circle cx="546.804469273743" cy="383" r="6" fill="#00749b"/>
+<text x="711" y="389" fill="#00749b" font-size="16" font-weight="700">4.19%</text>
+<path d="M526.7911247261775 425H547.8749035295328" stroke="#8451a5" stroke-width="3"/><circle cx="536.5884315906562" cy="425" r="6" fill="#8451a5"/>
+<text x="711" y="431" fill="#8451a5" font-size="16" font-weight="700">3.11%</text>
+<path d="M590.8235294117648 507H633.1818014731872" stroke="#214f99" stroke-width="3"/><circle cx="611.8537234042553" cy="507" r="6" fill="#214f99"/>
+<text x="711" y="513" fill="#214f99" font-size="16" font-weight="700">11.04%</text>
+<path d="M548.0792339101691 549H585.8903403536125" stroke="#008067" stroke-width="3"/><circle cx="565.7272727272727" cy="549" r="6" fill="#008067"/>
+<text x="711" y="555" fill="#008067" font-size="16" font-weight="700">6.18%</text>
+<path d="M547.3025216832638 591H602.3369947856593" stroke="#ba561a" stroke-width="3"/><circle cx="573.9871794871794" cy="591" r="6" fill="#ba561a"/>
+<text x="711" y="597" fill="#ba561a" font-size="16" font-weight="700">7.05%</text>
+<path d="M541.5721015535098 633H575.9274447949526" stroke="#cb3561" stroke-width="3"/><circle cx="557.9756097560976" cy="633" r="6" fill="#cb3561"/>
+<text x="711" y="639" fill="#cb3561" font-size="16" font-weight="700">5.37%</text>
+<path d="M536.0377196487523 675H575.4723323775243" stroke="#00749b" stroke-width="3"/><circle cx="555.021978021978" cy="675" r="6" fill="#00749b"/>
+<text x="711" y="681" fill="#00749b" font-size="16" font-weight="700">5.05%</text>
+<path d="M525.2102644777365 717H546.2665239240041" stroke="#8451a5" stroke-width="3"/><circle cx="535.3112582781457" cy="717" r="6" fill="#8451a5"/>
+<text x="711" y="723" fill="#8451a5" font-size="16" font-weight="700">2.98%</text>
+<text x="830" y="138" fill="#112b40" font-size="20" font-weight="700">全試合の突破率</text>
+<path d="M830 185V760" stroke="#d7e1ea"/>
+<text x="824" y="171" fill="#112b40" font-size="14" font-weight="400">0%</text>
+<path d="M925 185V760" stroke="#d7e1ea"/>
+<text x="919" y="171" fill="#112b40" font-size="14" font-weight="400">2%</text>
+<path d="M1020 185V760" stroke="#d7e1ea"/>
+<text x="1014" y="171" fill="#112b40" font-size="14" font-weight="400">4%</text>
+<path d="M849.0 215H875.9166666666666" stroke="#214f99" stroke-width="3"/><circle cx="861.6666666666666" cy="215" r="6" fill="#214f99"/>
+<text x="1034" y="221" fill="#214f99" font-size="16" font-weight="700">0.67%</text>
+<path d="M845.8333333333334 257H869.5833333333334" stroke="#008067" stroke-width="3"/><circle cx="856.9166666666666" cy="257" r="6" fill="#008067"/>
+<text x="1034" y="263" fill="#008067" font-size="16" font-weight="700">0.57%</text>
+<path d="M839.5 299H860.0833333333334" stroke="#ba561a" stroke-width="3"/><circle cx="849.0" cy="299" r="6" fill="#ba561a"/>
+<text x="1034" y="305" fill="#ba561a" font-size="16" font-weight="700">0.40%</text>
+<path d="M850.5833333333334 341H880.6666666666666" stroke="#cb3561" stroke-width="3"/><circle cx="864.8333333333334" cy="341" r="6" fill="#cb3561"/>
+<text x="1034" y="347" fill="#cb3561" font-size="16" font-weight="700">0.73%</text>
+<path d="M842.6666666666666 383H866.4166666666666" stroke="#00749b" stroke-width="3"/><circle cx="853.75" cy="383" r="6" fill="#00749b"/>
+<text x="1034" y="389" fill="#00749b" font-size="16" font-weight="700">0.50%</text>
+<path d="M860.0833333333334 425H891.75" stroke="#8451a5" stroke-width="3"/><circle cx="874.3333333333334" cy="425" r="6" fill="#8451a5"/>
+<text x="1034" y="431" fill="#8451a5" font-size="16" font-weight="700">0.93%</text>
+<path d="M932.9166666666667 507H989.9166666666666" stroke="#214f99" stroke-width="3"/><circle cx="961.4166666666666" cy="507" r="6" fill="#214f99"/>
+<text x="1034" y="513" fill="#214f99" font-size="16" font-weight="700">2.77%</text>
+<path d="M868.0 549H901.25" stroke="#008067" stroke-width="3"/><circle cx="883.8333333333334" cy="549" r="6" fill="#008067"/>
+<text x="1034" y="555" fill="#008067" font-size="16" font-weight="700">1.13%</text>
+<path d="M850.5833333333334 591H880.6666666666666" stroke="#ba561a" stroke-width="3"/><circle cx="864.8333333333334" cy="591" r="6" fill="#ba561a"/>
+<text x="1034" y="597" fill="#ba561a" font-size="16" font-weight="700">0.73%</text>
+<path d="M864.8333333333334 633H902.8333333333334" stroke="#cb3561" stroke-width="3"/><circle cx="882.25" cy="633" r="6" fill="#cb3561"/>
+<text x="1034" y="639" fill="#cb3561" font-size="16" font-weight="700">1.10%</text>
+<path d="M852.1666666666666 675H882.25" stroke="#00749b" stroke-width="3"/><circle cx="866.4166666666666" cy="675" r="6" fill="#00749b"/>
+<text x="1034" y="681" fill="#00749b" font-size="16" font-weight="700">0.77%</text>
+<path d="M856.9166666666666 717H890.1666666666666" stroke="#8451a5" stroke-width="3"/><circle cx="872.75" cy="717" r="6" fill="#8451a5"/>
+<text x="1034" y="723" fill="#8451a5" font-size="16" font-weight="700">0.90%</text>
+<text x="44" y="796" fill="#112b40" font-size="16" font-weight="400">Final は500万手。Best は検証20試合の平均点で選択。各列の目盛りは異なる。</text>
+</g></svg>

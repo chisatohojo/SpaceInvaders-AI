@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 990" width="1080" height="990">
+<rect width="100%" height="100%" fill="#f5f7f9"/>
+<g font-family="Segoe UI, Meiryo, sans-serif" fill="#12243d">
+<text x="36" y="35" font-size="22" text-anchor="start" font-weight="bold">S+ 画面端の行動　Best</text>
+<polyline points="45.0,69.0 91.0,69.0" fill="none" stroke="#214f99" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="99" y="74" font-size="15" text-anchor="start" font-weight="normal">M1-E0</text>
+<polyline points="211.0,69.0 257.0,69.0" fill="none" stroke="#008067" stroke-width="3" stroke-linejoin="round"/>
+<text x="265" y="74" font-size="15" text-anchor="start" font-weight="normal">M1-E1</text>
+<polyline points="377.0,69.0 423.0,69.0" fill="none" stroke="#ba561a" stroke-width="3" stroke-linejoin="round"/>
+<text x="431" y="74" font-size="15" text-anchor="start" font-weight="normal">M1-E2</text>
+<polyline points="543.0,69.0 589.0,69.0" fill="none" stroke="#cb3561" stroke-width="3" stroke-linejoin="round"/>
+<text x="597" y="74" font-size="15" text-anchor="start" font-weight="normal">M1-E3</text>
+<polyline points="709.0,69.0 755.0,69.0" fill="none" stroke="#00749b" stroke-width="3" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<text x="763" y="74" font-size="15" text-anchor="start" font-weight="normal">M1-E4</text>
+<polyline points="875.0,69.0 921.0,69.0" fill="none" stroke="#8451a5" stroke-width="3" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<text x="929" y="74" font-size="15" text-anchor="start" font-weight="normal">M1-P1</text>
+<text x="37" y="122" font-size="17" text-anchor="start" font-weight="bold">端で外向きを選択した率</text>
+<polyline points="98.0,356.0 1022.0,356.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="361.0" font-size="13" text-anchor="end" font-weight="normal">0%</text>
+<polyline points="98.0,304.2 1022.0,304.2" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="309.25" font-size="13" text-anchor="end" font-weight="normal">25%</text>
+<polyline points="98.0,252.5 1022.0,252.5" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="257.5" font-size="13" text-anchor="end" font-weight="normal">50%</text>
+<polyline points="98.0,200.8 1022.0,200.8" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="205.75" font-size="13" text-anchor="end" font-weight="normal">75%</text>
+<polyline points="98.0,149.0 1022.0,149.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="154.0" font-size="13" text-anchor="end" font-weight="normal">100%</text>
+<text x="98.0" y="380" font-size="13" text-anchor="middle" font-weight="normal">序盤</text>
+<text x="560.0" y="380" font-size="13" text-anchor="middle" font-weight="normal">中盤</text>
+<text x="1022.0" y="380" font-size="13" text-anchor="middle" font-weight="normal">終盤</text>
+<polyline points="98.0,213.5 560.0,247.8 1022.0,272.9" fill="none" stroke="#214f99" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<circle cx="98.0" cy="213.5" r="3" fill="#214f99"/>
+<circle cx="560.0" cy="247.8" r="3" fill="#214f99"/>
+<circle cx="1022.0" cy="272.9" r="3" fill="#214f99"/>
+<polyline points="98.0,241.6 560.0,222.5 1022.0,189.9" fill="none" stroke="#008067" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="241.6" r="3" fill="#008067"/>
+<circle cx="560.0" cy="222.5" r="3" fill="#008067"/>
+<circle cx="1022.0" cy="189.9" r="3" fill="#008067"/>
+<polyline points="98.0,201.3 560.0,232.6 1022.0,233.6" fill="none" stroke="#ba561a" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="201.3" r="3" fill="#ba561a"/>
+<circle cx="560.0" cy="232.6" r="3" fill="#ba561a"/>
+<circle cx="1022.0" cy="233.6" r="3" fill="#ba561a"/>
+<polyline points="98.0,237.4 560.0,220.4 1022.0,216.2" fill="none" stroke="#cb3561" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="237.4" r="3" fill="#cb3561"/>
+<circle cx="560.0" cy="220.4" r="3" fill="#cb3561"/>
+<circle cx="1022.0" cy="216.2" r="3" fill="#cb3561"/>
+<polyline points="98.0,206.0 560.0,202.1 1022.0,223.8" fill="none" stroke="#00749b" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<circle cx="98.0" cy="206.0" r="3" fill="#00749b"/>
+<circle cx="560.0" cy="202.1" r="3" fill="#00749b"/>
+<circle cx="1022.0" cy="223.8" r="3" fill="#00749b"/>
+<polyline points="98.0,240.4 560.0,201.0 1022.0,239.8" fill="none" stroke="#8451a5" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<circle cx="98.0" cy="240.4" r="3" fill="#8451a5"/>
+<circle cx="560.0" cy="201.0" r="3" fill="#8451a5"/>
+<circle cx="1022.0" cy="239.8" r="3" fill="#8451a5"/>
+<text x="37" y="416" font-size="17" text-anchor="start" font-weight="bold">端での推定命中率</text>
+<polyline points="98.0,650.0 1022.0,650.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="655.0" font-size="13" text-anchor="end" font-weight="normal">0%</text>
+<polyline points="98.0,598.2 1022.0,598.2" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="603.25" font-size="13" text-anchor="end" font-weight="normal">25%</text>
+<polyline points="98.0,546.5 1022.0,546.5" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="551.5" font-size="13" text-anchor="end" font-weight="normal">50%</text>
+<polyline points="98.0,494.8 1022.0,494.8" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="499.75" font-size="13" text-anchor="end" font-weight="normal">75%</text>
+<polyline points="98.0,443.0 1022.0,443.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="448.0" font-size="13" text-anchor="end" font-weight="normal">100%</text>
+<text x="98.0" y="674" font-size="13" text-anchor="middle" font-weight="normal">序盤</text>
+<text x="560.0" y="674" font-size="13" text-anchor="middle" font-weight="normal">中盤</text>
+<text x="1022.0" y="674" font-size="13" text-anchor="middle" font-weight="normal">終盤</text>
+<polyline points="98.0,511.8 560.0,570.7 1022.0,585.4" fill="none" stroke="#214f99" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<circle cx="98.0" cy="511.8" r="3" fill="#214f99"/>
+<circle cx="560.0" cy="570.7" r="3" fill="#214f99"/>
+<circle cx="1022.0" cy="585.4" r="3" fill="#214f99"/>
+<polyline points="98.0,506.6 560.0,566.9 1022.0,606.5" fill="none" stroke="#008067" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="506.6" r="3" fill="#008067"/>
+<circle cx="560.0" cy="566.9" r="3" fill="#008067"/>
+<circle cx="1022.0" cy="606.5" r="3" fill="#008067"/>
+<polyline points="98.0,537.7 560.0,570.4 1022.0,596.8" fill="none" stroke="#ba561a" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="537.7" r="3" fill="#ba561a"/>
+<circle cx="560.0" cy="570.4" r="3" fill="#ba561a"/>
+<circle cx="1022.0" cy="596.8" r="3" fill="#ba561a"/>
+<polyline points="98.0,510.6 560.0,570.5 1022.0,604.0" fill="none" stroke="#cb3561" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="510.6" r="3" fill="#cb3561"/>
+<circle cx="560.0" cy="570.5" r="3" fill="#cb3561"/>
+<circle cx="1022.0" cy="604.0" r="3" fill="#cb3561"/>
+<polyline points="98.0,528.0 560.0,579.1 1022.0,584.3" fill="none" stroke="#00749b" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<circle cx="98.0" cy="528.0" r="3" fill="#00749b"/>
+<circle cx="560.0" cy="579.1" r="3" fill="#00749b"/>
+<circle cx="1022.0" cy="584.3" r="3" fill="#00749b"/>
+<polyline points="98.0,514.7 560.0,533.0 1022.0,576.6" fill="none" stroke="#8451a5" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<circle cx="98.0" cy="514.7" r="3" fill="#8451a5"/>
+<circle cx="560.0" cy="533.0" r="3" fill="#8451a5"/>
+<circle cx="1022.0" cy="576.6" r="3" fill="#8451a5"/>
+<text x="37" y="710" font-size="17" text-anchor="start" font-weight="bold">外向きと内向きの最大Q差</text>
+<polyline points="98.0,944.0 1022.0,944.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="949.0" font-size="13" text-anchor="end" font-weight="normal">0.00</text>
+<polyline points="98.0,892.2 1022.0,892.2" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="897.25" font-size="13" text-anchor="end" font-weight="normal">0.33</text>
+<polyline points="98.0,840.5 1022.0,840.5" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="845.5" font-size="13" text-anchor="end" font-weight="normal">0.65</text>
+<polyline points="98.0,788.8 1022.0,788.8" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="793.75" font-size="13" text-anchor="end" font-weight="normal">0.98</text>
+<polyline points="98.0,737.0 1022.0,737.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="742.0" font-size="13" text-anchor="end" font-weight="normal">1.30</text>
+<text x="98.0" y="968" font-size="13" text-anchor="middle" font-weight="normal">序盤</text>
+<text x="560.0" y="968" font-size="13" text-anchor="middle" font-weight="normal">中盤</text>
+<text x="1022.0" y="968" font-size="13" text-anchor="middle" font-weight="normal">終盤</text>
+<polyline points="98.0,861.9 560.0,920.7 1022.0,922.4" fill="none" stroke="#214f99" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<circle cx="98.0" cy="861.9" r="3" fill="#214f99"/>
+<circle cx="560.0" cy="920.7" r="3" fill="#214f99"/>
+<circle cx="1022.0" cy="922.4" r="3" fill="#214f99"/>
+<polyline points="98.0,885.8 560.0,917.6 1022.0,888.3" fill="none" stroke="#008067" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="885.8" r="3" fill="#008067"/>
+<circle cx="560.0" cy="917.6" r="3" fill="#008067"/>
+<circle cx="1022.0" cy="888.3" r="3" fill="#008067"/>
+<polyline points="98.0,893.2 560.0,933.4 1022.0,933.4" fill="none" stroke="#ba561a" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="893.2" r="3" fill="#ba561a"/>
+<circle cx="560.0" cy="933.4" r="3" fill="#ba561a"/>
+<circle cx="1022.0" cy="933.4" r="3" fill="#ba561a"/>
+<polyline points="98.0,853.1 560.0,910.6 1022.0,907.5" fill="none" stroke="#cb3561" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="853.1" r="3" fill="#cb3561"/>
+<circle cx="560.0" cy="910.6" r="3" fill="#cb3561"/>
+<circle cx="1022.0" cy="907.5" r="3" fill="#cb3561"/>
+<polyline points="98.0,889.7 560.0,918.4 1022.0,916.2" fill="none" stroke="#00749b" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<circle cx="98.0" cy="889.7" r="3" fill="#00749b"/>
+<circle cx="560.0" cy="918.4" r="3" fill="#00749b"/>
+<circle cx="1022.0" cy="916.2" r="3" fill="#00749b"/>
+<polyline points="98.0,845.7 560.0,747.3 1022.0,921.2" fill="none" stroke="#8451a5" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<circle cx="98.0" cy="845.7" r="3" fill="#8451a5"/>
+<circle cx="560.0" cy="747.3" r="3" fill="#8451a5"/>
+<circle cx="1022.0" cy="921.2" r="3" fill="#8451a5"/>
+</g></svg>

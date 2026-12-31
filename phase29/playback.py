@@ -128,14 +128,6 @@ class Playback:
                 self.scales[k]=np.maximum(np.percentile(abs(data),95,axis=0),1e-6)
                 power=sum((w*w).sum(axis=0) for src,dst,w in self.links if src==k)
                 self.order[k]=np.argsort(-data.std(axis=0)*np.sqrt(power),kind="stable")
-        self.outward=[]
-        streak=side=0
-        for r,act in zip(self.ram,self.actions,strict=True):
-            x=int(r[28])
-            outward=(x==35 and act in (2,4)) or (x==117 and act in (3,5))
-            streak=(streak+1 if side==x else 1) if outward else 0
-            self.outward.append(streak)
-            side=x
         self.reset()
         self.seek(1)
 
@@ -145,6 +137,8 @@ class Playback:
         self.stage=1
         self.previous=self.image=self.ale.getScreenRGB().copy()
         self.left=int(self.ale.getRAM()[17])
+        self.x=int(self.ale.getRAM()[28])
+        self.out_frames=0
 
     def jumps(self):
         if self.landmarks is not None:
@@ -195,7 +189,14 @@ class Playback:
                 img=self.ale.getScreenRGB().copy()
                 self.image=np.maximum(self.previous,img)
                 self.previous=img
-            left=int(self.ale.getRAM()[17])
+            ram=self.ale.getRAM()
+            left=int(ram[17])
+            # End the visual warning immediately when the player moves or respawns.
+            x=int(ram[28])
+            a=self.actions[index]
+            outward=(x==35 and a in (2,4)) or (x==117 and a in (3,5))
+            self.out_frames=self.out_frames+1 if outward and self.x==x==self.ram[index][28] else 0
+            self.x=x
             self.clears+=int(self.left>0 and left==0)
             self.stage+=int(self.left==0 and left>0)
             if left!=self.left:
@@ -203,9 +204,6 @@ class Playback:
             self.left=left
             self.kills=36*self.clears+(36-left if left else 0)
         self.index=(self.frame-1)//4
-        self.x=int(self.ale.getRAM()[28])
-        streak=self.outward[self.index]
-        self.out_frames=4*(streak-1)+(self.frame-1)%4+1 if streak else 0
         self.action=self.actions[self.index]
         self.values=self.layers[self.index] if self.net else None
         if self.frame==self.frames and self.score!=self.expected:

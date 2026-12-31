@@ -14,6 +14,17 @@ from .progress import Progress
 def main():
     p=Progress(True,formal=True)
     p.data["states"]=dict.fromkeys(RUNS,"完了")
+    try:
+        verify(p)
+    except (InterruptedError,MemoryError,KeyboardInterrupt):
+        p.write(force=True,state="中断",task="追加監査を安全停止　再開時は verify を再実行")
+        raise
+    except Exception:
+        p.write(force=True,state="異常終了",task="追加監査の照合エラー")
+        raise
+
+
+def verify(p):
     rows=[]
     p.stage(0,3,"完全復元","重み・Adam・全環境を照合",len(RUNS))
     for run,seed in RUNS.items():
@@ -25,6 +36,8 @@ def main():
             for x,y in zip(weights(model(run,step)),weights(model(run.replace(run[3:5],"E0"),step)),strict=True):
                 assert all(np.array_equal(a,b) for a,b in zip(x,y,strict=True))
         rows.append(dict(item,initial_matches_uniform=True))
+        import gc
+        gc.collect()
         p.tick(len(rows))
     p.stage(1,3,"行動列","全評価のハッシュと記録を確認",len(ALL))
     audits=read(RESULT/"audit.json")
