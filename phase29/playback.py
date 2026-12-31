@@ -56,6 +56,8 @@ class Playback:
         self.since=0
         if self.name[3:5] in ("E1","E2"):
             self.method=f"層化抽出   目標 {10*int(self.name[4])}%   実測 ―"
+        if self.name[3:5] in ("E3","E4"):
+            self.method=f"適応型 {2 if self.name[4]=='3' else 4}倍   在庫 ―   実測 ―"
         if self.name[3:5]=="E0":
             self.method="均等抽出"
         self.landmarks=None
@@ -75,9 +77,11 @@ class Playback:
                 if "late_target" in params:
                     rate=f"{float(params['observed']):.2%}" if int(self.model.stem)>10000 else "―"
                     self.method=f"層化抽出   目標 {float(params['late_target']):.0%}   実測 {rate}"
+                if "multiplier" in params:
+                    self.method=f"適応型 {int(params['multiplier'])}倍   在庫 {float(params['stock']):.2%}   実測 {rate}"
             self.step=int(self.model.stem)
             home=self.model.parent
-            if self.name[3:5] not in ("E1","E2"):
+            if self.name[3:5] not in ("E1","E2","E3","E4"):
                 # Legacy PER archived actual draws per 100k. Uniform recorded no counts.
                 blocks=[b for b in read(home/"per.json",[]) if b["step"]<=self.step]
                 draws=sum(b["draws"] for b in blocks)
@@ -124,6 +128,14 @@ class Playback:
                 self.scales[k]=np.maximum(np.percentile(abs(data),95,axis=0),1e-6)
                 power=sum((w*w).sum(axis=0) for src,dst,w in self.links if src==k)
                 self.order[k]=np.argsort(-data.std(axis=0)*np.sqrt(power),kind="stable")
+        self.outward=[]
+        streak=side=0
+        for r,act in zip(self.ram,self.actions,strict=True):
+            x=int(r[28])
+            outward=(x==35 and act in (2,4)) or (x==117 and act in (3,5))
+            streak=(streak+1 if side==x else 1) if outward else 0
+            self.outward.append(streak)
+            side=x
         self.reset()
         self.seek(1)
 
@@ -191,6 +203,9 @@ class Playback:
             self.left=left
             self.kills=36*self.clears+(36-left if left else 0)
         self.index=(self.frame-1)//4
+        self.x=int(self.ale.getRAM()[28])
+        streak=self.outward[self.index]
+        self.out_frames=4*(streak-1)+(self.frame-1)%4+1 if streak else 0
         self.action=self.actions[self.index]
         self.values=self.layers[self.index] if self.net else None
         if self.frame==self.frames and self.score!=self.expected:

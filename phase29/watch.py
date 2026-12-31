@@ -15,7 +15,7 @@ def pick(model):
     root.withdraw()
     try:
         return askopenfilename(parent=root,title="モデル選択" if model else "リプレイ選択",
-            initialdir=str(Path("research").resolve()),filetypes=[("Phase 2.7–2.11","*.npz" if model else "*.json")])
+            initialdir=str(Path("research").resolve()),filetypes=[("Phase 2.7–2.12","*.npz" if model else "*.json")])
     finally:
         root.destroy()
 
@@ -88,6 +88,8 @@ def play(path,seed=None,seconds=None,shot=None):
                     pos=t.jumps()[jump]
                     paused=True
                     c.help=False
+                if k==pg.K_e:
+                    c.edge_info=not c.edge_info
                 if k==pg.K_f:
                     full=not full
                     window=pg.display.set_mode((0,0) if full else size,pg.FULLSCREEN if full else pg.RESIZABLE)
@@ -153,6 +155,7 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("path",type=Path,nargs="?")
     parser.add_argument("--latest",action="store_true")
+    parser.add_argument("--adaptive",action="store_true")
     parser.add_argument("--strata",action="store_true")
     parser.add_argument("--alpha",action="store_true")
     parser.add_argument("--seed",type=int)
@@ -162,6 +165,10 @@ def main():
     lock=viewer_lock(WORK/"viewer.lock")
     if lock is not None:
         try:
+            if args.adaptive and not args.path:
+                choices=[Path("research/phase212/replays")/(k+".json") for k in
+                         ("E4_long_edge","E3_long_edge","E4_cleared","E3_cleared")]
+                args.path=next((f for f in choices if f.exists()),Path("research/phase210/replays/matched_P1.json"))
             play(args.path or ("research/phase210/replays/matched_P1.json" if args.strata else default(args.latest,args.alpha)),args.seed,args.seconds,args.shot)
         finally:
             pg.quit()

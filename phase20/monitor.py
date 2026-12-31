@@ -75,7 +75,8 @@ def display(d, surface, fonts):
     if not analysis and states.get(run)=="完了":
         fraction=1
     count=len(states)
-    strata=d.get("phase")=="2.11"
+    adaptive=d.get("phase")=="2.12"
+    strata=d.get("phase")=="2.11" or adaptive
     sweep=d.get("phase")=="2.10" or strata
     per=d.get("phase")=="2.9" or sweep
     duel=d.get("phase")=="2.8" or per
@@ -116,7 +117,8 @@ def display(d, surface, fonts):
         title="Phase 2.10   /   Dueling DDQN    α 比較"
     if strata:
         method={"E0":"均等抽出","E1":"層化再生 10%","E2":"層化再生 20%","P1":"PER α=0.6"}
-        title="Phase 2.11   /   "+method.get(d.get("replay_id"),"終盤の層化再生")
+        method.update(E3="適応型 2倍",E4="適応型 4倍")
+        title=("Phase 2.12   /   " if adaptive else "Phase 2.11   /   ")+method.get(d.get("replay_id"),"終盤の層化再生")
     text(title,298 if long_run else 279,15,17,MUTED,True)
     text(datetime.now(JST).strftime("%Y/%m/%d   %H:%M:%S   JST"),995,17,14,MUTED,right=True)
     rect(24,53,972,135,PANEL)
@@ -149,7 +151,12 @@ def display(d, surface, fonts):
     text("残り  "+duration(d.get("remaining")),265,278)
     text("終了予定  "+eta(d,"remaining"),500,278)
     text(fmt("speed",",.0f"," 手/秒"),975,276,17,BLUE,True,True)
-    if strata:
+    if adaptive:
+        text("終盤  設定 "+fmt("multiplier",".0f","倍")+"  在庫 "+fmt("late_count")+"件 "+fmt("stock",".2%")+
+             "  目標 "+fmt("current_goal",".2%")+"  実測 "+fmt("observed",".2%")+"  実効 "+fmt("lift",".2f","倍")+
+             "  再利用 平均 "+fmt("reuse",".1f")+" 最大 "+fmt("max_reuse")+"  0件 "+fmt("zero_rate",".1%")+
+             "  勾配 "+fmt("grad_norm",".2f"),25,337,13,BLUE,True)
+    elif strata:
         text("終盤  目標 "+fmt("late_target",".0%")+"   在庫 "+fmt("late_count")+"件 "+fmt("stock",".2%")+
              "   抽出 "+fmt("observed",".2%")+"   倍率 "+fmt("lift",".2f")+"   不足 "+fmt("shortage",".2%")+
              "   再利用 "+fmt("reuse",".1f")+"回    勾配 "+fmt("grad_norm",".2f"),25,337,14,BLUE,True)
@@ -254,7 +261,7 @@ def main():
             now=time.monotonic()
             if now>=due:
                 try:
-                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS,TEMPORAL_STATUS,LR_STATUS,Path("outputs/phase27/progress.json"),Path("outputs/phase28/progress.json"),Path("outputs/phase29/progress.json"),Path("outputs/phase210/progress.json"),Path("outputs/phase211/progress.json")),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
+                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS,TEMPORAL_STATUS,LR_STATUS,Path("outputs/phase27/progress.json"),Path("outputs/phase28/progress.json"),Path("outputs/phase29/progress.json"),Path("outputs/phase210/progress.json"),Path("outputs/phase211/progress.json"),Path("outputs/phase212/progress.json")),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
                     data=read(path,{})
                 except (OSError,ValueError):
                     pass

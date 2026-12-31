@@ -52,6 +52,7 @@ class Canvas:
         self.shift=0
         self.graph=True
         self.chart=162
+        self.edge_info=True
         self.only=self.numbers=self.help=False
 
     def text(self,s,x,y,n=20,c=WHITE,bold=False,align=0):
@@ -215,7 +216,7 @@ class Canvas:
         self.screen.fill(BG)
         self.text("SPACE INVADERS",36,19,31,MINT,True)
         self.text("ニューラルネットワーク観戦",385,26,23,WHITE,True)
-        self.text(t.method,755,25,23,GOLD,True)
+        self.text(t.method,726,25,21,GOLD,True)
         self.text(("固定モデル   /   最大Qを指示   /   探索なし" if t.net else "学習記録   /   探索判定不明")+
                   f"      {t.index+1:,} / {len(t.actions):,}  判断",1885,26,21,SUB,False,1)
         h=910-(self.chart+16 if self.graph and not self.only else 0)
@@ -232,7 +233,12 @@ class Canvas:
         pg.draw.circle(self.screen,MINT,(34+int(u),1016),8)
         self.text(("一時停止" if paused else "再生中")+f"   {speed:g}×    "+("ループ   " if loop else "")+
                   stamp(t.frame/60)+"  /  "+stamp(t.frames/60),34,1034,18,WHITE,True)
-        self.text("SPACE  再生・停止       →  1フレーム       D  1判断       R  リプレイ       M  モデル       H  操作一覧",1884,1034,18,SUB,False,1)
+        self.text("SPACE  再生・停止     →  1フレーム     D  1判断     R  記録     M  モデル     H  操作",1884,1034,18,SUB,False,1)
+        if self.edge_info:
+            side={35:"左端",117:"右端"}.get(t.x,"内側")
+            alert=t.out_frames>=60
+            status=f"X {t.x:3}   {side}     外向き指示 {t.out_frames/60:.2f} 秒"
+            self.text(status+("   継続中" if alert else "")+"    [E]",554,1034,17,GOLD if alert else BLUE,True)
         if self.help:
             self.rect(465,195,990,790,"#162b44")
             self.text("観戦の操作    /    H で閉じる",530,239,30,MINT,True)
@@ -246,7 +252,7 @@ class Canvas:
                 ("↑ ↓   /   ＋ −","接続本数   /   発光強度"),
                 ("N   /   T   /   F","ネット単独   /   曲線   /   全画面"),
                 ("Z X   /   J K","ゲーム幅   /   曲線の高さ"),
-                ("Esc","観戦終了")]):
+                ("E   /   Esc","端の情報と注意表示の切替   /   観戦終了")]):
                 self.text(k,530,325+i*50,20,BLUE,True)
                 self.text(s,887,325+i*50,20)
             self.text("ジャンプ    /    グレーは未到達",530,841,18,SUB,True)

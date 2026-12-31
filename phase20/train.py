@@ -22,6 +22,9 @@ def snapshot(agent, path):
     if hasattr(agent,"replay_id"):
         weights.update(replay_id=np.array(agent.replay_id),late_target=np.array(agent.buffer.target),
                        observed=np.array(agent.buffer.metrics()["observed"]))
+        if hasattr(agent.buffer,"multiplier"):
+            metrics=agent.buffer.metrics()
+            weights.update({k:np.array(metrics[k]) for k in ("multiplier","stock","current_goal","max_reuse")})
     if hasattr(agent,"code"):
         import json
         weights.update(lr=np.array(agent.lr),lr_id=np.array(agent.code),step=np.array(agent.steps),
