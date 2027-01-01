@@ -117,8 +117,8 @@ def main():
         if cmd=="train":
             if any(WORK.glob("*.pt")) or any((RESULT/r).exists() for r in RUNS) or (WORK/"started.json").exists():
                 raise FileExistsError("Use resume_phase213.bat")
-            if not read(RESULT/"pilot.json") or read(RESULT/"seeds.json")["matches"]:
-                raise ValueError("Missing trials or seed conflict")
+            if not read(RESULT/"tests.json") or not read(RESULT/"pilot.json") or read(RESULT/"seeds.json")["matches"]:
+                raise ValueError("Missing tests, trials or seed conflict")
             save(WORK/"started.json",CONFIG)
         elif cmd=="resume" and read(WORK/"started.json")!=CONFIG:
             raise ValueError("No matching experiment")

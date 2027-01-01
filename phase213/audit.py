@@ -10,7 +10,7 @@ from phase20.common import read,save
 from phase27.verify import audit
 from phase27.traces import training
 from phase28 import RUNS as LEGACY, WORK as PREVIOUS
-from . import ALL, RUNS, RESULT, WORK, OLD, LIMIT, MARKS, condition, cost, folder, digest
+from . import ALL, RUNS, RESULT, WORK, OLD, LIMIT, MARKS, condition, cost, digest
 from .evaluate import metadata, preserve, STAGES
 
 

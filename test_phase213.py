@@ -13,7 +13,7 @@ from phase20.workers import vector
 from phase20.agent import successors
 from phase25.learner import Replay,Pending
 from phase29.playback import Playback
-from phase213 import condition,CONFIG
+from phase213 import condition
 from phase213.progress import Progress
 from phase213.learner import Learner
 from phase213.evaluate import play,confirm,frames
@@ -23,6 +23,19 @@ FIXED=Path("research/phase212/replays/independent_kills.json")
 
 
 class PenaltyTests(unittest.TestCase):
+    def test_evaluation_ranges(self):
+        from phase213.evaluate import evaluation_jobs
+        from phase213 import MILLIONS,PLUS
+        for ds,n,bases in [("formal",780,(30000000,31000000)),("independent",1200,(53100000,53200000)),
+                           ("plus",2000,(53300000,))]:
+            steps=[100000,5000000] if ds=="plus" else [*MILLIONS,100000]
+            jobs=evaluation_jobs("R0-S1",ds,steps)
+            self.assertEqual(len(jobs),n)
+            expected=set(PLUS) if ds=="plus" else set(range(bases[0],bases[0]+100))|set(
+                range(bases[1],bases[1]+(30 if ds=="formal" else 100)))
+            self.assertEqual({j[-1] for j in jobs},expected)
+            self.assertTrue(all(j[-2] in ("S","L") for j in jobs))
+
     def test_rewards(self):
         for c in (25,50):
             cfg=Config(reward="R2",life_penalty=c)
@@ -127,7 +140,6 @@ class PenaltyTests(unittest.TestCase):
 
     def test_old_and_follow(self):
         g=read(FIXED)
-        from phase20.evaluate import episode
         from phase213 import OLD
         old=next(x for x in read(OLD/"M1-S1/games.json") if x["clears"] and x["kind"]=="S")
         x=play(("R0-S1","formal",old["step"],"S",old["seed"]))

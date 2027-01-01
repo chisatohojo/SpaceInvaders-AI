@@ -1,6 +1,14 @@
 # SpaceInvaders-AI
 
-Atari 2600 版 Space Invaders の既存 ALE 環境を使い、ゲームの得点と連続面突破を比較する実験プロジェクトです。Phase 2.12終了時点で累計正式学習は1億8,000万手です。ROM、動画、仮想環境は Git に含めません。
+Atari 2600 版 Space Invaders の既存 ALE 環境を使い、ゲームの得点と連続面突破を比較する実験プロジェクトです。Phase 2.13終了時点で累計正式学習は2億1,000万手です。ROM、動画、仮想環境は Git に含めません。
+
+## Phase 2.13　残機減少ペナルティと第2面の追跡
+
+均等抽出のDueling Double DQNに残機減少時の25点・50点減点を適用し、各1,500万手学習しました。検証BestのS+第1面突破は生得点のみのR0が70/3,000、25点が41/3,000、50点が13/3,000でした。突破したBest・Finalの全212例を同じゲームseedで追跡し、第2面の残り5体まで到達しました。
+
+**[研究報告](research/phase213/README.md)** ｜ [対照差と区間](research/phase213/contrasts.csv) ｜ [第2面の追跡](research/phase213/follow.csv) ｜ [観戦と再現方法](phase213/README.md)
+
+`watch_network_phase213.bat --frame 6316` で[67体目の撃破](research/phase213/wave2.png)を表示します。`[` は最後の被弾候補、`]` は最後の残機減少へのジャンプです。
 
 ## Phase 2.12　終盤在庫に応じた適応型層化再生
 

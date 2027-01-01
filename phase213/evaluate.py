@@ -136,6 +136,16 @@ def batch(p,pool,fn,jobs):
     return out
 
 
+def evaluation_jobs(run,dataset,steps):
+    # SEEDS also has large train and validation ranges. Only public protocols belong here.
+    seeds={"formal":SEEDS,"independent":INDEPENDENT,"plus":{"S":PLUS}}[dataset]
+    kinds="S" if dataset=="plus" else "SL"
+    expected={"formal":130,"independent":200,"plus":1000}[dataset]
+    if sum(len(seeds[k]) for k in kinds)!=expected or len(steps)>(2 if dataset=="plus" else 6):
+        raise ValueError("Unexpected evaluation size")
+    return [(run,dataset,s,k,t) for s in steps for k in kinds for t in seeds[k]]
+
+
 def evaluate(p,review):
     audit={}
     with get_context("spawn").Pool(6) as pool:
@@ -157,9 +167,9 @@ def evaluate(p,review):
             roles=list(dict.fromkeys((LIMIT,best)))
             rows=read(WORK/run/"validation.json")
             index=9+i*8
-            for j,(dataset,seeds,title) in enumerate([("formal",SEEDS,"正式 S・L"),("independent",INDEPENDENT,"独立 S・L"),
-                                                      ("plus",{"S":PLUS},"追加 S+ 第1面")]):
-                jobs=[(run,dataset,s,k,t) for s in (roles if j==2 else steps) for k in seeds for t in seeds[k]]
+            for j,(dataset,title) in enumerate([("formal","正式 S・L"),("independent","独立 S・L"),
+                                               ("plus","追加 S+ 第1面")]):
+                jobs=evaluation_jobs(run,dataset,roles if j==2 else steps)
                 p.stage(index+j,STAGES,run,title,len(jobs))
                 rows.extend(batch(p,pool,play,jobs))
             passes=[g for g in rows if g["dataset"]=="plus" and g["clears"]]

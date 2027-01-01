@@ -28,3 +28,12 @@ watch_network_phase213.bat research\phase213\replays\matched_R2-50.json
 ```
 
 スペースで一時停止、左右で1フレーム、Dで次の判断、1〜6で速度、Eで端表示、Tで学習曲線、Hで操作一覧。F1〜F3で残り6・3・1体、F4で最初の被弾候補、F5で第2面開始、F6〜F8で第2面の残り6・3・1体、F9で最後の撃破、F10で終了1秒前、F11で最初の残機減少。`[` は最後の被弾候補、`]` は最後の残機減少。該当しないキーは無効。減点は判断確定時に集計。学習中の探索試合は重みを代用せず、映像と指示列を再生する。
+
+## 記録の再集計
+
+[完了報告](../research/phase213/README.md) ・ [リプレイ索引](../research/phase213/representatives.json)
+
+主処理終了後、`.venv\Scripts\python.exe -m phase213.supplement` で未完の学習試合を含む検算と最深例の単フレーム表を作成する。`.venv\Scripts\python.exe -m phase213.publish` で主比較図と各面の区間を再集計する。前者には実験開始時のローカルログが必要。`watch_network_phase213.bat --frame 6316` は最深例の67体撃破を一時停止で表示する。
+
+
+公開前の照合は `.venv\Scripts\python.exe -m phase213.check_results` で行う。正式評価、独立評価、S+、追跡で採用した全試合のseedと順序を検証し、ローカルのリプレイと旧資産台帳も照合する。回帰テストや他の長時間処理と同時には実行しない。

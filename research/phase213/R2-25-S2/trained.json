@@ -1,0 +1,1 @@
+{"run":"R2-25-S2","seed":12000000,"n":16,"device":"cpu","steps":5000000,"updates":1247500,"train_s":4284.621934599942,"steps_s":1166.964104726046,"episodes":7921,"highest":1135,"stage":2,"gamma":0.99,"history_length":4,"n_step":3,"confirmed":4999970,"pending":30,"lr_id":"LR1","lr":5e-05}

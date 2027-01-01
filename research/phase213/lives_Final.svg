@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 696" width="1080" height="696">
+<rect width="100%" height="100%" fill="#f5f7f9"/>
+<g font-family="Segoe UI, Meiryo, sans-serif" fill="#12243d">
+<text x="36" y="35" font-size="22" text-anchor="start" font-weight="bold">S+ Final　｜　30体到達時の残機別</text>
+<polyline points="45.0,69.0 91.0,69.0" fill="none" stroke="#206395" stroke-width="3" stroke-linejoin="round"/>
+<text x="99" y="74" font-size="15" text-anchor="start" font-weight="normal">R0</text>
+<polyline points="377.0,69.0 423.0,69.0" fill="none" stroke="#00755c" stroke-width="3" stroke-linejoin="round"/>
+<text x="431" y="74" font-size="15" text-anchor="start" font-weight="normal">R2-25</text>
+<polyline points="709.0,69.0 755.0,69.0" fill="none" stroke="#bd511b" stroke-width="3" stroke-linejoin="round"/>
+<text x="763" y="74" font-size="15" text-anchor="start" font-weight="normal">R2-50</text>
+<text x="37" y="122" font-size="17" text-anchor="start" font-weight="bold">30体到達数</text>
+<polyline points="98.0,356.0 1022.0,356.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="361.0" font-size="13" text-anchor="end" font-weight="normal">0.0</text>
+<polyline points="98.0,304.2 1022.0,304.2" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="309.25" font-size="13" text-anchor="end" font-weight="normal">77.0</text>
+<polyline points="98.0,252.5 1022.0,252.5" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="257.5" font-size="13" text-anchor="end" font-weight="normal">154.1</text>
+<polyline points="98.0,200.8 1022.0,200.8" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="205.75" font-size="13" text-anchor="end" font-weight="normal">231.1</text>
+<polyline points="98.0,149.0 1022.0,149.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="154.0" font-size="13" text-anchor="end" font-weight="normal">308.1</text>
+<text x="98.0" y="380" font-size="13" text-anchor="middle" font-weight="normal">0機</text>
+<text x="406.0" y="380" font-size="13" text-anchor="middle" font-weight="normal">1機</text>
+<text x="714.0" y="380" font-size="13" text-anchor="middle" font-weight="normal">2機</text>
+<text x="1022.0" y="380" font-size="13" text-anchor="middle" font-weight="normal">3機</text>
+<polyline points="98.0,356.0 406.0,153.1 714.0,284.8 1022.0,345.3" fill="none" stroke="#206395" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="356.0" r="3" fill="#206395"/>
+<circle cx="406.0" cy="153.1" r="3" fill="#206395"/>
+<circle cx="714.0" cy="284.8" r="3" fill="#206395"/>
+<circle cx="1022.0" cy="345.3" r="3" fill="#206395"/>
+<polyline points="98.0,356.0 406.0,179.3 714.0,288.8 1022.0,341.2" fill="none" stroke="#00755c" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="356.0" r="3" fill="#00755c"/>
+<circle cx="406.0" cy="179.3" r="3" fill="#00755c"/>
+<circle cx="714.0" cy="288.8" r="3" fill="#00755c"/>
+<circle cx="1022.0" cy="341.2" r="3" fill="#00755c"/>
+<polyline points="98.0,356.0 406.0,198.1 714.0,276.0 1022.0,336.5" fill="none" stroke="#bd511b" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="356.0" r="3" fill="#bd511b"/>
+<circle cx="406.0" cy="198.1" r="3" fill="#bd511b"/>
+<circle cx="714.0" cy="276.0" r="3" fill="#bd511b"/>
+<circle cx="1022.0" cy="336.5" r="3" fill="#bd511b"/>
+<text x="37" y="416" font-size="17" text-anchor="start" font-weight="bold">第1面突破数</text>
+<polyline points="98.0,650.0 1022.0,650.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="655.0" font-size="13" text-anchor="end" font-weight="normal">0.0</text>
+<polyline points="98.0,598.2 1022.0,598.2" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="603.25" font-size="13" text-anchor="end" font-weight="normal">4.6</text>
+<polyline points="98.0,546.5 1022.0,546.5" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="551.5" font-size="13" text-anchor="end" font-weight="normal">9.2</text>
+<polyline points="98.0,494.8 1022.0,494.8" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="499.75" font-size="13" text-anchor="end" font-weight="normal">13.8</text>
+<polyline points="98.0,443.0 1022.0,443.0" fill="none" stroke="#cbd7e1" stroke-width="1" stroke-linejoin="round"/>
+<text x="85" y="448.0" font-size="13" text-anchor="end" font-weight="normal">18.4</text>
+<text x="98.0" y="674" font-size="13" text-anchor="middle" font-weight="normal">0機</text>
+<text x="406.0" y="674" font-size="13" text-anchor="middle" font-weight="normal">1機</text>
+<text x="714.0" y="674" font-size="13" text-anchor="middle" font-weight="normal">2機</text>
+<text x="1022.0" y="674" font-size="13" text-anchor="middle" font-weight="normal">3機</text>
+<polyline points="98.0,650.0 406.0,526.2 714.0,582.5 1022.0,638.8" fill="none" stroke="#206395" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="650.0" r="3" fill="#206395"/>
+<circle cx="406.0" cy="526.2" r="3" fill="#206395"/>
+<circle cx="714.0" cy="582.5" r="3" fill="#206395"/>
+<circle cx="1022.0" cy="638.8" r="3" fill="#206395"/>
+<polyline points="98.0,650.0 406.0,447.5 714.0,492.5 1022.0,582.5" fill="none" stroke="#00755c" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="650.0" r="3" fill="#00755c"/>
+<circle cx="406.0" cy="447.5" r="3" fill="#00755c"/>
+<circle cx="714.0" cy="492.5" r="3" fill="#00755c"/>
+<circle cx="1022.0" cy="582.5" r="3" fill="#00755c"/>
+<polyline points="98.0,650.0 406.0,560.0 714.0,470.0 1022.0,560.0" fill="none" stroke="#bd511b" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="98.0" cy="650.0" r="3" fill="#bd511b"/>
+<circle cx="406.0" cy="560.0" r="3" fill="#bd511b"/>
+<circle cx="714.0" cy="470.0" r="3" fill="#bd511b"/>
+<circle cx="1022.0" cy="560.0" r="3" fill="#bd511b"/>
+</g></svg>

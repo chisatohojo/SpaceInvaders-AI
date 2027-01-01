@@ -1,0 +1,1 @@
+[{"environment":".venv","result":"Ran 105 tests in 348.056s\r\n\r\nOK (skipped=1)"},{"environment":".venv-cuda","result":"Ran 1 test in 2.707s\r\n\r\nOK"}]

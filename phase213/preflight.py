@@ -11,7 +11,7 @@ from .progress import Progress
 
 def main():
     WORK.mkdir(exist_ok=True,parents=True)
-    if any((WORK/n).exists() for n in ("prior.json","started.json")):
+    if (RESULT/"config.json").exists() or any((WORK/n).exists() for n in ("prior.json","started.json")):
         raise FileExistsError("Baseline already frozen")
     p=Progress()
     roots="research outputs models results flight training trial config".split()

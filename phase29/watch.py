@@ -40,7 +40,7 @@ def default(latest=False,alpha=False):
     return Path("research/phase28/replays/formal_perfect.json")
 
 
-def play(path,seed=None,seconds=None,shot=None):
+def play(path,seed=None,seconds=None,shot=None,frame_number=None):
     t=Playback(path,seed)
     pg.display.init()
     pg.display.set_caption("SpaceInvaders-AI    /    ニューラルネットワーク観戦")
@@ -54,7 +54,8 @@ def play(path,seed=None,seconds=None,shot=None):
     paused=full=loop=scrub=False
     start=then=time.perf_counter()
     clock=pg.time.Clock()
-    pos=1.
+    pos=float(frame_number or 1)
+    paused=frame_number is not None
     shown=0
     while True:
         now=time.perf_counter()
@@ -163,6 +164,7 @@ def main():
     parser.add_argument("--seed",type=int)
     parser.add_argument("--seconds",type=float)
     parser.add_argument("--shot",type=Path)
+    parser.add_argument("--frame",type=int,help="Start paused at this 1-based frame")
     args=parser.parse_args()
     lock=viewer_lock(WORK/"viewer.lock")
     if lock is not None:
@@ -173,7 +175,7 @@ def main():
                 choices=[Path("research/phase212/replays")/(k+".json") for k in
                          ("E4_long_edge","E3_long_edge","E4_cleared","E3_cleared")]
                 args.path=next((f for f in choices if f.exists()),Path("research/phase210/replays/matched_P1.json"))
-            play(args.path or ("research/phase210/replays/matched_P1.json" if args.strata else default(args.latest,args.alpha)),args.seed,args.seconds,args.shot)
+            play(args.path or ("research/phase210/replays/matched_P1.json" if args.strata else default(args.latest,args.alpha)),args.seed,args.seconds,args.shot,args.frame)
         finally:
             pg.quit()
             lock.close()
