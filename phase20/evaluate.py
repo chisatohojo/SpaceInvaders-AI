@@ -54,9 +54,23 @@ def moments(q,mc):
 def reward_of(path):
     with np.load(path,allow_pickle=False) as f:
         value=str(f.get("reward","R0"))
-    if value not in ("R0","R1","R3"):
+        if value=="R2" or "life_penalty" in f or "condition" in f:
+            if "life_penalty" not in f or "condition" not in f or "reward" not in f:
+                raise ValueError("Missing penalty metadata")
+            pair=(value,float(f["life_penalty"]))
+            if {"R0":("R0",0),"R2-25":("R2",25),"R2-50":("R2",50)}.get(str(f["condition"]))!=pair:
+                raise ValueError("Penalty label mismatch")
+    if value not in ("R0","R1","R2","R3"):
         raise ValueError("Unknown model reward")
     return value
+
+
+@lru_cache(maxsize=8)
+def penalty_of(path):
+    if reward_of(path)!="R2":
+        return 0
+    with np.load(path,allow_pickle=False) as f:
+        return int(f["life_penalty"])
 
 
 @lru_cache(maxsize=3)
@@ -111,7 +125,7 @@ def qvalues(net, obs):
     return w @ obs + b
 
 
-def episode(job):
+def episode(job,observer=None):
     path, step, kind, seed, *expected = job
     net = weights(path)
     scheme=reward_of(path)
@@ -120,7 +134,7 @@ def episode(job):
     qs,returns=[],[]
     if expected and expected!=[scheme]:
         raise ValueError("Wrong reward for evaluation")
-    env = Invaders(Config(observation=observation_of(net),reward=scheme, **PROTOCOLS.get(kind, PROTOCOLS["L"])))
+    env = Invaders(Config(observation=observation_of(net),reward=scheme,life_penalty=penalty_of(path), **PROTOCOLS.get(kind, PROTOCOLS["L"])))
     obs,_ = env.reset(seed=seed)
     length,horizon=temporal_of(path)
     if length>1:
@@ -142,6 +156,8 @@ def episode(job):
             before=env.kills
             current, reward, _, _, info = env.step(action)
             obs=advance(obs,current) if length>1 else current
+            if observer is not None:
+                observer(env,action,reward,info)
             delta=info["raw_reward"]
             raw_sum+=delta
             if delta>0:
@@ -194,10 +210,19 @@ def save_trace(path, row, name, model=None, observation=None):
     reward=row.get("reward",reward_of(model) if model else "R0")
     if model and reward_of(model)!=reward:
         raise ValueError("Wrong reward for replay")
-    env = Invaders(Config(observation=observation,reward=reward, **PROTOCOLS.get(row.get("kind"), PROTOCOLS["L"])))
+    kwargs={}
+    if reward=="R2" or "life_penalty" in row:
+        coefficient=row.get("life_penalty",penalty_of(model) if model else None)
+        if (reward,coefficient) not in (("R0",0),("R2",25),("R2",50)) or (model and penalty_of(model)!=coefficient):
+            raise ValueError("Wrong penalty for replay")
+        kwargs["life_penalty"]=coefficient
+    env = Invaders(Config(observation=observation,reward=reward, **kwargs, **PROTOCOLS.get(row.get("kind"), PROTOCOLS["L"])))
     try:
         env.reset(seed=row["seed"])
         trace = Trace(env, name, str(model).replace(chr(92),"/") if model else None)
+        if kwargs:
+            trace.data.update(phase="2.13",reward=reward,life_penalty=coefficient,
+                              condition="R0" if not coefficient else f"R2-{coefficient}")
         if name.startswith(("M0-","M1-")):
             trace.data["architecture"]=name[:2]
             if model and (len(weights(model))==5)!=(name[:2]=="M1"):

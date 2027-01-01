@@ -216,7 +216,11 @@ class Canvas:
         self.screen.fill(BG)
         self.text("SPACE INVADERS",36,19,31,MINT,True)
         self.text("ニューラルネットワーク観戦",385,26,23,WHITE,True)
-        self.text(t.method,726,25,21,GOLD,True)
+        if t.penalty_view:
+            self.text(t.method,726,13,19,GOLD,True)
+            self.text(f"生得点 {t.score}    累積減点 {t.penalty:g}    学習報酬相当 {t.score-t.penalty:g}",726,41,18,MINT,True)
+        else:
+            self.text(t.method,726,25,21,GOLD,True)
         self.text(("固定モデル   /   最大Qを指示   /   探索なし" if t.net else "学習記録   /   探索判定不明")+
                   f"      {t.index+1:,} / {len(t.actions):,}  判断",1885,26,21,SUB,False,1)
         h=910-(self.chart+16 if self.graph and not self.only else 0)
@@ -256,6 +260,7 @@ class Canvas:
                 self.text(k,530,325+i*50,20,BLUE,True)
                 self.text(s,887,325+i*50,20)
             self.text("ジャンプ    /    グレーは未到達",530,841,18,SUB,True)
+            self.text("F11 初回残機減少    [ 最終被弾候補    ] 最終残機減少",869,841,17,BLUE,True)
             for i,(k,name) in enumerate([("6","残6体"),("3","残3体"),("1","残1体"),("hit","初被弾候補"),("stage","第2面"),
                                        ("s2_6","2面 残6"),("s2_3","2面 残3"),("s2_1","2面 残1"),("last","最終撃破"),("over","終了1秒前")]):
                 self.text(f"F{i+1}  {name}",510+184*(i%5),884+46*(i//5),18,MINT if k in t.jumps() else "#698098",True)

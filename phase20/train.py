@@ -17,6 +17,8 @@ def snapshot(agent, path):
     weights = {key: v.detach().cpu().numpy() for key, v in agent.online.state_dict().items()}
     if hasattr(agent,"architecture"):
         weights["architecture"]=np.array(agent.architecture)
+    if hasattr(agent,"life_penalty"):
+        weights.update(life_penalty=np.array(agent.life_penalty),condition=np.array(agent.experiment))
     if hasattr(agent,"per_id"):
         weights.update(per_id=np.array(agent.per_id),alpha=np.array(agent.buffer.tree.alpha))
     if hasattr(agent,"replay_id"):
@@ -90,7 +92,7 @@ def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=ST
             agent=factory(seed,n,lr_id)
         else:
             agent=TemporalAgent(seed,n,*temporal)
-        if (device,observation,reward,loss_id,gamma)!=("cpu","O1","R0","L0",agent.discount):
+        if (device,observation,reward,loss_id,gamma)!=("cpu","O1",agent.reward,"L0",agent.discount):
             raise ValueError("Unexpected temporal experiment configuration")
     else:
         agent = Agent(seed, run.startswith("D1"), device, observation,reward,loss_id,gamma)
@@ -115,7 +117,7 @@ def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=ST
         meta.setdefault("td",[])
         save(root/run/"config.json",dict(configuration(agent),run=run,seed=seed))
     tracking=hasattr(agent,"events")
-    env = vector(meta["seeds"], meta["prefixes"], observation,reward,tracking)
+    env = vector(meta["seeds"], meta["prefixes"], observation,reward,tracking,getattr(agent,"life_penalty",None))
     try:
         obs, _ = env.reset()
         if "obs" in meta and not np.array_equal(meta["obs"], obs):

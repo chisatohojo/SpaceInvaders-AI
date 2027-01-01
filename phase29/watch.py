@@ -15,7 +15,7 @@ def pick(model):
     root.withdraw()
     try:
         return askopenfilename(parent=root,title="モデル選択" if model else "リプレイ選択",
-            initialdir=str(Path("research").resolve()),filetypes=[("Phase 2.7–2.12","*.npz" if model else "*.json")])
+            initialdir=str(Path("research").resolve()),filetypes=[("Phase 2.7–2.13","*.npz" if model else "*.json")])
     finally:
         root.destroy()
 
@@ -83,7 +83,8 @@ def play(path,seed=None,seconds=None,shot=None):
                 if k==pg.K_l:
                     loop=not loop
                 jump={pg.K_F1:"6",pg.K_F2:"3",pg.K_F3:"1",pg.K_F4:"hit",pg.K_F5:"stage",
-                      pg.K_F6:"s2_6",pg.K_F7:"s2_3",pg.K_F8:"s2_1",pg.K_F9:"last",pg.K_F10:"over"}.get(k)
+                      pg.K_F6:"s2_6",pg.K_F7:"s2_3",pg.K_F8:"s2_1",pg.K_F9:"last",pg.K_F10:"over",
+                      pg.K_F11:"loss",pg.K_LEFTBRACKET:"last_hit",pg.K_RIGHTBRACKET:"last_loss"}.get(k)
                 if jump and jump in t.jumps():
                     pos=t.jumps()[jump]
                     paused=True
@@ -155,6 +156,7 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("path",type=Path,nargs="?")
     parser.add_argument("--latest",action="store_true")
+    parser.add_argument("--penalty",action="store_true")
     parser.add_argument("--adaptive",action="store_true")
     parser.add_argument("--strata",action="store_true")
     parser.add_argument("--alpha",action="store_true")
@@ -165,6 +167,8 @@ def main():
     lock=viewer_lock(WORK/"viewer.lock")
     if lock is not None:
         try:
+            if args.penalty and not args.path:
+                args.path=Path("research/phase213/replays/follow_deepest.json")
             if args.adaptive and not args.path:
                 choices=[Path("research/phase212/replays")/(k+".json") for k in
                          ("E4_long_edge","E3_long_edge","E4_cleared","E3_cleared")]

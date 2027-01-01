@@ -7,7 +7,7 @@ from phase21.diagnostics import inspect
 from . import ALL,WORK,RESULT,folder,GAMMAS
 
 
-def diagnose(job,q_observer=None):
+def diagnose(job,q_observer=None,*,life_penalty=None):
     run,source,g,moves,*paths=job
     path=paths[0] if paths else folder(run)
     if moves is None:
@@ -51,7 +51,7 @@ def diagnose(job,q_observer=None):
                       lag=(frame-1)//4-(active["frame"]-1)//4)
         active=None
 
-    diag,losses=inspect((path.parent,path.name,g,moves),observe,q_observer)
+    diag,losses=inspect((path.parent,path.name,g,moves),observe,q_observer,life_penalty=life_penalty)
     row=dict(run=run,dataset=source,kind=g["kind"],seed=g["seed"],kills=g["kills"],
              ground=int(diag["ground"]),markers=sum(x["marker"] for x in losses),
              nearby=sum(x["nearby"] for x in losses),losses=len(losses),

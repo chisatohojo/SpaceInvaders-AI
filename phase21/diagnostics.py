@@ -24,7 +24,7 @@ def jobs():
                     yield root,run,g,m
 
 
-def inspect(job, observer=None, q_observer=None):
+def inspect(job, observer=None, q_observer=None, *, life_penalty=None):
     root,run,g,moves=job
     model=root/run/f'{g.get("step",STEPS):07d}.npz'
     if moves is None:
@@ -42,6 +42,10 @@ def inspect(job, observer=None, q_observer=None):
     history=deque([r],maxlen=130)
     from phase20.evaluate import gamma_of
     gamma=gamma_of(model)
+    if life_penalty is not None:
+        from phase20.evaluate import penalty_of,reward_of
+        if penalty_of(model)!=life_penalty or reward_of(model)!=g["reward"]:
+            raise ValueError("Invalid return definition")
     net=weights(model)
     from phase25.history import initial,advance
     stack=None
@@ -67,6 +71,7 @@ def inspect(job, observer=None, q_observer=None):
         values.append(float(q[int(action)]))
         left+=r[28]==35
         right+=r[28]==117
+        start_lives=lives
         delta=0
         for _ in range(4):
             points=int(e.act(codes[int(action)]))
@@ -103,8 +108,12 @@ def inspect(job, observer=None, q_observer=None):
             if e.game_over():
                 break
         score+=delta
+        if life_penalty is not None:
+            delta-=life_penalty*max(0,start_lives-lives)
         rewards.append(delta)
         returns+=delta*(1-gamma**step)/(1-gamma)
+    if life_penalty is not None:
+        assert sum(rewards)==g["reward_sum"]
     if hasattr(q_observer,"events"):
         q_observer.events(losses)
     assert e.getEpisodeFrameNumber()-start==frame==round(g["seconds"]*60)

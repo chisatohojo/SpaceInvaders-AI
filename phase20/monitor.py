@@ -75,11 +75,12 @@ def display(d, surface, fonts):
     if not analysis and states.get(run)=="完了":
         fraction=1
     count=len(states)
+    penalty=d.get("phase")=="2.13"
     adaptive=d.get("phase")=="2.12"
     strata=d.get("phase")=="2.11" or adaptive
     sweep=d.get("phase")=="2.10" or strata
     per=d.get("phase")=="2.9" or sweep
-    duel=d.get("phase")=="2.8" or per
+    duel=d.get("phase")=="2.8" or per or penalty
     long_run=d.get("phase")=="2.7" or duel
     overall = min(1,(completed+(fraction if states.get(run)!="完了" else 0))/count) if review else total/(count*STEPS)
     individual = fraction if review else step/STEPS
@@ -92,6 +93,11 @@ def display(d, surface, fonts):
     if analysis:
         individual=fraction
         overall=(d["index"]+fraction)/d["units"]
+    if penalty and d.get("overall") is not None:
+        overall=d["overall"]
+    if penalty and d.get("trial"):
+        individual=step/d["trial"]
+        overall=(d["trial_index"]+individual)/3
     text("SPACE INVADERS   /   AI",25,14,19,TEAL,True)
     obs = "O2 構造化 264" if d.get("observation")=="O2" else "O1 RAM 128"
     if d.get("phase")=="2.2":
@@ -119,6 +125,8 @@ def display(d, surface, fonts):
         method={"E0":"均等抽出","E1":"層化再生 10%","E2":"層化再生 20%","P1":"PER α=0.6"}
         method.update(E3="適応型 2倍",E4="適応型 4倍")
         title=("Phase 2.12   /   " if adaptive else "Phase 2.11   /   ")+method.get(d.get("replay_id"),"終盤の層化再生")
+    if penalty:
+        title="Phase 2.13   /   均等抽出    残機減少 −"+fmt("life_penalty") + " 点/機"
     text(title,298 if long_run else 279,15,17,MUTED,True)
     text(datetime.now(JST).strftime("%Y/%m/%d   %H:%M:%S   JST"),995,17,14,MUTED,right=True)
     rect(24,53,972,135,PANEL)
@@ -128,13 +136,17 @@ def display(d, surface, fonts):
     amount=f"学習済み {count*STEPS:,} 手" if review or analysis else f"{total:,}  /  {count*STEPS:,} 手"
     if long_run:
         amount=f"{total:,} / {count*5000000:,} 手" if duel else f"追加 {total:,} / 12,000,000 手"
+    if penalty and analysis:
+        amount=f'工程 {d["index"]+1} / {d["units"]}'
+    elif penalty and d.get("trial"):
+        amount=f'事前試験   {d["trial_index"]+1} / 3'
     text(amount,975,64,20,TEXT,True,True)
     progress(45,104,930,overall,1,TEAL)
     text("経過  "+duration(d.get("elapsed")),45,124)
     text("残り  "+duration(d.get("eta")),265,124)
-    text(("学習終了予定  " if long_run and not analysis else "終了予定  ")+eta(d,"eta"),500,124)
+    text(("学習終了予定  " if long_run and not analysis and not penalty else "終了予定  ")+eta(d,"eta"),500,124)
     text(status,975,124,15,RED if stale or status=="異常終了" else TEAL,True,True)
-    warning=sweep and d.get("commit") is not None and d["commit"]<4096
+    warning=(sweep or penalty) and d.get("commit") is not None and d["commit"]<4096
     text(("警告 コミット残量4GiB未満   " if warning else "")+d.get("task","進捗ファイルを待っています"),45,153,15,RED if warning else GOLD,True)
     if d.get("unit_total"):
         text(f'{d.get("unit_done",0):,.0f} / {d["unit_total"]:,}  ({d.get("unit_done",0)/d["unit_total"]:.1%})',
@@ -145,13 +157,20 @@ def display(d, surface, fonts):
     text("シード  "+fmt("seed","d"),320,216,14,MUTED)
     text(f"{individual:.2%}",550 if review or analysis else 605,210,21,BLUE,True)
     amount="学習済み 1,000,000 手" if review else f"{step:,}  /  1,000,000 手"
-    text(f"{step:,} / 5,000,000 手" if long_run else amount,975,211,19,TEXT,True,True)
+    if long_run:
+        amount=f"{step:,} / {d.get('trial',5000000):,} 手"
+    if penalty and analysis:
+        amount=f'{d["unit_done"]:,} / {d["unit_total"]:,} 件'
+    text(amount,975,211,19,TEXT,True,True)
     progress(45,251,930,individual,1,BLUE)
     text("経過  "+duration(d.get("run_elapsed")),45,278)
     text("残り  "+duration(d.get("remaining")),265,278)
     text("終了予定  "+eta(d,"remaining"),500,278)
-    text(fmt("speed",",.0f"," 手/秒"),975,276,17,BLUE,True,True)
-    if adaptive:
+    text(fmt("speed",",.1f"," 件/秒" if penalty and analysis else " 手/秒"),975,276,17,BLUE,True,True)
+    if penalty:
+        text("直近100試合    生得点 "+fmt("mean_score",".1f")+"    学習報酬 "+fmt("mean_reward",".1f")+
+             "    残機減少 "+fmt("losses",".2f")+"    撃破/分 "+fmt("kpm",".2f")+"    勾配 "+fmt("grad_norm",".2f"),25,337,15,BLUE,True)
+    elif adaptive:
         text("終盤  設定 "+fmt("multiplier",".0f","倍")+"  在庫 "+fmt("late_count")+"件 "+fmt("stock",".2%")+
              "  目標 "+fmt("current_goal",".2%")+"  実測 "+fmt("observed",".2%")+"  実効 "+fmt("lift",".2f","倍")+
              "  再利用 平均 "+fmt("reuse",".1f")+" 最大 "+fmt("max_reuse")+"  0件 "+fmt("zero_rate",".1%")+
@@ -162,7 +181,7 @@ def display(d, surface, fonts):
              "   再利用 "+fmt("reuse",".1f")+"回    勾配 "+fmt("grad_norm",".2f"),25,337,14,BLUE,True)
     else:
         text("直近100試合   ESS "+fmt("effective",".2f") if sweep else "学習状況    /    平均・突破率は直近100試合",25,337,14,MUTED,True)
-    if strata:
+    if strata or penalty:
         pass
     elif per:
         text("勾配 "+fmt("grad_norm",".2f")+"    α "+fmt("alpha",".1f")+"    β "+fmt("per_beta",".4f")+
@@ -208,6 +227,11 @@ def display(d, surface, fonts):
     text("ラン一覧",25,515,14,MUTED,True)
     if strata:
         text("平均は直近100試合     累計正式学習 "+fmt("cumulative",",.0f"," 手"),991,515,15,TEAL,True,True)
+    elif penalty:
+        n=d.get("cumulative",180000000)
+        event=d.get("milestone")
+        txt=("2億手到達 "+event[:19].replace("T"," ")+" JST") if event else "2億手まで "+format(max(0,200000000-n),",")+" 手"
+        text(f"累計正式学習 {n:,} 手      {txt}",991,515,15,TEAL,True,True)
     elif sweep:
         n=d.get("cumulative",90000000)
         event=d.get("milestone")
@@ -261,7 +285,7 @@ def main():
             now=time.monotonic()
             if now>=due:
                 try:
-                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS,TEMPORAL_STATUS,LR_STATUS,Path("outputs/phase27/progress.json"),Path("outputs/phase28/progress.json"),Path("outputs/phase29/progress.json"),Path("outputs/phase210/progress.json"),Path("outputs/phase211/progress.json"),Path("outputs/phase212/progress.json")),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
+                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS,TEMPORAL_STATUS,LR_STATUS,Path("outputs/phase27/progress.json"),Path("outputs/phase28/progress.json"),Path("outputs/phase29/progress.json"),Path("outputs/phase210/progress.json"),Path("outputs/phase211/progress.json"),Path("outputs/phase212/progress.json"),Path("outputs/phase213/progress.json")),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
                     data=read(path,{})
                 except (OSError,ValueError):
                     pass

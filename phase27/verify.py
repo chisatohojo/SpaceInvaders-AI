@@ -16,7 +16,7 @@ def prior(work=WORK):
     return len(before)
 
 
-def audit(run,seed,*,work=WORK,result=RESULT,learner=None):
+def audit(run,seed,*,work=WORK,result=RESULT,learner=None,env_config=None):
     import numpy as np
     import torch
     from phase1.env import Invaders
@@ -46,7 +46,7 @@ def audit(run,seed,*,work=WORK,result=RESULT,learner=None):
             assert torch.isfinite(state[key]).all()
     for i,(game_seed,prefix) in enumerate(zip(meta["seeds"],meta["prefixes"],strict=True)):
         assert list(a.actions[LIMIT-16*len(prefix)+i:LIMIT:16])==prefix
-        env=Invaders(Config())
+        env=Invaders(env_config or Config())
         try:
             obs,_=env.reset(seed=game_seed)
             history=initial(obs,4)
@@ -56,6 +56,8 @@ def audit(run,seed,*,work=WORK,result=RESULT,learner=None):
                 assert not (term or trunc)
                 pending.append((history,act,reward))
                 history=advance(history,obs)
+            if env_config is not None:
+                assert a.lost[i]==env.losses and len(pending)==len(a.pending.queues[i])
             assert np.array_equal(history,a.history[i]) and np.array_equal(obs,meta["obs"][i])
             for x,y in zip(pending,a.pending.queues[i],strict=True):
                 assert np.array_equal(x[0],y[0]) and x[1:]==y[1:]

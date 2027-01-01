@@ -84,8 +84,22 @@ def run(model, seed, config, path=None, render=None):
         env.close()
 
 
+def check_penalty(d):
+    if d.get("phase")=="2.13" or d.get("reward")=="R2" or d.get("condition") in ("R2-25","R2-50"):
+        pair=(d.get("reward"),d.get("life_penalty"))
+        if ({"R0":("R0",0),"R2-25":("R2",25),"R2-50":("R2",50)}.get(d.get("condition"))!=pair
+                or (d["config"].get("reward"),d["config"].get("life_penalty"))!=pair):
+            raise ValueError("Replay penalty settings mismatch")
+        if d.get("weights"):
+            from phase20.evaluate import reward_of,penalty_of
+            model=Path(d["weights"])
+            if digest(model)!=d["sha256"] or (reward_of(model),penalty_of(model))!=pair:
+                raise ValueError("Replay model mismatch")
+
+
 def replay(path, render=None, capture=None):
     d = json.loads(Path(path).read_text(encoding="utf-8"))
+    check_penalty(d)
     env = Invaders(Config(**d["config"]), render, capture)
     try:
         if (d["version"], d["ale"], d["codes"], d["skip"], d["fps"]) != (

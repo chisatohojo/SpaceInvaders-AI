@@ -46,6 +46,8 @@ class Playback:
         self.path=Path(path)
         saved=self.path.suffix.lower()==".json"
         d=read(self.path) if saved else {}
+        from phase1.episodes import check_penalty
+        check_penalty(d)
         self.seed=d["seed"] if saved else seed if seed is not None else 60000000+secrets.randbelow(10000000)
         self.config=Config(**d.get("config",{}))
         self.model=Path(d["weights"]) if d.get("weights") else None if saved else self.path
@@ -90,6 +92,12 @@ class Playback:
             self.training_seed=read(home/"config.json",{}).get("seed")
             self.curve=learning(home)
             self.links=links(self.net)
+        if self.model and not saved:
+            from phase20.evaluate import penalty_of,reward_of
+            self.config=Config(reward=reward_of(self.model),life_penalty=penalty_of(self.model))
+        self.penalty_view=d.get("phase")=="2.13" or self.config.reward=="R2"
+        if self.penalty_view:
+            self.method=f"均等抽出   /   {self.name}   −{self.config.life_penalty:g}点/機"
         self.duel=self.net and len(self.net)==5
         env=Invaders(self.config)
         try:
@@ -139,6 +147,8 @@ class Playback:
         self.left=int(self.ale.getRAM()[17])
         self.x=int(self.ale.getRAM()[28])
         self.out_frames=0
+        self.penalty=0
+        self.before_lives=self.ale.lives()
 
     def jumps(self):
         if self.landmarks is not None:
@@ -163,11 +173,15 @@ class Playback:
             if history[-1][17]>r[17]:
                 marks["last"]=f
             clear|=history[-1][17]>0 and r[17]==0
+            if e.lives()<lives:
+                marks.setdefault("loss",f)
+                marks["last_loss"]=f
             if e.lives()<lives and len(history)>=129:
                 h=history[-128]
                 if (h[42]==4 and history[-129][42]!=4 and
                     any(86<=h[y]<=94 and -1<=h[x]-h[28]<=11 for x,y in [(83,81),(84,82)])):
                     marks.setdefault("hit",f-128)
+                    marks["last_hit"]=f-128
             history.append(r)
             lives=e.lives()
         if e.game_over():
@@ -189,6 +203,10 @@ class Playback:
                 img=self.ale.getScreenRGB().copy()
                 self.image=np.maximum(self.previous,img)
                 self.previous=img
+            if self.frame%4==0 or self.ale.game_over():
+                if self.config.reward=="R2":
+                    self.penalty+=self.config.life_penalty*max(0,self.before_lives-self.ale.lives())
+                self.before_lives=self.ale.lives()
             ram=self.ale.getRAM()
             left=int(ram[17])
             # End the visual warning immediately when the player moves or respawns.
