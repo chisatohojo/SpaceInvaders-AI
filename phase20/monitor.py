@@ -75,7 +75,8 @@ def display(d, surface, fonts):
     if not analysis and states.get(run)=="完了":
         fraction=1
     count=len(states)
-    penalty=d.get("phase")=="2.13"
+    formation=d.get("phase")=="2.14"
+    penalty=d.get("phase")=="2.13" or formation
     adaptive=d.get("phase")=="2.12"
     strata=d.get("phase")=="2.11" or adaptive
     sweep=d.get("phase")=="2.10" or strata
@@ -127,6 +128,8 @@ def display(d, surface, fonts):
         title=("Phase 2.12   /   " if adaptive else "Phase 2.11   /   ")+method.get(d.get("replay_id"),"終盤の層化再生")
     if penalty:
         title="Phase 2.13   /   均等抽出    残機減少 −"+fmt("life_penalty") + " 点/機"
+    if formation:
+        title="Phase 2.14    /    敵配置    "+d.get("method","")+"    "+fmt("width","d"," 入力")
     text(title,298 if long_run else 279,15,17,MUTED,True)
     text(datetime.now(JST).strftime("%Y/%m/%d   %H:%M:%S   JST"),995,17,14,MUTED,right=True)
     rect(24,53,972,135,PANEL)
@@ -167,7 +170,10 @@ def display(d, surface, fonts):
     text("残り  "+duration(d.get("remaining")),265,278)
     text("終了予定  "+eta(d,"remaining"),500,278)
     text(fmt("speed",",.1f"," 件/秒" if penalty and analysis else " 手/秒"),975,276,17,BLUE,True,True)
-    if penalty:
+    if formation:
+        text("直近100試合平均    最高撃破 "+fmt("max_kills")+"   第2面突入 "+fmt("enter_count")+"回   第2面突破 "+fmt("cleared2_count")+
+             "回    撃破/分 "+fmt("kpm",".2f")+"    勾配 "+fmt("grad_norm",".2f"),25,337,15,BLUE,True)
+    elif penalty:
         text("直近100試合    生得点 "+fmt("mean_score",".1f")+"    学習報酬 "+fmt("mean_reward",".1f")+
              "    残機減少 "+fmt("losses",".2f")+"    撃破/分 "+fmt("kpm",".2f")+"    勾配 "+fmt("grad_norm",".2f"),25,337,15,BLUE,True)
     elif adaptive:
@@ -227,6 +233,8 @@ def display(d, surface, fonts):
     text("ラン一覧",25,515,14,MUTED,True)
     if strata:
         text("平均は直近100試合     累計正式学習 "+fmt("cumulative",",.0f"," 手"),991,515,15,TEAL,True,True)
+    elif formation:
+        text("学習済み "+fmt("total")+"/30,000,000 手     累計正式学習 "+fmt("cumulative",",.0f"," 手"),991,515,15,TEAL,True,True)
     elif penalty:
         n=d.get("cumulative",180000000)
         event=d.get("milestone")
@@ -285,7 +293,7 @@ def main():
             now=time.monotonic()
             if now>=due:
                 try:
-                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS,TEMPORAL_STATUS,LR_STATUS,Path("outputs/phase27/progress.json"),Path("outputs/phase28/progress.json"),Path("outputs/phase29/progress.json"),Path("outputs/phase210/progress.json"),Path("outputs/phase211/progress.json"),Path("outputs/phase212/progress.json"),Path("outputs/phase213/progress.json")),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
+                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS,TEMPORAL_STATUS,LR_STATUS,Path("outputs/phase27/progress.json"),Path("outputs/phase28/progress.json"),Path("outputs/phase29/progress.json"),Path("outputs/phase210/progress.json"),Path("outputs/phase211/progress.json"),Path("outputs/phase212/progress.json"),Path("outputs/phase213/progress.json"),Path("outputs/phase214/progress.json")),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
                     data=read(path,{})
                 except (OSError,ValueError):
                     pass

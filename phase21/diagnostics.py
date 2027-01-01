@@ -59,10 +59,12 @@ def inspect(job, observer=None, q_observer=None, *, life_penalty=None):
         ram=np.asarray(r,dtype=np.uint8)
         obs=(structured(ram,lives,1+clears-int(not r[17])) if "-O2-" in run
              else ram.astype(np.float32)/255.)
-        if net[0][0].shape[1]==512:
+        if net[0][0].shape[1] in (512,656):
             stack=initial(obs,4) if stack is None else advance(stack,obs)
             obs=stack
-        q=qvalues(net,obs)
+        q=qvalues(net,obs,g.get("dataset")=="ablation")
+        if hasattr(q_observer,"decision"):
+            q_observer.decision(net,obs,q,frame)
         if q_observer is not None:
             q_observer(q)
             if hasattr(q_observer,"observe"):

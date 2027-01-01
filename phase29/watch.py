@@ -15,7 +15,7 @@ def pick(model):
     root.withdraw()
     try:
         return askopenfilename(parent=root,title="モデル選択" if model else "リプレイ選択",
-            initialdir=str(Path("research").resolve()),filetypes=[("Phase 2.7–2.13","*.npz" if model else "*.json")])
+            initialdir=str(Path("research").resolve()),filetypes=[("Phase 2.7–2.14","*.npz" if model else "*.json")])
     finally:
         root.destroy()
 
@@ -49,6 +49,7 @@ def play(path,seed=None,seconds=None,shot=None,frame_number=None):
     size=(int(1920*factor),int(1080*factor))
     window=pg.display.set_mode(size,pg.RESIZABLE)
     c=Canvas()
+    c.panel=t.formation_view
     speeds=[.1,.25,.5,1.,2.,4.]
     speed=1.
     paused=full=loop=scrub=False
@@ -90,6 +91,18 @@ def play(path,seed=None,seconds=None,shot=None,frame_number=None):
                     pos=t.jumps()[jump]
                     paused=True
                     c.help=False
+                if k==pg.K_p:
+                    c.panel=not c.panel
+                    c.graph=True
+                if k==pg.K_u:
+                    c.extra=not c.extra
+                if k in (pg.K_COMMA,pg.K_PERIOD) and "rebase" in t.jumps():
+                    paused=c.panel=c.graph=True
+                    c.help=c.only=False
+                    if k==pg.K_PERIOD:
+                        pos=next((f for f in t.changes if f>t.frame),t.changes[0])
+                    else:
+                        pos=next((f for f in reversed(t.changes) if f<=t.frame),t.changes[-1])-1
                 if k==pg.K_e:
                     c.edge_info=not c.edge_info
                 if k==pg.K_f:
@@ -116,6 +129,7 @@ def play(path,seed=None,seconds=None,shot=None,frame_number=None):
                     if file:
                         try:
                             t=Playback(file)
+                            c.panel=t.formation_view
                             pos=1
                             paused=False
                         except (OSError,ValueError,KeyError,TypeError,IndexError,RuntimeError) as ex:
@@ -157,6 +171,7 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("path",type=Path,nargs="?")
     parser.add_argument("--latest",action="store_true")
+    parser.add_argument("--formation",action="store_true")
     parser.add_argument("--penalty",action="store_true")
     parser.add_argument("--adaptive",action="store_true")
     parser.add_argument("--strata",action="store_true")
@@ -169,6 +184,8 @@ def main():
     lock=viewer_lock(WORK/"viewer.lock")
     if lock is not None:
         try:
+            if args.formation and not args.path:
+                args.path=Path("research/phase214/replays/formation.json")
             if args.penalty and not args.path:
                 args.path=Path("research/phase213/replays/follow_deepest.json")
             if args.adaptive and not args.path:

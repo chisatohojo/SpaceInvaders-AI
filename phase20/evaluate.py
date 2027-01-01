@@ -73,6 +73,23 @@ def penalty_of(path):
         return int(f["life_penalty"])
 
 
+class FormationWeights(list):
+    def __init__(self,net,f,path):
+        from pathlib import Path
+        from phase214 import spec,condition
+        super().__init__(net)
+        self.method=str(f.get("observation",""))
+        path=Path(path)
+        meta=read(path.parent/"config.json",{})
+        if self.method not in ("O4-X","O4-B") or self.method!=condition(path.parent.name):
+            raise ValueError("Missing or mixed formation method")
+        expected=dict(spec(self.method),train_seed=meta.get("seed"))
+        if (meta.get("input_spec")!=expected or meta.get("run")!=path.parent.name
+                or path.stem!=f'{int(f["step"]):07d}'
+                or any(k not in f or f[k].item()!=v for k,v in expected.items())):
+            raise ValueError("Formation metadata mismatch")
+
+
 @lru_cache(maxsize=3)
 def weights(path):
     with np.load(path, allow_pickle=False) as f:
@@ -81,18 +98,23 @@ def weights(path):
             raise ValueError("Unknown model type")
         names=("shared","value.0","value.2","advantage.0","advantage.2") if arch=="M1" else (0,2,4)
         net = [(f[f"{i}.weight"], f[f"{i}.bias"]) for i in names]
-        if arch=="M1" and [w.shape for w,b in net]!=[(128,512),(64,128),(1,64),(64,128),(6,64)]:
+        width=net[0][0].shape[1]
+        if width==656:
+            net=FormationWeights(net,f,path)
+            if arch!="M1":
+                raise ValueError("Expected M1")
+        if arch=="M1" and [w.shape for w,b in net]!=[(128,656 if width==656 else 512),(64,128),(1,64),(64,128),(6,64)]:
             raise ValueError("Dueling shape mismatch")
         observation = observation_of(net)
-        if str(f.get("observation","O1")) != observation:
+        if str(f.get("observation","O1")) != getattr(net,"method",observation):
             raise ValueError("Input width disagrees with observation metadata")
-        if int(f.get("history_length",1))!=(4 if net[0][0].shape[1]==512 else 1):
+        if int(f.get("history_length",1))!=(4 if net[0][0].shape[1] in (512,656) else 1):
             raise ValueError("Stack width mismatch")
         return net
 
 
 def observation_of(net):
-    return {128:"O1",264:"O2",512:"O1"}[net[0][0].shape[1]]
+    return {128:"O1",264:"O2",512:"O1",656:"O1"}[net[0][0].shape[1]]
 
 
 @lru_cache(maxsize=16)
@@ -110,7 +132,17 @@ def check_schedule(path,code,step):
             raise ValueError("Model learning rate mismatch")
 
 
-def qvalues(net, obs):
+def inputs(net,obs,ablate=False):
+    if hasattr(net,"method"):
+        from phase214.features import encode
+        return encode(obs,net.method,ablate)
+    if ablate:
+        raise ValueError("No extra features")
+    return obs
+
+
+def qvalues(net, obs, ablate=False):
+    obs=inputs(net,obs,ablate)
     if len(net)==5:
         def linear(i,x):
             w,b=net[i]
@@ -125,7 +157,7 @@ def qvalues(net, obs):
     return w @ obs + b
 
 
-def episode(job,observer=None):
+def episode(job,observer=None,*,ablate=False):
     path, step, kind, seed, *expected = job
     net = weights(path)
     scheme=reward_of(path)
@@ -145,7 +177,7 @@ def episode(job,observer=None):
     events=kill_points=other_points=raw_sum=0
     try:
         while not env.done:
-            q = qvalues(net, obs)
+            q = qvalues(net, obs,ablate)
             action = int(np.argmax(q))
             value += float(q[action])
             if lid:
@@ -220,6 +252,12 @@ def save_trace(path, row, name, model=None, observation=None):
     try:
         env.reset(seed=row["seed"])
         trace = Trace(env, name, str(model).replace(chr(92),"/") if model else None)
+        if "formation" in row:
+            from phase214 import spec
+            method=row["formation"]
+            if model and getattr(weights(model),"method","O1")!=method:
+                raise ValueError("Replay input mismatch")
+            trace.data.update(phase="2.14",input_spec=spec(method),architecture="M1",exploration=not bool(model))
         if kwargs:
             trace.data.update(phase="2.13",reward=reward,life_penalty=coefficient,
                               condition="R0" if not coefficient else f"R2-{coefficient}")

@@ -15,6 +15,8 @@ def model_path(run, step, root=RESULT):
 
 def snapshot(agent, path):
     weights = {key: v.detach().cpu().numpy() for key, v in agent.online.state_dict().items()}
+    if hasattr(agent,"input_spec"):
+        weights.update({k:np.array(v) for k,v in agent.input_spec.items()})
     if hasattr(agent,"architecture"):
         weights["architecture"]=np.array(agent.architecture)
     if hasattr(agent,"life_penalty"):
@@ -117,7 +119,7 @@ def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=ST
         meta.setdefault("td",[])
         save(root/run/"config.json",dict(configuration(agent),run=run,seed=seed))
     tracking=hasattr(agent,"events")
-    env = vector(meta["seeds"], meta["prefixes"], observation,reward,tracking,getattr(agent,"life_penalty",None))
+    env = vector(meta["seeds"], meta["prefixes"], observation,reward,tracking,getattr(agent,"life_penalty",getattr(agent,"audit_lives",None)))
     try:
         obs, _ = env.reset()
         if "obs" in meta and not np.array_equal(meta["obs"], obs):
@@ -129,9 +131,17 @@ def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=ST
         elapsed = meta["elapsed"]
         timed_start = None
         last_tick = 0
+        timer=getattr(agent,"timer",None)
         while agent.steps < stop:
+            if timer is not None:
+                t=time.perf_counter()
             actions = agent.act(agent.history if temporal else obs)
+            if timer is not None:
+                t2=time.perf_counter()
+                timer["policy"]+=t2-t
             nxt, rewards, term, trunc, infos = env.step(actions)
+            if timer is not None:
+                timer["env"]+=time.perf_counter()-t2
             next_obs = successors(nxt, term, trunc, infos)
             if tracking:
                 agent.events(infos)

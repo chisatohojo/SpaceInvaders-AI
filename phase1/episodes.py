@@ -100,6 +100,14 @@ def check_penalty(d):
 def replay(path, render=None, capture=None):
     d = json.loads(Path(path).read_text(encoding="utf-8"))
     check_penalty(d)
+    if d.get("phase")=="2.14":
+        from phase214 import spec,digest
+        from phase20.evaluate import weights
+        method=d["input_spec"]["observation"]
+        if d["input_spec"]!=spec(method) or (d.get("weights") and (
+                digest(Path(d["weights"]))!=d["sha256"] or
+                method!=getattr(weights(Path(d["weights"])),"method","O1"))):
+            raise ValueError("Formation replay metadata mismatch")
     env = Invaders(Config(**d["config"]), render, capture)
     try:
         if (d["version"], d["ale"], d["codes"], d["skip"], d["fps"]) != (

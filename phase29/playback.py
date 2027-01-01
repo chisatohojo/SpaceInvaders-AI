@@ -13,6 +13,8 @@ from . import digest
 
 
 def infer(net,x):
+    from phase20.evaluate import inputs
+    x=inputs(net,x)
     def layer(i,h):
         w,b=net[i]
         return w@h+b
@@ -73,7 +75,7 @@ class Playback:
             if saved and (digest(self.model)!=d["sha256"] or d["skip"]!=4):
                 raise ValueError("Model hash or frame skip mismatch")
             self.net=weights(self.model)
-            if self.net[0][0].shape[1]!=512:
+            if self.net[0][0].shape[1] not in (512,656):
                 raise ValueError("Expected 4 x 128 inputs")
             with np.load(self.model) as params:
                 if "late_target" in params:
@@ -98,6 +100,13 @@ class Playback:
         self.penalty_view=d.get("phase")=="2.13" or self.config.reward=="R2"
         if self.penalty_view:
             self.method=f"均等抽出   /   {self.name}   −{self.config.life_penalty:g}点/機"
+        self.observation=getattr(self.net,"method","O1")
+        self.formation_view=d.get("phase")=="2.14" or self.observation!="O1"
+        if self.formation_view and self.net:
+            from phase214 import spec
+            if saved and d["input_spec"]!=spec(self.observation):
+                raise ValueError("Formation metadata mismatch")
+            self.method=self.observation+"   /   均等抽出   /   P  配置・曲線     U  入力群"
         self.duel=self.net and len(self.net)==5
         env=Invaders(self.config)
         try:
@@ -158,11 +167,15 @@ class Playback:
         history=deque([e.getRAM().tolist()],maxlen=130)
         lives=e.lives()
         marks={}
+        self.changes=[]
         clear=False
         stage=1
         for f in range(1,self.frames+1):
             e.act(self.codes[self.actions[(f-1)//4]])
             r=e.getRAM().tolist()
+            if r[17]==history[-1][17] and r[18:24]!=history[-1][18:24]:
+                self.changes.append(f)
+                marks["rebase"]=f
             if not clear and r[17] in (6,3,1):
                 marks.setdefault(str(r[17]),f)
             if clear and history[-1][17]==0 and r[17]>0:

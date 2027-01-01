@@ -50,7 +50,8 @@ class Canvas:
         self.split=.53
         self.zoom=1
         self.shift=0
-        self.graph=True
+        self.graph=self.extra=True
+        self.panel=False
         self.chart=162
         self.edge_info=True
         self.only=self.numbers=self.help=False
@@ -97,7 +98,7 @@ class Canvas:
         if t.duel:
             layout=dict(x=(0,0,1),h=(.245,0,1),z=(.51,0,.42),a=(.51,.54,1),
                         v=(.75,.15,.27),raw=(.75,.55,1),q=(1,.15,.91))
-            for f,s in zip((0,.245,.51,.75,1),("入力 512","共通 128","V  /  A  各64","V  /  A","合成 Q")):
+            for f,s in zip((0,.245,.51,.75,1),(f"入力 {len(vals['x'])}","共通 128","V  /  A  各64","V  /  A","合成 Q")):
                 text(s,left+f*width,143,17,BLUE,True,.5)
         else:
             layout=dict(x=(0,0,1),h=(.34,0,1),z=(.68,0,1),q=(1,.08,.92))
@@ -111,6 +112,10 @@ class Canvas:
             n=len(vals[k])
             m=([24,96,n] if k=="x" else [10,40,n] if t.duel and k in ("z","a") else [16,48,n])[self.density]
             ids[k]=np.sort(t.order[k][:m])
+            if k=="x" and n==656:
+                rank=t.order[k]
+                extra=min(144,m//3) if self.extra else 0
+                ids[k]=np.sort(np.r_[rank[rank<512][:m-extra],rank[rank>=512][:extra]])
             rows=(np.arange(len(ids[k]))+.5)/len(ids[k])
             pos[k]=[(int(left+f*width),int(top+height*(lo+r*(hi-lo))-self.shift)) for r in rows]
         self.screen.set_clip((x,top-10,w,bottom-top+24))
@@ -148,6 +153,8 @@ class Canvas:
                     for dr,factor in [(7,.12),(3,.26)]:
                         draw.circle(self.screen,tint(value,a*factor*self.glow),(px,py),radius+dr)
                 draw.circle(self.screen,tint(value,.18+.82*a) if value else "#354252",(px,py),radius)
+                if k=="x" and len(vals[k])==656:
+                    draw.circle(self.screen,BLUE if i<512 else GOLD,(px,py),radius+2,1)
                 if k=="q" and i==t.action:
                     draw.circle(self.screen,GOLD,(px,py),radius+6,2)
                 if self.numbers:
@@ -158,6 +165,9 @@ class Canvas:
         text("＋ 正の寄与",x+24,y,16,MINT,True)
         text("− 負の寄与",x+150,y,16,ROSE,True)
         text("光点は演出",x+275,y,16,SUB)
+        if len(vals["x"])==656:
+            text("RAM",x+396,y,16,BLUE,True)
+            text("配置" if self.extra else "配置 OFF",x+452,y,16,GOLD,True)
         if t.duel:
             text(f"V  {vals['v'][0]:+.3f}",x+w-22,y-4,22,WHITE,True,1)
         q=vals["q"]
@@ -183,6 +193,41 @@ class Canvas:
                 a=vals["raw"][i]-vals["raw"].mean()
                 text(f"{a:+.4f}",x+w-177,y-2,19,MINT if a>=0 else ROSE,True,1)
             text(f"{v:.4f}",x+w-36,y-2,19,col,True,1)
+
+    def formation(self,t,y):
+        from phase214.features import extra,BITS
+        self.rect(32,y,1856,self.chart)
+        r=t.ram[t.index]
+        now=t.ale.getRAM()
+        method=t.observation
+        title={"O1":"O1   /   事後解析の参考図","O4-B":"O4-B   /   生存ビット入力","O4-X":"O4-X   /   X入力 × 255"}[method]
+        self.text(title,55,y+10,21,MINT,True)
+        self.text(f"ゲーム seed   {t.seed}",55,y+51,17,SUB)
+        self.text("，変更直前     ．変更直後",55,y+84,17,GOLD)
+        for z,ram in enumerate((r,now)):
+            x=400+745*z
+            self.text((f"判断入力  F{4*t.index}" if not z else f"映像  F{t.frame}  参考")+
+                      f"    残 {ram[17]}    基準X {ram[26]}    自機 {ram[28]}",x,y+5,17,WHITE if not z else SUB,True)
+            bits=BITS[ram[18:24]&63]
+            xs=extra(ram,"O4-X")
+            if not z and method!="O1":
+                data=t.values["x"][-36:].reshape(6,6)
+                if method=="O4-B":
+                    bits=data
+                else:
+                    xs=np.rint(data*255).astype(int)
+            for i in range(6):
+                j=5-i
+                yy=y+39+i*18
+                self.text(f"{18+j}   {ram[18+j]:02d}",x,yy-9,14,SUB)
+                for col,b in enumerate(bits[j]):
+                    self.rect(x+78+col*19,yy-5,14,11,MINT if b else GRID,2)
+                self.rect(x+217,yy,246,1,GRID)
+                for u in xs[j]:
+                    if u:
+                        self.rect(x+217+int(u)*2-42,yy-4,11,9,BLUE,2)
+                self.text("  ".join(str(u) for u in xs[j]),x+480,yy-10,15,BLUE)
+            self.rect(x+217+int(ram[28])*2-42,y+139,13,5,GOLD,2)
 
     def curve(self,t,y):
         self.rect(32,y,1856,self.chart)
@@ -223,12 +268,14 @@ class Canvas:
             self.text(t.method,726,25,21,GOLD,True)
         self.text(("固定モデル   /   最大Qを指示   /   探索なし" if t.net else "学習記録   /   探索判定不明")+
                   f"      {t.index+1:,} / {len(t.actions):,}  判断",1885,26,21,SUB,False,1)
+        if self.panel and t.net:
+            self.chart=max(self.chart,155)
         h=910-(self.chart+16 if self.graph and not self.only else 0)
         w=int(1840*self.split)
         if not self.only:
             self.game(t,w,h)
             if self.graph:
-                self.curve(t,h+102)
+                (self.formation if self.panel and t.net else self.curve)(t,h+102)
         x=32 if self.only else 48+w
         self.network(t,x,1888-x,h)
         self.rect(34,1013,1852,7,GRID,4)
@@ -259,6 +306,7 @@ class Canvas:
                 ("E   /   Esc","端の情報と注意表示の切替   /   観戦終了")]):
                 self.text(k,530,325+i*50,20,BLUE,True)
                 self.text(s,887,325+i*50,20)
+            self.text("P 配置・曲線    U 追加入力群    , / .  編隊変化の直前・直後",530,287,17,GOLD)
             self.text("ジャンプ    /    グレーは未到達",530,841,18,SUB,True)
             self.text("F11 初回残機減少    [ 最終被弾候補    ] 最終残機減少",869,841,17,BLUE,True)
             for i,(k,name) in enumerate([("6","残6体"),("3","残3体"),("1","残1体"),("hit","初被弾候補"),("stage","第2面"),
