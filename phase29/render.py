@@ -204,9 +204,10 @@ class Canvas:
         self.text(title,55,y+10,21,MINT,True)
         self.text(f"ゲーム seed   {t.seed}",55,y+51,17,SUB)
         self.text("，変更直前     ．変更直後",55,y+84,17,GOLD)
+        self.text("緑  生存     青  敵X     黄  自機",55,y+117,15,SUB)
         for z,ram in enumerate((r,now)):
             x=400+745*z
-            self.text((f"判断入力  F{4*t.index}" if not z else f"映像  F{t.frame}  参考")+
+            self.text((f"判断入力  F{4*t.index}" if not z else f"映像  F{t.frame}  "+("終了" if t.frame==t.frames else "参考"))+
                       f"    残 {ram[17]}    基準X {ram[26]}    自機 {ram[28]}",x,y+5,17,WHITE if not z else SUB,True)
             bits=BITS[ram[18:24]&63]
             xs=extra(ram,"O4-X")
@@ -218,8 +219,8 @@ class Canvas:
                     xs=np.rint(data*255).astype(int)
             for i in range(6):
                 j=5-i
-                yy=y+39+i*18
-                self.text(f"{18+j}   {ram[18+j]:02d}",x,yy-9,14,SUB)
+                yy=y+42+i*18
+                self.text(f"{18+j}   {ram[18+j]:02d}",x,yy-7,13,SUB)
                 for col,b in enumerate(bits[j]):
                     self.rect(x+78+col*19,yy-5,14,11,MINT if b else GRID,2)
                 self.rect(x+217,yy,246,1,GRID)

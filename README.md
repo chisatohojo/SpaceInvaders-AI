@@ -1,6 +1,14 @@
 # SpaceInvaders-AI
 
-Atari 2600 版 Space Invaders の既存 ALE 環境を使い、ゲームの得点と連続面突破を比較する実験プロジェクトです。Phase 2.13終了時点で累計正式学習は2億1,000万手です。ROM、動画、仮想環境は Git に含めません。
+Atari 2600 版 Space Invaders の既存 ALE 環境を使い、ゲームの得点と連続面突破を比較する実験プロジェクトです。Phase 2.14終了時点で累計正式学習は2億4,000万手です。ROM、動画、仮想環境は Git に含めません。
+
+## Phase 2.14　RAMと敵配置入力の比較
+
+敵の横位置を加えたO4-Xで初めて第2面を突破しました。追跡した208試合のうち1試合で、72体撃破・1,460点です。第3面の編隊が現れたのはゲームオーバーと同じフレームでした。検証Bestの平均性能は従来のO1が首位、500万手のFinalではO4-Xが首位です。
+
+**[実験結果と仮説判定](research/phase214/README.md)** ｜ [事前計画](research/phase214/protocol.md) ｜ [比較図](research/phase214/comparison.svg) ｜ [第2面の突破画面](research/phase214/clear2.png) ｜ [観戦と再現](phase214/README.md)
+
+`watch_network_phase214.bat --frame 7994` で第2面の最後の敵を倒した場面を開きます。P で敵配置と学習曲線を切り替えます。
 
 ## Phase 2.13　残機減少ペナルティと第2面の追跡
 

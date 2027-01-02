@@ -1,0 +1,1 @@
+{"run":"O4-X-S3","seed":13000000,"n":16,"device":"cpu","steps":5000000,"updates":1247500,"train_s":4664.068333500065,"steps_s":1072.0254598516658,"episodes":6791,"highest":1415,"stage":2,"gamma":0.99,"history_length":4,"n_step":3,"confirmed":4999968,"pending":32,"lr_id":"LR1","lr":5e-05}

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 670" width="1160" height="670">
+<rect width="1160" height="670" fill="#f4f7fb"/><g font-family="Meiryo, sans-serif" fill="#132b42">
+<text x="40" y="51" font-size="26" font-weight="700">敵配置入力と第1面突破・耐久得点</text>
+<text x="40" y="89" font-size="16" font-weight="400">共通ゲームseedで再評価　｜　左は各3,000試合、右は各300試合　｜　棒は3学習seed合算、白丸は各学習seed</text>
+<text x="215" y="142" font-size="20" font-weight="700">S+ 第1面突破率</text>
+<text x="713" y="142" font-size="20" font-weight="700">独立L 平均生得点</text>
+<text x="35" y="206" font-size="17" font-weight="700">Best</text>
+<text x="105" y="206" font-size="16" font-weight="700">O1</text>
+<rect x="215" y="189" width="337" height="24" fill="#e2e9f0"/>
+<rect x="215" y="189" width="177.48666666666668" height="24" fill="#206395"/>
+<circle cx="477.86" cy="201" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="302.62" cy="201" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="396.98" cy="201" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<text x="567" y="207" font-size="17" font-weight="700">2.63%</text>
+<rect x="713" y="189" width="337" height="24" fill="#e2e9f0"/>
+<rect x="713" y="189" width="270.3395277777778" height="24" fill="#206395"/>
+<circle cx="981.7855833333333" cy="201" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="967.68775" cy="201" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="1000.54525" cy="201" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<text x="1065" y="207" font-size="17" font-weight="700">481.32</text>
+<text x="105" y="267" font-size="16" font-weight="700">O4-B</text>
+<rect x="215" y="250" width="337" height="24" fill="#e2e9f0"/>
+<rect x="215" y="250" width="65.15333333333334" height="24" fill="#00755c"/>
+<circle cx="255.44" cy="262" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="309.36" cy="262" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="275.65999999999997" cy="262" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<text x="567" y="268" font-size="17" font-weight="700">0.97%</text>
+<rect x="713" y="250" width="337" height="24" fill="#e2e9f0"/>
+<rect x="713" y="250" width="247.51713888888887" height="24" fill="#00755c"/>
+<circle cx="978.219" cy="262" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="950.7815833333334" cy="262" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="952.5508333333333" cy="262" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<text x="1065" y="268" font-size="17" font-weight="700">440.68</text>
+<text x="105" y="328" font-size="16" font-weight="700">O4-X</text>
+<rect x="215" y="311" width="337" height="24" fill="#e2e9f0"/>
+<rect x="215" y="311" width="103.34666666666665" height="24" fill="#bd511b"/>
+<circle cx="390.24" cy="323" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="282.4" cy="323" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="282.4" cy="323" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<text x="567" y="329" font-size="17" font-weight="700">1.53%</text>
+<rect x="713" y="311" width="337" height="24" fill="#e2e9f0"/>
+<rect x="713" y="311" width="238.72705555555555" height="24" fill="#bd511b"/>
+<circle cx="979.7916666666667" cy="323" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="925.9839999999999" cy="323" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="949.4055" cy="323" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<text x="1065" y="329" font-size="17" font-weight="700">425.03</text>
+<text x="35" y="425" font-size="17" font-weight="700">Final</text>
+<text x="105" y="425" font-size="16" font-weight="700">O1</text>
+<rect x="215" y="408" width="337" height="24" fill="#e2e9f0"/>
+<rect x="215" y="408" width="26.96" height="24" fill="#206395"/>
+<circle cx="228.48" cy="420" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="221.74" cy="420" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="275.65999999999997" cy="420" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<text x="567" y="426" font-size="17" font-weight="700">0.40%</text>
+<rect x="713" y="408" width="337" height="24" fill="#e2e9f0"/>
+<rect x="713" y="408" width="207.64816666666667" height="24" fill="#206395"/>
+<circle cx="943.9011666666667" cy="420" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="897.9849166666667" cy="420" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="920.0584166666666" cy="420" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<text x="1065" y="426" font-size="17" font-weight="700">369.70</text>
+<text x="105" y="486" font-size="16" font-weight="700">O4-B</text>
+<rect x="215" y="469" width="337" height="24" fill="#e2e9f0"/>
+<rect x="215" y="469" width="17.973333333333333" height="24" fill="#00755c"/>
+<circle cx="262.18" cy="481" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="215.0" cy="481" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="221.74" cy="481" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<text x="567" y="487" font-size="17" font-weight="700">0.27%</text>
+<rect x="713" y="469" width="337" height="24" fill="#e2e9f0"/>
+<rect x="713" y="469" width="161.69447222222223" height="24" fill="#00755c"/>
+<circle cx="890.8236666666667" cy="481" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="837.7461666666667" cy="481" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="895.5135833333334" cy="481" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<text x="1065" y="487" font-size="17" font-weight="700">287.88</text>
+<text x="105" y="547" font-size="16" font-weight="700">O4-X</text>
+<rect x="215" y="530" width="337" height="24" fill="#e2e9f0"/>
+<rect x="215" y="530" width="76.38666666666667" height="24" fill="#bd511b"/>
+<circle cx="282.4" cy="542" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="316.1" cy="542" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="275.65999999999997" cy="542" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<text x="567" y="548" font-size="17" font-weight="700">1.13%</text>
+<rect x="713" y="530" width="337" height="24" fill="#e2e9f0"/>
+<rect x="713" y="530" width="230.04930555555552" height="24" fill="#bd511b"/>
+<circle cx="928.5676666666667" cy="542" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="956.56675" cy="542" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<circle cx="944.0135" cy="542" r="5" fill="white" stroke="#172a3b" stroke-width="1.6"/>
+<text x="1065" y="548" font-size="17" font-weight="700">409.58</text>
+<text x="40" y="612" font-size="16" font-weight="400">第1面突破率の横軸は0〜5%、平均生得点は0〜600点。白丸は重なる場合がある。</text>
+<text x="40" y="640" font-size="16" font-weight="400">Best は検証平均生得点で選んだモデル。Final は500万手モデル。追跡した第2面の得点は含まない。</text>
+</g></svg>
