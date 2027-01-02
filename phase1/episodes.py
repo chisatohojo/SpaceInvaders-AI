@@ -100,7 +100,9 @@ def check_penalty(d):
 def replay(path, render=None, capture=None):
     d = json.loads(Path(path).read_text(encoding="utf-8"))
     check_penalty(d)
-    if d.get("phase")=="2.14":
+    if d.get("intervention"):
+        raise ValueError("参考実験・1手介入あり   watch_counterfactual_phase215.bat 専用")
+    if d.get("phase") in ("2.14","2.15"):
         from phase214 import spec,digest
         from phase20.evaluate import weights
         method=d["input_spec"]["observation"]

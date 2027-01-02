@@ -44,12 +44,18 @@ def learning(path):
 
 
 class Playback:
-    def __init__(self,path,seed=None):
+    def __init__(self,path,seed=None,*,comparison=False):
         self.path=Path(path)
         saved=self.path.suffix.lower()==".json"
         d=read(self.path) if saved else {}
         from phase1.episodes import check_penalty
         check_penalty(d)
+        self.intervention=bool(d.get("intervention"))
+        if self.intervention:
+            from phase215.counter import validate
+            validate(d)
+            if not comparison:
+                raise ValueError("参考実験・1手介入あり   watch_counterfactual_phase215.bat 専用")
         self.seed=d["seed"] if saved else seed if seed is not None else 60000000+secrets.randbelow(10000000)
         self.config=Config(**d.get("config",{}))
         self.model=Path(d["weights"]) if d.get("weights") else None if saved else self.path
@@ -107,6 +113,9 @@ class Playback:
             if saved and d["input_spec"]!=spec(self.observation):
                 raise ValueError("Formation metadata mismatch")
             self.method=self.observation+"   /   均等抽出   /   P  配置・曲線     U  入力群"
+        if d.get("phase")=="2.15" or (self.model and self.model.parent.parent.name=="phase215"):
+            from phase215.viewer import describe
+            describe(self,d)
         self.duel=self.net and len(self.net)==5
         env=Invaders(self.config)
         try:
@@ -121,6 +130,10 @@ class Playback:
                 if self.net:
                     values=infer(self.net,state)
                     act=int(values["q"].argmax())
+                    if self.intervention and i+1==d["intervention_step"]:
+                        if act!=d["original"]:
+                            raise ValueError("Wrong counterfactual policy")
+                        act=d["forced"]
                     if saved and act!=d["actions"][i]:
                         raise ValueError(f"Requested action differs at decision {i}")
                     self.layers.append(values)

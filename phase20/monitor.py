@@ -65,6 +65,9 @@ def display(d, surface, fonts):
     stale = status=="実行中" and time.time()-d.get("updated",0)>25
     if stale:
         status = "更新停止"
+    if d.get("phase")=="2.15":
+        from phase215.panel import draw
+        return draw(d,text,rect,fmt,progress,duration,eta,status)
     run = d.get("run","")
     total = d.get("total",0)
     step = d.get("step",0)
@@ -293,7 +296,7 @@ def main():
             now=time.monotonic()
             if now>=due:
                 try:
-                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS,TEMPORAL_STATUS,LR_STATUS,Path("outputs/phase27/progress.json"),Path("outputs/phase28/progress.json"),Path("outputs/phase29/progress.json"),Path("outputs/phase210/progress.json"),Path("outputs/phase211/progress.json"),Path("outputs/phase212/progress.json"),Path("outputs/phase213/progress.json"),Path("outputs/phase214/progress.json")),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
+                    path=args.status or max((STATUS,O2_STATUS,REWARD_STATUS,LOSS_STATUS,GAMMA_STATUS,TEMPORAL_STATUS,LR_STATUS,Path("outputs/phase27/progress.json"),Path("outputs/phase28/progress.json"),Path("outputs/phase29/progress.json"),Path("outputs/phase210/progress.json"),Path("outputs/phase211/progress.json"),Path("outputs/phase212/progress.json"),Path("outputs/phase213/progress.json"),Path("outputs/phase214/progress.json"),Path("outputs/phase215/progress.json")),key=lambda p:p.stat().st_mtime_ns if p.exists() else 0)
                     data=read(path,{})
                 except (OSError,ValueError):
                     pass

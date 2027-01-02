@@ -119,7 +119,8 @@ def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=ST
         meta.setdefault("td",[])
         save(root/run/"config.json",dict(configuration(agent),run=run,seed=seed))
     tracking=hasattr(agent,"events")
-    env = vector(meta["seeds"], meta["prefixes"], observation,reward,tracking,getattr(agent,"life_penalty",getattr(agent,"audit_lives",None)))
+    make_vector = getattr(extension,"vector",vector)
+    env = make_vector(meta["seeds"], meta["prefixes"], observation,reward,tracking,getattr(agent,"life_penalty",getattr(agent,"audit_lives",None)))
     try:
         obs, _ = env.reset()
         if "obs" in meta and not np.array_equal(meta["obs"], obs):
@@ -222,7 +223,11 @@ def train(run, seed, n, progress, offset=0, benchmark_s=0, resume=False, stop=ST
                 if extension and progress.pause:
                     extension.suspend(agent,meta,path)
                 if extension or step < STEPS:
+                    if timer is not None and "checkpoint" in timer:
+                        clock=time.perf_counter()
                     checkpoint(agent, meta, path)
+                    if timer is not None and "checkpoint" in timer:
+                        timer["checkpoint"]+=time.perf_counter()-clock
                 save(root/run/"history.json",meta["history"])
                 if agent.window is not None:
                     save(root/run/"td.json",meta["td"])

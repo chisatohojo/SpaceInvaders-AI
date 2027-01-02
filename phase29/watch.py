@@ -15,7 +15,7 @@ def pick(model):
     root.withdraw()
     try:
         return askopenfilename(parent=root,title="モデル選択" if model else "リプレイ選択",
-            initialdir=str(Path("research").resolve()),filetypes=[("Phase 2.7–2.14","*.npz" if model else "*.json")])
+            initialdir=str(Path("research").resolve()),filetypes=[("Phase 2.7–2.15","*.npz" if model else "*.json")])
     finally:
         root.destroy()
 
@@ -91,6 +91,14 @@ def play(path,seed=None,seconds=None,shot=None,frame_number=None):
                     pos=t.jumps()[jump]
                     paused=True
                     c.help=False
+                if getattr(t,"study215",False):
+                    from phase215.viewer import handle
+                    changed=handle(t,k)
+                    if changed:
+                        t,pos=changed
+                        paused=True
+                        c.help=False
+                        then=time.perf_counter()
                 if k==pg.K_p:
                     c.panel=not c.panel
                     c.graph=True
@@ -156,6 +164,10 @@ def play(path,seed=None,seconds=None,shot=None,frame_number=None):
         pos=min(t.frames,max(1,pos))
         t.seek(pos)
         frame=c.draw(t,speed,paused,loop)
+        if c.help and getattr(t,"study215",False):
+            c.rect(180,877,1560,96,"#152f46")
+            c.text("2.15    V  次の学習seed     O  方式     Y  Best・Final     Q  突破     W  敵出現     S  初操作     H  ヘルプ",220,886,24)
+            c.text("7  移行被弾候補     8  72体     9  73体（第3面初撃破）     0  80体     同じキーで次へ",220,928,24)
         window.fill("black")
         window.blit(pg.transform.scale(frame,rect.size),rect)
         pg.display.flip()
